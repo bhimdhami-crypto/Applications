@@ -39,7 +39,13 @@ Options:
 | `python run.py --import "C:\Program Files\Payroll Plus\Payroll.mdb" --company TS` | Replace one company's payroll with the data in an original Payroll Plus database |
 | `python run.py --import-staff "Staff Details.xlsx"` | Load the HR staff register into all four companies (same as Staff directory → Import staff details) |
 | `python run.py --reset --company DS` | Start one company again from the demo data |
+| `python run.py --make-test-data` | Build a **test copy** of all four companies with made-up pay for every month of 2025 and 2026 (your real data is only read) |
+| `python run.py --test-data` (or `start_test_data_windows.bat`) | Open the test copy on **http://127.0.0.1:5001**, marked TEST DATA |
 | `python run.py --create-admin` (or `create_admin_windows.bat`) | Add an administrator login, or reset one's password; you type the password |
+
+### Test data for 2025 and 2026
+
+`--make-test-data` copies the four company databases to `instance/test-data/` and fills every month from January 2025 to December 2026 with invented pay for the real staff list (joining and leaving dates included). The pay is spread to hit every case: each P.A.Y.E. band from nil to 35%, casual pay below the NSSF Tier I limit and the SHIF minimum, USD and non-resident staff, a P.A.Y.E.-exempt employee, overtime at 1.5 and 2.0, commissions, allowances, loans (interest-free, taxed as a benefit, and at 3%), HELB, Sacco, advances, absence, deductions bigger than pay, pensions up to the cap, insurance relief, owner-occupier interest, company housing, car and phone benefits, mid-month joiners, leavers with notice and leave pay, December bonuses, January 2026 increments with February arrears, and the NSSF tier changes of February 2025 and February 2026. December 2026 is left open as the current month. A company with real payroll history (TS) keeps it and continues from its current month. Run `start_test_data_windows.bat rebuild` to make it again from the latest real data.
 
 The databases are in `instance/companies/` (`DS.sqlite`, `MDS.sqlite`, `TS.sqlite`, `CI.sqlite`, and `companies.json` with the company names). Back them up by copying that folder. An install from before companies existed kept everything in `instance/payroll.sqlite`; on the first start that file becomes the TS company. Setting `PAYROLL_DB` runs a single company from that file instead.
 

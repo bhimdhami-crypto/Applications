@@ -4,6 +4,9 @@
     python run.py --import Payroll.mdb --company TS # replace one company's payroll with an original Payroll.mdb
     python run.py --import-staff "Staff Details.xlsx"  # load the HR staff register into all four companies
     python run.py --create-admin                    # add (or reset) an administrator login; asks for the password
+    python run.py --make-test-data                  # copy the companies into instance/test-data with made-up
+                                                    # pay for every month of 2025 and 2026 (real data untouched)
+    python run.py --test-data                       # open that test copy on http://127.0.0.1:5001
 
 Each company (DS, MDS, TS, CI) has its own database in instance/companies/.
 """
@@ -19,7 +22,9 @@ from payroll.db import init_db
 def main():
     ap = argparse.ArgumentParser(description="MFI Staff Management web portal")
     ap.add_argument("--host", default="127.0.0.1", help="127.0.0.1 = this computer only; 0.0.0.0 = the whole network")
-    ap.add_argument("--port", type=int, default=5000)
+    ap.add_argument("--port", type=int, default=None, help="default 5000, or 5001 with --test-data")
+    ap.add_argument("--make-test-data", action="store_true", help="build the 2025-2026 test copy, then exit")
+    ap.add_argument("--test-data", action="store_true", help="open the test copy instead of the real data")
     ap.add_argument("--import", dest="mdb", metavar="PAYROLL.MDB", help="load an original Payroll Plus database")
     ap.add_argument("--company", default="TS", help="company code for --import and --reset (DS, MDS, TS or CI)")
     ap.add_argument("--import-staff", dest="staff", metavar="STAFF.XLSX", help="load the HR staff details export")
@@ -28,7 +33,28 @@ def main():
     ap.add_argument("--create-admin", action="store_true", help="add or reset an administrator login, then exit")
     args = ap.parse_args()
 
-    app = create_app()
+    if args.port is None:
+        args.port = 5001 if args.test_data else 5000
+    if args.make_test_data:
+        from pathlib import Path
+        from payroll.test_data import build
+        real = create_app()
+        target = Path(real.instance_path) / "test-data"
+        print(f"Building test data in {target} (your real data is only read) ...")
+        summary = build(real.config["COMPANIES"], target)
+        for code, s_ in summary.items():
+            print(f"  {code}: {s_['payslips']} payslips over {s_['periods']} months, gross {s_['gross']:,.2f}, PAYE {s_['paye']:,.2f}")
+        print("Done. Open it with: python run.py --test-data   (or start_test_data_windows.bat)")
+        return
+    if args.test_data:
+        from pathlib import Path
+        from flask import Flask
+        folder = Path(Flask("payroll", instance_relative_config=True).instance_path) / "test-data"
+        if not (folder / "companies.json").exists():
+            raise SystemExit("There is no test data yet. Run: python run.py --make-test-data")
+        app = create_app({"COMPANY_DIR": str(folder), "TEST_DATA": True})
+    else:
+        app = create_app()
     companies = app.config["COMPANIES"]
     target = next((c for c in companies if c["code"] == args.company.upper()), None)
     if (args.reset or args.mdb) and not target:
@@ -61,7 +87,8 @@ def main():
         return
 
     url = f"http://{'127.0.0.1' if args.host == '0.0.0.0' else args.host}:{args.port}"
-    print(f"MFI Staff Management is running at {url}  (Ctrl+C to stop)")
+    label = "MFI Staff Management (TEST DATA)" if args.test_data else "MFI Staff Management"
+    print(f"{label} is running at {url}  (Ctrl+C to stop)")
     if not args.no_browser and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         webbrowser.open(url)
     try:

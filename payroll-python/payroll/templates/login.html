@@ -21,6 +21,7 @@
   </section>
   <section class="auth-panel">
     <div class="auth-card">
+      {% if config.TEST_DATA %}<div class="notice warn">This is the TEST copy, with made-up pay for 2025 and 2026. Your real payroll is on port 5000.</div>{% endif %}
       <h2>Sign in</h2>
       <p class="lede">Enter your user name and password. You choose the company next.</p>
       {% with msgs = get_flashed_messages(with_categories=true) %}

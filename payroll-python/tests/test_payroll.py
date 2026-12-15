@@ -266,3 +266,35 @@ def test_old_single_database_becomes_ts(tmp_path):
     assert ds.execute("SELECT COUNT(*) FROM employees").fetchone()[0] == 0
     assert ds.execute("SELECT COUNT(*) FROM users").fetchone()[0] == conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
     assert not (inst / "payroll.sqlite").exists()
+
+
+def test_test_data_covers_2025_and_2026_without_touching_real_data(tmp_path):
+    import sqlite3
+    from payroll.db import init_db
+    from payroll.test_data import build
+    (tmp_path / "real").mkdir()
+    init_db(str(tmp_path / "real" / "TS.sqlite"))                 # demo staff, as the TS company
+    demo = sqlite3.connect(tmp_path / "real" / "TS.sqlite")
+    for t in ("payroll_results", "payslip_lines", "transactions_archive", "transactions"):
+        demo.execute(f"DELETE FROM {t}")                           # no payroll history yet
+    demo.commit()
+    demo.close()
+    app = create_app({"COMPANY_DIR": str(tmp_path / "real")})
+    ts = next(c for c in app.config["COMPANIES"] if c["code"] == "TS")
+    before = (tmp_path / "real" / "TS.sqlite").read_bytes()
+    summary = build(app.config["COMPANIES"], tmp_path / "test", log=lambda *a: None)
+    assert (tmp_path / "real" / "TS.sqlite").read_bytes() == before          # real data untouched
+    conn = sqlite3.connect(tmp_path / "test" / "TS.sqlite")
+    periods = [r[0] for r in conn.execute("SELECT DISTINCT period FROM payroll_results ORDER BY 1")]
+    assert periods[0] <= "2025-01" and periods[-1] == "2026-12"
+    assert conn.execute("SELECT year, month FROM settings").fetchone() == (2026, 12)
+    assert summary["TS"]["payslips"] > 0
+    # the NSSF tiers follow the law month by month: 9,000 x 6% = 540 from February 2026
+    t1 = dict(conn.execute("SELECT period, MAX(nssf_tier1) FROM payroll_results GROUP BY period").fetchall())
+    assert t1["2026-03"] == 540 and t1["2025-03"] == 480
+    app2 = create_app({"COMPANY_DIR": str(tmp_path / "test"), "TEST_DATA": True, "TESTING_NO_CSRF": True})
+    c = app2.test_client()
+    assert b"TEST copy" in c.get("/login").data
+    c.post("/login", data={"username": "admins", "password": "admins"})
+    c.post("/switch-company", data={"company": "TS"})
+    assert b"TEST DATA" in c.get("/").data

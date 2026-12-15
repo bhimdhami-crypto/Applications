@@ -71,6 +71,7 @@
         <kbd>/</kbd>
       </form>
       {% else %}<span class="spacer"></span>{% endif %}
+      {% if config.TEST_DATA %}<span class="badge warn" title="Made-up pay for testing. Not your real payroll.">TEST DATA</span>{% endif %}
       <span class="period-pill" title="Current payroll month"><i></i> Pay period {{ period|month_name }}</span>
       <div class="pop-wrap">
         <button type="button" class="user-btn" data-pop="user-menu" aria-label="Account menu">
