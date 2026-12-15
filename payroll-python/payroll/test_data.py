@@ -5,7 +5,7 @@ pay is invented, but spread so that every case the payroll has to handle comes u
 
   * every P.A.Y.E. band (nil tax, 10%, 25%, 30%, 32.5%, 35%), pay below the NSSF Tier I limit and the
     SHIF minimum, pay above the NSSF Tier II ceiling
-  * USD-paid staff, non-resident staff with no Kenyan deductions, a P.A.Y.E.-exempt employee
+  * USD-paid staff, one non-resident per company with no Kenyan deductions, a P.A.Y.E.-exempt employee
   * overtime at 1.5 and 2.0, commissions, airtime, transport, car and bike allowances, house allowance
   * company loans and HELB with balances (and the loan fringe benefit), Sacco deductions, advances,
     absence deductions, deductions bigger than the pay (overdrawn, carried forward)
@@ -84,10 +84,11 @@ class Profile:
         self.emp_no = emp["emp_no"]
         desig = (emp.get("designation") or "").upper()
         self.usd = emp.get("currency") == "USD"
-        self.nonresident = (emp.get("location") or "").upper() == "SRI LANKA"
+        self.abroad = (emp.get("location") or "").upper() == "SRI LANKA"
+        self.nonresident = False                   # set for one employee abroad per company, in _fill_company
         lo, hi = _band(desig)
         self.basic = round(r.uniform(lo, hi), -2)
-        if self.nonresident or self.usd:
+        if self.abroad or self.usd:
             self.usd = True
             self.basic = round(r.uniform(1_800, 7_500), -1)            # entered in US dollars
         self.house = round(self.basic * 0.15, 0) if r.random() < 0.35 and not self.usd else 0
@@ -105,9 +106,9 @@ class Profile:
         self.helb = r.choice([1_500, 2_500, 4_000]) if r.random() < 0.06 and self.basic < 120_000 and not self.usd else 0
         self.sacco = (r.choice([20, 40, 80]) if self.usd else r.choice([2_000, 5_000, 10_000])) if r.random() < 0.2 else 0
         self.pension = None
-        if not self.nonresident and r.random() < 0.15:
+        if not self.abroad and r.random() < 0.15:
             self.pension = "02" if senior and r.random() < 0.3 else "01"
-        self.insurance = round(r.uniform(24_000, 150_000), -3) if r.random() < 0.1 and not self.nonresident else 0
+        self.insurance = round(r.uniform(24_000, 150_000), -3) if r.random() < 0.1 and not self.abroad else 0
         self.ooi = 25_000 if senior and r.random() < 0.3 else 0
         self.housed = round(self.basic * 0.15, -2) if r.random() < 0.03 and not self.usd else 0
         self.paye_exempt = False
@@ -279,6 +280,12 @@ def _fill_company(c: dict, log) -> dict:
         profiles[e["emp_no"]] = p
         joins[e["emp_no"]] = joined
         leaves[e["emp_no"]] = left
+
+    # Staff abroad are paid in dollars and taxed like other staff, as in the real payroll;
+    # one of them per company is a non-resident with no Kenyan statutory deductions
+    abroad = sorted(k for k, p in profiles.items() if p and p.abroad)
+    if abroad:
+        profiles[rnd.choice(abroad)].nonresident = True
 
     # One P.A.Y.E.-exempt employee and one with deductions bigger than pay, per company
     made = sorted(k for k, p in profiles.items() if p and not p.usd)

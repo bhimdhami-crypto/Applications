@@ -277,6 +277,8 @@ def test_test_data_covers_2025_and_2026_without_touching_real_data(tmp_path):
     demo = sqlite3.connect(tmp_path / "real" / "TS.sqlite")
     for t in ("payroll_results", "payslip_lines", "transactions_archive", "transactions"):
         demo.execute(f"DELETE FROM {t}")                           # no payroll history yet
+    abroad = [r[0] for r in demo.execute("SELECT emp_no FROM employees ORDER BY emp_no LIMIT 3")]
+    demo.executemany("UPDATE employees SET location = 'SRI LANKA' WHERE emp_no = ?", [(n,) for n in abroad])
     demo.commit()
     demo.close()
     app = create_app({"COMPANY_DIR": str(tmp_path / "real")})
@@ -292,6 +294,11 @@ def test_test_data_covers_2025_and_2026_without_touching_real_data(tmp_path):
     # the NSSF tiers follow the law month by month: 9,000 x 6% = 540 from February 2026
     t1 = dict(conn.execute("SELECT period, MAX(nssf_tier1) FROM payroll_results GROUP BY period").fetchall())
     assert t1["2026-03"] == 540 and t1["2025-03"] == 480
+    # staff abroad are paid in dollars and taxed, except one non-resident per company
+    flags = conn.execute("SELECT currency, pays_paye, pays_nssf FROM employees WHERE location = 'SRI LANKA' "
+                         "AND on_payroll = 1").fetchall()
+    assert flags and all(f[0] == "USD" for f in flags)
+    assert sum(1 for f in flags if f[1] == 0 and f[2] == 0) == 1
     # USD staff get no shilling allowances, so nobody's airtime or bike allowance runs into dollars x rate
     for db_ in ("DS", "MDS", "TS", "CI"):
         x = sqlite3.connect(tmp_path / "test" / f"{db_}.sqlite")
