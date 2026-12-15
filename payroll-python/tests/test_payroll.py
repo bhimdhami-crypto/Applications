@@ -207,13 +207,21 @@ def test_four_companies_shared_login_and_staff_import(tmp_path):
     codes = [c["code"] for c in app.config["COMPANIES"]]
     assert codes == ["DS", "MDS", "TS", "CI"]
     c = app.test_client()
-    assert c.post("/login", data={"company": "MDS", "username": "admins", "password": "admins"}).status_code == 302
+    # sign in first, then choose the company
+    r = c.post("/login", data={"username": "admins", "password": "admins"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/companies")
+    assert c.get("/").headers["Location"].endswith("/companies")
+    page = c.get("/companies").data
+    assert all(n in page for n in (b"MFI Document Solutions Ltd.", b"Coreinfinity Solutions Ltd."))
+    c.post("/switch-company", data={"company": "MDS"})
     assert b"MFI Managed Document Solutions Ltd." in c.get("/").data
 
     # a password change in one company works in all of them
     c.post("/change-password", data={"old": "admins", "new": "secret99", "again": "secret99"})
     c.get("/logout")
-    assert c.post("/login", data={"company": "CI", "username": "admins", "password": "secret99"}).status_code == 302
+    assert c.post("/login", data={"username": "admins", "password": "secret99"}).status_code == 302
+    c.post("/switch-company", data={"company": "CI"})
+    assert b"Coreinfinity Solutions Ltd." in c.get("/").data
 
     # staff register: each row goes to its company; existing payroll staff keep pay details
     xlsx = tmp_path / "staff.xlsx"

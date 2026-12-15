@@ -76,6 +76,7 @@ def create_app(config: dict | None = None) -> Flask:
             ctx["period"] = f"{s['year']}-{s['month']:02d}"
             ctx["company"] = dbmod.one("SELECT * FROM company WHERE id = 1")
             ctx["current_company"] = dbmod.current_company()
+            ctx["company_chosen"] = "company" in session or len(app.config["COMPANIES"]) == 1
         return ctx
 
     @app.template_filter("initials")

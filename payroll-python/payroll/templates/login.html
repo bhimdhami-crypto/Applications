@@ -22,16 +22,12 @@
   <section class="auth-panel">
     <div class="auth-card">
       <h2>Sign in</h2>
-      <p class="lede">Choose your company, then enter your user name and password.</p>
+      <p class="lede">Enter your user name and password. You choose the company next.</p>
       {% with msgs = get_flashed_messages(with_categories=true) %}
         {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
       {% endwith %}
       <form method="post">
         {{ csrf() }}
-        {% if companies|length > 1 %}
-        <p><label for="c">Company</label>
-          <select id="c" name="company">{% for c in companies %}<option value="{{ c.code }}" {% if c.code == selected %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></p>
-        {% endif %}
         <p><label for="u">User name</label><input type="text" id="u" name="username" autocomplete="username" autofocus required></p>
         <p><label for="p">Password</label><input type="password" id="p" name="password" autocomplete="current-password" required></p>
         <button type="submit">Sign in</button>

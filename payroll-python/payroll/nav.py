@@ -12,6 +12,7 @@ def nav_groups(perms: set[str]) -> list[dict]:
     groups = [
         {"id": "overview", "label": "Overview", "links": [
             link("Dashboard", "main.dashboard", "dashboard"),
+            link("Switch company", "main.choose_company", "swap"),
             link("Group companies", "main.group", "building"),
         ]},
         {"id": "people", "label": "People", "links": [

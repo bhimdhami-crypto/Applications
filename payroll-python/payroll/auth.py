@@ -71,25 +71,24 @@ def login():
     from flask import current_app
     companies = current_app.config["COMPANIES"]
     if request.method == "POST":
-        code = request.form.get("company") or session.get("company") or companies[0]["code"]
-        if not any(c["code"] == code for c in companies):
-            code = companies[0]["code"]
-        session["company"] = code
+        # Logins are the same in every company, so they are checked in the first; the company is chosen after.
+        session.pop("company", None)
         name = request.form.get("username", "").strip()
         user = one("SELECT * FROM users WHERE name = ? COLLATE NOCASE OR code = ?", (name, name))
         if user and check_password_hash(user["password_hash"], request.form.get("password", "")):
             session.clear()
-            session["company"] = code
             session["user_code"] = user["code"]
             session["user_name"] = user["name"]
             db = get_db()
             cur = db.execute("INSERT INTO logins (user) VALUES (?)", (user["name"],))
             session["login_id"] = cur.lastrowid
             db.commit()
+            if len(companies) > 1:
+                return redirect(url_for("main.choose_company"))
             nxt = request.args.get("next", "")
             return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("main.dashboard"))
         flash("Wrong user name or password.", "error")
-    return render_template("login.html", selected=session.get("company") or companies[0]["code"])
+    return render_template("login.html")
 
 
 @bp.route("/switch-company", methods=["POST"])
@@ -108,7 +107,7 @@ def switch_company():
         session.clear()
         flash(f"Your login is not set up in {comp['name']}. Sign in again.", "error")
         return redirect(url_for("auth.login"))
-    flash(f"You are now working in {comp['name']}.", "ok")
+    flash(f"You are now working in {comp['name'].rstrip('.')}.", "ok")
     nxt = request.form.get("next", "")
     return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("main.dashboard"))
 

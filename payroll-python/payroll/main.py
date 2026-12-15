@@ -1,5 +1,5 @@
 """Dashboard (the "control console" of the original)."""
-from flask import Blueprint, current_app, redirect, render_template, url_for
+from flask import Blueprint, current_app, redirect, render_template, session, url_for
 
 from .auth import login_required
 from .db import all_, connect, current_period, one
@@ -10,6 +10,8 @@ bp = Blueprint("main", __name__)
 @bp.route("/")
 @login_required
 def dashboard():
+    if len(current_app.config["COMPANIES"]) > 1 and "company" not in session:
+        return redirect(url_for("main.choose_company"))
     period = current_period()
     stats = {
         "active": one("SELECT COUNT(*) n FROM employees WHERE terminated = 0")["n"],
@@ -57,6 +59,14 @@ def company_summary(c: dict) -> dict:
         }
     finally:
         conn.close()
+
+
+@bp.route("/companies")
+@login_required
+def choose_company():
+    """After sign-in: pick the company to work in. The company menu switches later."""
+    rows = [company_summary(c) for c in current_app.config["COMPANIES"]]
+    return render_template("choose_company.html", rows=rows)
 
 
 @bp.route("/group")

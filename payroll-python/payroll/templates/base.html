@@ -32,7 +32,8 @@
       <div class="lbl">Company</div>
       <input type="hidden" name="next" value="{{ request.path if request.method == 'GET' else '' }}">
       <select name="company" aria-label="Company" onchange="this.form.submit()">
-        {% for c in companies %}<option value="{{ c.code }}" {% if c.code == current_company.code %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        {% if not company_chosen %}<option value="" selected disabled>Choose a company</option>{% endif %}
+        {% for c in companies %}<option value="{{ c.code }}" {% if company_chosen and c.code == current_company.code %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
       </select>
     </form>
     {% endif %}
@@ -58,7 +59,7 @@
     <header class="topbar no-print">
       <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu">{{ icon('menu') }}</button>
       <div class="crumbs">
-        {% if companies|length > 1 %}<span>{{ current_company.code }}</span>{{ icon('chevron-right', 'sm') }}{% endif %}
+        {% if companies|length > 1 and company_chosen %}<span>{{ current_company.code }}</span>{{ icon('chevron-right', 'sm') }}{% endif %}
         {% if _ag and _ag.id != 'overview' %}<span>{{ _ag.label }}</span>{{ icon('chevron-right', 'sm') }}{% endif %}
         <strong>{{ _al.label if _al else self.title() }}</strong>
       </div>
