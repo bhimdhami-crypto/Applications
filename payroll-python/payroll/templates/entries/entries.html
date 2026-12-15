@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p class="sub">{% if kind == 'constant' %}Constant entries carry forward every month until changed (basic pay, allowances, loans, savings).{% else %}Non-constant entries apply to this month only (overtime, absence, advances).{% endif %}
+  Saving an ED the employee already has this month replaces it.</p>
+<form class="card" method="post">{{ csrf() }}
+  <div class="form-grid">
+    <div><label class="req">Employee</label><select name="emp_no" id="emp" required><option value=""></option>
+      {% for e in employees %}<option value="{{ e.emp_no }}" {% if e.emp_no == emp_no %}selected{% endif %}>{{ e.emp_no }} - {{ e.first_name }} {{ e.surname }}</option>{% endfor %}</select></div>
+    <div><label class="req">Earning or deduction</label><select name="ed_no" id="ed" required><option value=""></option>
+      {% for d in eds %}<option value="{{ d.ed_no }}" data-type="{{ d.input_type }}" data-cat="{{ d.category }}">{{ d.ed_no }} - {{ d.description }} ({{ d.category }}/{{ d.input_type }})</option>{% endfor %}</select></div>
+    <div id="f-amount"><label>Amount <span id="amt-hint" class="muted"></span></label><input type="number" step="any" name="amount"></div>
+    <div id="f-units"><label id="units-label">Hours / units</label><input type="number" step="any" name="units"></div>
+    <div id="f-balance"><label id="bal-label">Balance</label><input type="number" step="any" name="balance"></div>
+  </div>
+  <div class="actions"><button>Save entry</button></div>
+</form>
+<form class="toolbar" method="get"><div><label>Show entries for</label><select name="emp_no" onchange="this.form.submit()"><option value="">Everyone</option>
+  {% for e in employees %}<option value="{{ e.emp_no }}" {% if e.emp_no == emp_no %}selected{% endif %}>{{ e.emp_no }} - {{ e.first_name }} {{ e.surname }}</option>{% endfor %}</select></div></form>
+<div class="table-wrap"><table>
+  <tr><th>Staff no</th><th>Name</th><th>ED</th><th>Type</th><th class="n">Amount</th><th class="n">Hours / rate</th><th class="n">Balance</th><th></th></tr>
+  {% for r in rows %}<tr><td>{{ r.emp_no }}</td><td>{{ r.name }}</td><td>{{ r.ed_no }} {{ r.ed_name }}</td><td>{{ r.category }}/{{ r.input_type }}</td>
+    <td class="n">{{ r.amount|money }}</td><td class="n">{{ r.units if r.units else '' }}</td><td class="n">{{ r.balance|money if r.category in ('L','S') else '' }}</td>
+    <td><form class="inline" method="post" action="{{ url_for('entries.delete_tx', tx_id=r.id) }}">{{ csrf() }}<input type="hidden" name="emp_no" value="{{ emp_no }}"><button class="small danger">Delete</button></form></td></tr>
+  {% else %}<tr><td colspan="8" class="muted">No entries this month.</td></tr>{% endfor %}
+</table></div>
+<script>
+const ed = document.getElementById('ed');
+function sync() {
+  const o = ed.selectedOptions[0] || {dataset: {}};
+  const t = o.dataset.type, c = o.dataset.cat;
+  document.getElementById('f-units').style.display = (t === 'H' || t === 'R') ? '' : 'none';
+  document.getElementById('f-amount').style.display = (t === 'H' || t === 'R') ? 'none' : '';
+  document.getElementById('units-label').textContent = t === 'R' ? 'Rate % of basic pay' : 'Hours / units';
+  document.getElementById('f-balance').style.display = (c === 'L' || c === 'S') ? '' : 'none';
+  document.getElementById('bal-label').textContent = c === 'L' ? 'Loan balance outstanding' : 'Savings to date';
+  document.getElementById('amt-hint').textContent = c === 'L' ? '(monthly instalment)' : c === 'S' ? '(monthly contribution)' : '';
+}
+ed.addEventListener('change', sync); sync();
+</script>
+{% endblock %}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · Mateen Payroll</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if user %}
+<aside class="nav no-print">
+  <a class="brand" href="{{ url_for('main.dashboard') }}">Mateen <b>Payroll</b></a>
+  <div class="period">Payroll month<br><strong>{{ period|month_name }}</strong></div>
+  <nav>
+    <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+    {% if can('company','constants','structure','ed_setup','benefits','pensions','banks') %}
+    <details {% if request.blueprint == 'setup' %}open{% endif %}><summary>Setup</summary>
+      {% if 'company' in perms %}<a href="{{ url_for('setup.company') }}">Company details</a>{% endif %}
+      {% if 'constants' in perms %}
+        <a href="{{ url_for('setup.constants') }}">Monthly constants</a>
+        <a href="{{ url_for('setup.table', key='paye_rates') }}">P.A.Y.E. rates</a>
+        <a href="{{ url_for('setup.table', key='nhif_rates') }}">N.H.I.F. rates</a>
+        <a href="{{ url_for('setup.table', key='paye_rates_history') }}">Past P.A.Y.E. rates</a>
+        <a href="{{ url_for('setup.table', key='mpr_history') }}">Past personal relief</a>
+        <a href="{{ url_for('setup.table', key='tax_payments') }}">Monthly tax payments</a>
+      {% endif %}
+      {% if 'structure' in perms %}
+        <a href="{{ url_for('setup.table', key='departments') }}">Departments</a>
+        <a href="{{ url_for('setup.table', key='sections') }}">Sections</a>
+        <a href="{{ url_for('setup.table', key='subsections') }}">Sub-sections</a>
+        <a href="{{ url_for('setup.table', key='positions') }}">Positions</a>
+        <a href="{{ url_for('setup.table', key='grades') }}">Grades</a>
+        <a href="{{ url_for('setup.table', key='leave_types') }}">Leave setup</a>
+        <a href="{{ url_for('setup.table', key='districts') }}">Districts</a>
+        <a href="{{ url_for('setup.table', key='ethnic_groups') }}">Ethnic groups</a>
+      {% endif %}
+      {% if 'ed_setup' in perms %}<a href="{{ url_for('setup.table', key='ed_types') }}">ED setup</a>{% endif %}
+      {% if 'benefits' in perms %}<a href="{{ url_for('setup.table', key='benefit_types') }}">Non-cash benefits</a>{% endif %}
+      {% if 'pensions' in perms %}<a href="{{ url_for('setup.table', key='pension_schemes') }}">Pension schemes</a>{% endif %}
+      {% if 'banks' in perms %}<a href="{{ url_for('setup.table', key='bank_codes') }}">Bank codes</a>{% endif %}
+    </details>
+    {% endif %}
+    {% if can('employees','employee_payroll') %}
+    <details {% if request.blueprint == 'personnel' %}open{% endif %}><summary>Personnel</summary>
+      <a href="{{ url_for('personnel.index') }}">Employees</a>
+      {% if 'employees' in perms %}<a href="{{ url_for('personnel.new') }}">Add employee</a>{% endif %}
+    </details>
+    {% endif %}
+    {% if can('constant_entries','nonconstant_entries','benefits_entry','batch_entries','gratuity') %}
+    <details {% if request.blueprint == 'entries' %}open{% endif %}><summary>Entries</summary>
+      {% if 'constant_entries' in perms %}<a href="{{ url_for('entries.entries', kind='constant') }}">Constant entries</a>{% endif %}
+      {% if 'nonconstant_entries' in perms %}<a href="{{ url_for('entries.entries', kind='nonconstant') }}">Non-constant entries</a>{% endif %}
+      {% if 'benefits_entry' in perms %}<a href="{{ url_for('entries.benefits') }}">Non-cash benefits</a>{% endif %}
+      {% if 'batch_entries' in perms %}<a href="{{ url_for('entries.batch') }}">Batch entries</a>{% endif %}
+      {% if 'gratuity' in perms %}<a href="{{ url_for('entries.gratuity') }}">Gratuity payments</a>{% endif %}
+    </details>
+    {% endif %}
+    {% if can('process_payroll','close_month') %}
+    <details {% if request.blueprint == 'routines' %}open{% endif %}><summary>Routines</summary>
+      {% if 'process_payroll' in perms %}<a href="{{ url_for('routines.run') }}">Run payroll</a>{% endif %}
+      {% if 'close_month' in perms %}<a href="{{ url_for('routines.close') }}">Close month</a>{% endif %}
+    </details>
+    {% endif %}
+    {% if 'reports' in perms %}<a href="{{ url_for('reports.index') }}">Reports</a>{% endif %}
+    <details {% if request.blueprint == 'security' %}open{% endif %}><summary>Security</summary>
+      {% if 'security' in perms %}
+        <a href="{{ url_for('security.categories') }}">Security categories</a>
+        <a href="{{ url_for('security.users') }}">Users</a>
+        <a href="{{ url_for('security.permissions') }}">Permissions</a>
+        <a href="{{ url_for('security.audit_trail') }}">Audit trail</a>
+      {% endif %}
+      <a href="{{ url_for('auth.change_password') }}">Change password</a>
+    </details>
+  </nav>
+  <div class="who">{{ user.name }} · <a href="{{ url_for('auth.logout') }}">Sign out</a></div>
+</aside>
+{% endif %}
+<main class="{% if user %}with-nav{% endif %}">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }} no-print">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

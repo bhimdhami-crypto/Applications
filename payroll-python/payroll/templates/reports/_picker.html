@@ -1,0 +1,11 @@
+{% macro picker(needs, periods, period, years, year, csv=false, extra='') %}
+<form class="toolbar no-print" method="get">
+  {% if needs == 'period' %}<div><label>Month</label><select name="period" onchange="this.form.submit()">{% for p in periods %}<option value="{{ p }}" {% if p == period %}selected{% endif %}>{{ p|month_name }}</option>{% endfor %}</select></div>{% endif %}
+  {% if needs == 'year' %}<div><label>Year</label><select name="year" onchange="this.form.submit()">{% for y in years %}<option {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>{% endif %}
+  {{ extra }}
+  <button class="secondary">Show</button>
+  <button type="button" class="secondary" onclick="window.print()">Print</button>
+  {% if csv %}<a class="btn secondary" href="?{{ request.query_string.decode() }}{{ '&' if request.query_string }}format=csv">Export CSV</a>{% endif %}
+  <a class="btn secondary" href="{{ url_for('reports.index') }}">All reports</a>
+</form>
+{% endmacro %}

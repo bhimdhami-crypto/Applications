@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="login card">
+  <h1>Mateen <b>Payroll</b></h1>
+  <form method="post">
+    {{ csrf() }}
+    <p><label for="u">User name</label><input type="text" id="u" name="username" autofocus required></p>
+    <p><label for="p">Password</label><input type="password" id="p" name="password" required></p>
+    <button type="submit" style="width:100%">Sign in</button>
+  </form>
+</div>
+{% endblock %}

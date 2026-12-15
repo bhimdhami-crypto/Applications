@@ -1,0 +1,89 @@
+"""Mateen Payroll: a web version of the Payroll Plus desktop payroll, built with Flask and SQLite."""
+from __future__ import annotations
+
+import os
+import secrets
+from pathlib import Path
+
+from flask import Flask, abort, g, render_template, request, session
+from markupsafe import Markup
+
+from . import db as dbmod
+
+
+def _secret_key(instance: Path) -> str:
+    """A random key kept in the instance folder, so sessions survive restarts."""
+    key_file = instance / "secret_key"
+    if not key_file.exists():
+        key_file.write_text(secrets.token_hex(32))
+    return key_file.read_text().strip()
+
+
+def create_app(config: dict | None = None) -> Flask:
+    app = Flask(__name__, instance_relative_config=True)
+    instance = Path(app.instance_path)
+    instance.mkdir(parents=True, exist_ok=True)
+    app.config.update(
+        DATABASE=os.environ.get("PAYROLL_DB", str(instance / "payroll.sqlite")),
+        SECRET_KEY=os.environ.get("PAYROLL_SECRET_KEY") or _secret_key(instance),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+    )
+    if config:
+        app.config.update(config)
+
+    dbmod.init_db(app.config["DATABASE"])
+    app.teardown_appcontext(dbmod.close_db)
+
+    from . import auth, entries, main, personnel, reports, routines, security, setup
+    app.before_request(auth.load_user)
+
+    def csrf_token():
+        if "_csrf" not in session:
+            session["_csrf"] = secrets.token_hex(16)
+        return session["_csrf"]
+
+    @app.before_request
+    def check_csrf():
+        if request.method == "POST" and not app.config.get("TESTING_NO_CSRF"):
+            if not secrets.compare_digest(request.form.get("_csrf", ""), session.get("_csrf", "-")):
+                abort(400, "The form expired. Go back, reload the page and try again.")
+
+    app.jinja_env.globals["csrf_token"] = csrf_token
+    app.jinja_env.globals["csrf"] = lambda: Markup(f'<input type="hidden" name="_csrf" value="{csrf_token()}">')
+    for mod in (auth, main, setup, personnel, entries, routines, security, reports):
+        app.register_blueprint(mod.bp)
+
+    @app.context_processor
+    def globals_():
+        perms = getattr(g, "perms", set())
+        ctx = {"perms": perms, "user": getattr(g, "user", None), "can": lambda *keys: bool(perms & set(keys))}
+        if getattr(g, "user", None):
+            s = dbmod.settings()
+            ctx["period"] = f"{s['year']}-{s['month']:02d}"
+            ctx["company"] = dbmod.one("SELECT * FROM company WHERE id = 1")
+        return ctx
+
+    @app.template_filter("money")
+    def money(v):
+        if v in (None, ""):
+            return ""
+        return f"{float(v):,.2f}"
+
+    @app.template_filter("month_name")
+    def month_name(period):
+        import calendar
+        if not period:
+            return ""
+        y, m = period.split("-")
+        return f"{calendar.month_name[int(m)]} {y}"
+
+    @app.errorhandler(403)
+    def forbidden(_e):
+        return render_template("error.html", code=403, message="Your security category does not allow this page."), 403
+
+    @app.errorhandler(404)
+    def not_found(_e):
+        return render_template("error.html", code=404, message="That page or record does not exist."), 404
+
+    return app

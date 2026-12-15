@@ -1,0 +1,4 @@
+Flask>=3.0
+waitress>=3.0
+# Optional, Windows only: read an original Payroll.mdb (needs the Microsoft Access Database Engine)
+# pyodbc>=5.0

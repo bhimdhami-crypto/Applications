@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Gratuity payments{% endblock %}
+{% block content %}
+<h1>Gratuity payments</h1>
+<p class="sub">A gratuity (long-service award) is taxed by spreading it over up to five past years at those years' rates. Enter what the employee earned and paid in P.A.Y.E. in each past year.</p>
+{% if not eds %}<div class="flash error">Set up a lump sum ED (category M) in ED setup first.</div>{% endif %}
+<form class="card" method="post">{{ csrf() }}
+  <div class="form-grid">
+    <div><label class="req">Employee</label><select name="emp_no" required><option value=""></option>{% for e in employees %}<option value="{{ e.emp_no }}" {% if form.emp_no == e.emp_no %}selected{% endif %}>{{ e.emp_no }} - {{ e.first_name }} {{ e.surname }}</option>{% endfor %}</select></div>
+    <div><label class="req">Lump sum type</label><select name="ed_no" required>{% for d in eds %}<option value="{{ d.ed_no }}">{{ d.ed_no }} - {{ d.description }}</option>{% endfor %}</select></div>
+    <div><label class="req">Total gratuity</label><input type="number" step="any" name="amount" value="{{ form.amount }}" required></div>
+    <div><label class="req">Years to spread over (1-5)</label><input type="number" min="1" max="5" name="years" value="{{ form.years or 5 }}"></div>
+  </div>
+  <h2>Past years</h2>
+  <table>
+    <tr><th>Year</th><th>Annual taxable pay</th><th>P.A.Y.E. paid</th></tr>
+    {% for n in range(1, 6) %}<tr><td>{{ period[:4]|int - n }}</td><td><input type="number" step="any" name="taxable_{{ n }}" value="{{ form['taxable_' ~ n] }}"></td><td><input type="number" step="any" name="paye_{{ n }}" value="{{ form['paye_' ~ n] }}"></td></tr>{% endfor %}
+  </table>
+  <div class="actions"><button name="action" value="preview" class="secondary">Work out the tax</button>{% if preview %}<button name="action" value="save">Save to this month's payroll</button>{% endif %}</div>
+</form>
+{% if preview %}
+<div class="card"><h2 style="margin-top:0">Tax on the gratuity</h2>
+  <table><tr><th>Year</th><th class="n">Taxable pay</th><th class="n">Share of gratuity</th><th class="n">New tax</th><th class="n">P.A.Y.E. paid</th><th class="n">Extra tax</th></tr>
+  {% for d in preview.detail %}<tr><td>{{ period[:4]|int - d.years_back }}</td><td class="n">{{ d.taxable|money }}</td><td class="n">{{ d.share|money }}</td><td class="n">{{ d.new_tax|money }}</td><td class="n">{{ d.paye|money }}</td><td class="n">{{ d.extra|money }}</td></tr>{% endfor %}
+  <tr class="total"><td colspan="5">Total tax / net gratuity {{ preview.net|money }}</td><td class="n">{{ preview.total|money }}</td></tr></table>
+</div>
+{% endif %}
+{% if saved %}<h2>Saved this month</h2><div class="table-wrap"><table><tr><th>Staff</th><th class="n">Gratuity</th><th class="n">Years</th><th class="n">Tax</th><th class="n">Net</th><th></th></tr>
+{% for s in saved %}<tr><td>{{ s.emp_no }} {{ s.name }}</td><td class="n">{{ s.amount|money }}</td><td class="n">{{ s.years }}</td><td class="n">{{ s.total_tax|money }}</td><td class="n">{{ s.net_amount|money }}</td>
+<td><form class="inline" method="post" action="{{ url_for('entries.delete_gratuity', gid=s.id) }}">{{ csrf() }}<button class="small danger">Remove</button></form></td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

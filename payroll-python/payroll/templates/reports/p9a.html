@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}P9A {{ year }}{% endblock %}
+{% block content %}
+{% from "reports/_picker.html" import picker with context %}
+{% set extra %}<div><label>Employee</label><select name="emp_no"><option value="">All</option>{% for e in employees %}<option value="{{ e.emp_no }}" {% if e.emp_no == request.args.emp_no %}selected{% endif %}>{{ e.emp_no }} - {{ e.first_name }} {{ e.surname }}</option>{% endfor %}</select></div>{% endset %}
+{{ picker('year', periods, period, years, year, false, extra) }}
+{% for c in cards %}
+<div class="card" style="page-break-after: always">
+  <h1>P9A · Tax deduction card {{ year }}</h1>
+  <p class="sub">Employer: <strong>{{ company.name }}</strong> (PIN {{ company.pin or '' }}) · Employee: <strong>{{ c.emp.name }}</strong> ({{ c.emp.emp_no }}, PIN {{ c.emp.pin_no or '' }})</p>
+  <div class="table-wrap"><table>
+    <tr><th>Month</th><th class="n">A Basic salary</th><th class="n">B Benefits non-cash</th><th class="n">C Value of quarters</th><th class="n">D Total gross pay</th><th class="n">E Retirement contribution</th><th class="n">H Chargeable pay</th><th class="n">J Tax charged</th><th class="n">K Personal relief</th><th class="n">Insurance relief</th><th class="n">L P.A.Y.E.</th></tr>
+    {% for m in c.months %}<tr><td>{{ m.period|month_name }}</td><td class="n">{{ m.basic|money }}</td><td class="n">{{ m.benefits|money }}</td><td class="n">{{ m.housing|money }}</td><td class="n">{{ m.gross|money }}</td><td class="n">{{ m.pension_relief|money }}</td><td class="n">{{ m.taxable|money }}</td><td class="n">{{ m.tax_charged|money }}</td><td class="n">{{ m.mpr|money }}</td><td class="n">{{ m.insurance_relief|money }}</td><td class="n">{{ m.paye|money }}</td></tr>{% endfor %}
+    {% set t = c.totals %}<tr class="total"><td>Total</td><td class="n">{{ t.basic|money }}</td><td class="n">{{ t.benefits|money }}</td><td class="n">{{ t.housing|money }}</td><td class="n">{{ t.gross|money }}</td><td class="n">{{ t.pension_relief|money }}</td><td class="n">{{ t.taxable|money }}</td><td class="n">{{ t.tax_charged|money }}</td><td class="n">{{ t.mpr|money }}</td><td class="n">{{ t.insurance_relief|money }}</td><td class="n">{{ t.paye|money }}</td></tr>
+  </table></div>
+</div>
+{% else %}<div class="card muted">No payroll data for {{ year }}.</div>{% endfor %}
+{% endblock %}

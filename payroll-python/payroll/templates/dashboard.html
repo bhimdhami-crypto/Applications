@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>{{ company.name }}</h1>
+<p class="sub">Payroll month: <strong>{{ period|month_name }}</strong>
+  {% if run.n %}<span class="badge ok">processed for {{ run.n }} staff</span>{% else %}<span class="badge warn">not processed yet</span>{% endif %}</p>
+<div class="grid">
+  <div class="stat"><div class="k">Active staff</div><div class="v">{{ stats.active }}</div></div>
+  <div class="stat"><div class="k">Entries this month</div><div class="v">{{ stats.entries }}</div></div>
+  <div class="stat"><div class="k">Gross pay</div><div class="v">{{ (run.gross or 0)|money }}</div></div>
+  <div class="stat"><div class="k">P.A.Y.E.</div><div class="v">{{ (run.paye or 0)|money }}</div></div>
+  <div class="stat"><div class="k">N.S.S.F. + N.H.I.F.</div><div class="v">{{ ((run.nssf or 0) + (run.nhif or 0))|money }}</div></div>
+  <div class="stat"><div class="k">Net pay</div><div class="v">{{ (run.net or 0)|money }}</div></div>
+</div>
+<div class="actions">
+  {% if 'constant_entries' in perms %}<a class="btn secondary" href="{{ url_for('entries.entries', kind='constant') }}">Enter pay</a>{% endif %}
+  {% if 'process_payroll' in perms %}<a class="btn" href="{{ url_for('routines.run') }}">Run payroll</a>{% endif %}
+  {% if 'reports' in perms %}<a class="btn secondary" href="{{ url_for('reports.show', key='payslips') }}">Payslips</a>{% endif %}
+</div>
+<div class="two">
+  <div>
+    <h2>Payroll history</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Month</th><th class="n">Staff</th><th class="n">Gross</th><th class="n">P.A.Y.E.</th><th class="n">Net</th></tr>
+      {% for h in history %}<tr><td>{{ h.period|month_name }}</td><td class="n">{{ h.n }}</td><td class="n">{{ h.gross|money }}</td><td class="n">{{ h.paye|money }}</td><td class="n">{{ h.net|money }}</td></tr>
+      {% else %}<tr><td colspan="5" class="muted">No payroll processed yet.</td></tr>{% endfor %}
+    </table></div>
+  </div>
+  <div>
+    <h2>Staff by department</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Department</th><th class="n">Staff</th></tr>
+      {% for d in by_dept %}<tr><td>{{ d.dept }}</td><td class="n">{{ d.n }}</td></tr>{% endfor %}
+    </table></div>
+    <h2>Recent activity</h2>
+    <div class="table-wrap"><table>
+      {% for a in recent %}<tr><td class="muted">{{ a.at }}</td><td>{{ a.user or '' }}</td><td>{{ a.action }} {{ a.emp_no or '' }}</td></tr>
+      {% else %}<tr><td class="muted">Nothing yet.</td></tr>{% endfor %}
+    </table></div>
+  </div>
+</div>
+{% endblock %}

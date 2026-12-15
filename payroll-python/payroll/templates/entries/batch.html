@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Batch entries{% endblock %}
+{% block content %}
+<h1>Batch entries</h1>
+<p class="sub">Post the same earning or deduction to many employees at once, for example a funeral contribution or a pay rise by a fixed amount.</p>
+<form class="card" method="post" onsubmit="return confirm('Post this entry to every employee in the range?')">{{ csrf() }}
+  <div class="form-grid">
+    <div><label>From staff no</label><select name="emp_from"><option value="">First</option>{% for e in employees %}<option>{{ e.emp_no }}</option>{% endfor %}</select></div>
+    <div><label>To staff no</label><select name="emp_to"><option value="">Last</option>{% for e in employees %}<option>{{ e.emp_no }}</option>{% endfor %}</select></div>
+    <div><label>Department</label><select name="department"><option value="">All</option>{% for d in departments %}<option value="{{ d.code }}">{{ d.description }}</option>{% endfor %}</select></div>
+    <div><label class="req">Earning or deduction</label><select name="ed_no" required><option value=""></option>{% for d in eds %}<option value="{{ d.ed_no }}">{{ d.ed_no }} - {{ d.description }} ({{ 'constant' if d.constant else 'this month' }})</option>{% endfor %}</select></div>
+    <div><label>How</label><select name="mode"><option value="set">Set to this amount</option><option value="add">Add to the current amount</option></select></div>
+    <div><label>Amount</label><input type="number" step="any" name="amount"></div>
+    <div><label>Hours / rate (H and R types)</label><input type="number" step="any" name="units"></div>
+  </div>
+  <div class="actions"><button>Process</button></div>
+</form>
+{% endblock %}

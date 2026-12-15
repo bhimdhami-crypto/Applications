@@ -1,0 +1,204 @@
+-- Mateen Payroll: SQLite schema.
+-- Mirrors the tables of the original Payroll.mdb (Access) with clearer names.
+-- Periods are stored as 'YYYY-MM'.
+
+CREATE TABLE IF NOT EXISTS company (
+    id          INTEGER PRIMARY KEY CHECK (id = 1),
+    name        TEXT NOT NULL DEFAULT 'My Company',
+    address     TEXT, email TEXT, telephone TEXT, mobile TEXT, fax TEXT,
+    business    TEXT,
+    pin         TEXT, nssf_no TEXT, nhif_no TEXT
+);
+
+-- "Monthly Constants" in the original.
+CREATE TABLE IF NOT EXISTS settings (
+    id               INTEGER PRIMARY KEY CHECK (id = 1),
+    year             INTEGER NOT NULL,
+    month            INTEGER NOT NULL,
+    nssf_rate        REAL NOT NULL DEFAULT 5,      -- % of gross
+    max_nssf         REAL NOT NULL DEFAULT 200,    -- monthly cap
+    pension_perc     REAL NOT NULL DEFAULT 30,     -- max pension relief, % of gross
+    max_pension      REAL NOT NULL DEFAULT 20000,  -- max pension relief, amount
+    std_loan_int     REAL NOT NULL DEFAULT 8,      -- prescribed rate for low-interest loan benefit, % p.a.
+    monthly_hrs      REAL NOT NULL DEFAULT 195,
+    daily_casual_hrs REAL NOT NULL DEFAULT 8,
+    mpr              REAL NOT NULL DEFAULT 1162,   -- monthly personal relief
+    max_hosp         REAL NOT NULL DEFAULT 4000,   -- home ownership savings plan cap
+    max_ooi          REAL NOT NULL DEFAULT 8333,   -- owner-occupier interest cap
+    insurance_rate   REAL NOT NULL DEFAULT 15,     -- insurance relief, % of premiums
+    max_insurance    REAL NOT NULL DEFAULT 3000,   -- insurance relief cap per month
+    paye_gl TEXT, nssf_gl TEXT, nhif_gl TEXT, pension_gl TEXT, net_gl TEXT,
+    gross_gl TEXT, house_gl TEXT, overdrawn_gl TEXT
+);
+
+CREATE TABLE IF NOT EXISTS paye_rates (
+    id INTEGER PRIMARY KEY, band_from REAL NOT NULL, band_to REAL NOT NULL, rate REAL NOT NULL
+);
+-- Rates of the five previous years, used to tax gratuity spread over past years.
+CREATE TABLE IF NOT EXISTS paye_rates_history (
+    id INTEGER PRIMARY KEY, years_back INTEGER NOT NULL,
+    band_from REAL NOT NULL, band_to REAL NOT NULL, rate REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS mpr_history (
+    years_back INTEGER PRIMARY KEY, rate REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS nhif_rates (
+    id INTEGER PRIMARY KEY, band_from REAL NOT NULL, band_to REAL NOT NULL, amount REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS departments (code TEXT PRIMARY KEY, description TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sections (code TEXT PRIMARY KEY, description TEXT NOT NULL, department TEXT);
+CREATE TABLE IF NOT EXISTS subsections (code TEXT PRIMARY KEY, description TEXT NOT NULL, section TEXT);
+CREATE TABLE IF NOT EXISTS positions (code TEXT PRIMARY KEY, description TEXT NOT NULL, reports_to TEXT);
+CREATE TABLE IF NOT EXISTS grades (
+    code TEXT PRIMARY KEY, description TEXT NOT NULL, lower_basic REAL DEFAULT 0, upper_basic REAL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS leave_types (
+    code TEXT PRIMARY KEY, description TEXT NOT NULL, days REAL DEFAULT 21,
+    saturday INTEGER DEFAULT 0, sunday INTEGER DEFAULT 0, holiday INTEGER DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS districts (code TEXT PRIMARY KEY, description TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS ethnic_groups (code TEXT PRIMARY KEY, description TEXT NOT NULL);
+
+-- Earnings and deductions ("ED Setup").
+-- category: E earning, D deduction, L loan, S savings, M lump sum
+-- input_type: K amount, H hours/units x hourly rate x ratio, R rate % of basic pay
+CREATE TABLE IF NOT EXISTS ed_types (
+    ed_no       INTEGER PRIMARY KEY,
+    description TEXT NOT NULL,
+    category    TEXT NOT NULL DEFAULT 'E',
+    input_type  TEXT NOT NULL DEFAULT 'K',
+    taxable     INTEGER NOT NULL DEFAULT 1,
+    constant    INTEGER NOT NULL DEFAULT 1,
+    ratio       REAL NOT NULL DEFAULT 0,   -- hours multiplier, loan interest % p.a., or default rate
+    gl_code     TEXT
+);
+
+CREATE TABLE IF NOT EXISTS benefit_types (
+    code TEXT PRIMARY KEY, description TEXT NOT NULL,
+    default_amount REAL DEFAULT 0, gl_code TEXT, carry_forward INTEGER DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS pension_schemes (
+    code TEXT PRIMARY KEY, description TEXT NOT NULL,
+    emp_rate REAL DEFAULT 0, company_rate REAL DEFAULT 0,
+    max_employee REAL DEFAULT 0, max_company REAL DEFAULT 0,
+    basis TEXT DEFAULT 'Basic Pay'   -- Gross Pay | Basic Pay | Basic Pay + House Allowance
+);
+
+CREATE TABLE IF NOT EXISTS bank_codes (
+    bank_ref TEXT PRIMARY KEY, name TEXT NOT NULL, branch TEXT, address TEXT, sfi_code TEXT
+);
+
+CREATE TABLE IF NOT EXISTS employees (
+    emp_no           TEXT PRIMARY KEY,
+    first_name       TEXT NOT NULL,
+    middle_name      TEXT,
+    surname          TEXT NOT NULL,
+    sex              TEXT, marital_status TEXT, date_of_birth TEXT,
+    nationality      TEXT, id_no TEXT, passport_no TEXT, ethnic_group TEXT, district TEXT,
+    spouse           TEXT, next_of_kin TEXT,
+    telephone        TEXT, mobile TEXT, postal_address TEXT, home_address TEXT,
+    department       TEXT, section TEXT, subsection TEXT, position TEXT, grade TEXT,
+    category         TEXT NOT NULL DEFAULT 'Permanent',   -- Permanent | Management | Casual/Contract
+    leave_code       TEXT, gl_code TEXT,
+    employment_date  TEXT,
+    terminated       INTEGER NOT NULL DEFAULT 0,
+    termination_date TEXT,
+    pin_no TEXT, nssf_no TEXT, nhif_no TEXT, pension_no TEXT,
+    payment_type     TEXT NOT NULL DEFAULT 'Bank',        -- Cash | Bank | Cheque
+    bank_ref TEXT, bank_account TEXT,
+    pays_paye        INTEGER NOT NULL DEFAULT 1,
+    pays_nssf        INTEGER NOT NULL DEFAULT 1,
+    pays_nhif        INTEGER NOT NULL DEFAULT 1,
+    gets_mpr         INTEGER NOT NULL DEFAULT 1,
+    pensionable      INTEGER NOT NULL DEFAULT 0,
+    pension_code     TEXT,
+    insurance_relief INTEGER NOT NULL DEFAULT 0,
+    annual_premiums  REAL DEFAULT 0,
+    housing_relief_type TEXT,          -- HOSP | OOI | blank
+    housing_relief_amt  REAL DEFAULT 0,
+    housed           INTEGER NOT NULL DEFAULT 0,
+    agriculture_emp  INTEGER NOT NULL DEFAULT 0,
+    company_rent     REAL DEFAULT 0,   -- rent paid / market value of housing provided
+    employee_rent    REAL DEFAULT 0,   -- rent recovered from the employee
+    monthly_hours    REAL DEFAULT 0,   -- 0 = use the company constant
+    daily_rate       REAL DEFAULT 0,
+    overdrawn_bfwd   REAL NOT NULL DEFAULT 0
+);
+
+-- Current-period entries ("Transaction Entries").
+CREATE TABLE IF NOT EXISTS transactions (
+    id       INTEGER PRIMARY KEY,
+    emp_no   TEXT NOT NULL REFERENCES employees(emp_no) ON UPDATE CASCADE ON DELETE CASCADE,
+    period   TEXT NOT NULL,
+    ed_no    INTEGER NOT NULL REFERENCES ed_types(ed_no),
+    amount   REAL NOT NULL DEFAULT 0,  -- K: amount; L/S: instalment
+    units    REAL NOT NULL DEFAULT 0,  -- H: hours; R: rate %
+    balance  REAL NOT NULL DEFAULT 0,  -- L: outstanding balance; S: savings to date
+    constant INTEGER NOT NULL DEFAULT 1
+);
+CREATE INDEX IF NOT EXISTS ix_tx_period ON transactions(period, emp_no);
+
+CREATE TABLE IF NOT EXISTS transactions_archive (
+    id INTEGER PRIMARY KEY, emp_no TEXT NOT NULL, period TEXT NOT NULL, ed_no INTEGER NOT NULL,
+    amount REAL, units REAL, balance REAL, interest REAL, computed REAL, constant INTEGER
+);
+CREATE INDEX IF NOT EXISTS ix_txa_period ON transactions_archive(period, emp_no);
+
+CREATE TABLE IF NOT EXISTS monthly_benefits (
+    id INTEGER PRIMARY KEY,
+    emp_no TEXT NOT NULL REFERENCES employees(emp_no) ON UPDATE CASCADE ON DELETE CASCADE,
+    period TEXT NOT NULL, code TEXT NOT NULL REFERENCES benefit_types(code), amount REAL NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS gratuity (
+    id INTEGER PRIMARY KEY,
+    emp_no TEXT NOT NULL REFERENCES employees(emp_no) ON UPDATE CASCADE ON DELETE CASCADE,
+    period TEXT NOT NULL, ed_no INTEGER NOT NULL, amount REAL NOT NULL, years INTEGER NOT NULL,
+    detail TEXT,              -- JSON: per-year earnings, PAYE paid, new tax
+    total_tax REAL NOT NULL, net_amount REAL NOT NULL
+);
+
+-- One row per employee per processed period ("Tax Details"): feeds P9A, P10 and statutory lists.
+CREATE TABLE IF NOT EXISTS payroll_results (
+    period TEXT NOT NULL, emp_no TEXT NOT NULL,
+    basic REAL, house_allowance REAL, gross REAL, taxable_earnings REAL,
+    benefits REAL, loan_benefit REAL, housing REAL,
+    nssf REAL, pension REAL, company_pension REAL, pension_relief REAL, housing_relief REAL,
+    taxable REAL, tax_charged REAL, mpr REAL, insurance_relief REAL, paye REAL,
+    nhif REAL, other_deductions REAL, total_deductions REAL, net_pay REAL,
+    overdrawn_cfwd REAL DEFAULT 0, hours REAL,
+    closed INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (period, emp_no)
+);
+
+CREATE TABLE IF NOT EXISTS payslip_lines (
+    id INTEGER PRIMARY KEY, period TEXT NOT NULL, emp_no TEXT NOT NULL,
+    line_no INTEGER NOT NULL, section TEXT NOT NULL, ed_no INTEGER,
+    description TEXT NOT NULL, amount REAL, balance REAL, gl_code TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_slip ON payslip_lines(period, emp_no);
+
+CREATE TABLE IF NOT EXISTS tax_payments (
+    id INTEGER PRIMARY KEY, period TEXT NOT NULL, paid_on TEXT, cheque_no TEXT, bank TEXT, amount REAL
+);
+
+CREATE TABLE IF NOT EXISTS security_categories (code TEXT PRIMARY KEY, description TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS users (
+    code TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT NOT NULL, category TEXT NOT NULL REFERENCES security_categories(code)
+);
+CREATE TABLE IF NOT EXISTS permissions (
+    category TEXT NOT NULL, permission TEXT NOT NULL, allowed INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (category, permission)
+);
+
+CREATE TABLE IF NOT EXISTS audit_log (
+    id INTEGER PRIMARY KEY, at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+    user TEXT, action TEXT NOT NULL, emp_no TEXT, detail TEXT
+);
+CREATE TABLE IF NOT EXISTS logins (
+    id INTEGER PRIMARY KEY, user TEXT NOT NULL,
+    login_at TEXT NOT NULL DEFAULT (datetime('now','localtime')), logout_at TEXT
+);

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Close month{% endblock %}
+{% block content %}
+<h1>Close month · {{ period|month_name }}</h1>
+<div class="card">
+  <p>Closing the month:</p>
+  <ul>
+    <li>runs the payroll one last time and locks this month's results for the P9A, P10 and statutory reports;</li>
+    <li>archives this month's entries;</li>
+    <li>carries constant entries into next month, reducing loan balances by the instalment and adding savings contributions;</li>
+    <li>drops non-constant entries, and carries benefits forward where the benefit type says so;</li>
+    <li>moves the payroll month on by one.</li>
+  </ul>
+  <p><strong>This cannot be undone.</strong> Print or export the month's reports first.</p>
+  {% if not ran %}<div class="flash error">The payroll has not been run for this month yet.</div>{% endif %}
+  <form method="post" class="toolbar">{{ csrf() }}
+    <div><label>Type <strong>{{ period }}</strong> to confirm</label><input type="text" name="confirm" autocomplete="off"></div>
+    <button class="danger" {% if not ran %}disabled{% endif %}>Close {{ period|month_name }}</button>
+  </form>
+</div>
+{% endblock %}

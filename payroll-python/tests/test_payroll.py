@@ -1,0 +1,118 @@
+"""Checks the new engine against payslips saved by the original Payroll Plus, then drives the web app."""
+import re
+
+import pytest
+
+from payroll import calc, create_app
+
+PAYE_2008 = [dict(band_from=1, band_to=10164, rate=10), dict(band_from=10165, band_to=19740, rate=15),
+             dict(band_from=19741, band_to=29316, rate=20), dict(band_from=29317, band_to=38892, rate=25),
+             dict(band_from=38893, band_to=9999999, rate=30)]
+NHIF = [dict(band_from=f, band_to=t, amount=a) for f, t, a in
+        [(1000, 1499, 30), (1500, 1999, 40), (5000, 5999, 120), (15000, 9999999, 320)]]
+SETTINGS = dict(monthly_hrs=195, std_loan_int=8, nssf_rate=5, max_nssf=200, max_pension=20000, pension_perc=15,
+                max_hosp=4000, max_ooi=8333, mpr=1162, insurance_rate=15, max_insurance=3000)
+EDS = {1: dict(ed_no=1, description="Basic Pay", category="E", input_type="K", taxable=1, ratio=0, gl_code=None),
+       3: dict(ed_no=3, description="Overtime @1.5", category="E", input_type="H", taxable=1, ratio=1.5, gl_code=None),
+       12: dict(ed_no=12, description="Co-op Loan", category="L", input_type="K", taxable=0, ratio=18, gl_code=None),
+       13: dict(ed_no=13, description="Co-op Shares", category="S", input_type="K", taxable=0, ratio=0, gl_code=None),
+       15: dict(ed_no=15, description="Company Loan", category="L", input_type="K", taxable=1, ratio=0, gl_code=None)}
+EMP = dict(emp_no="001", pays_paye=1, pays_nssf=1, pays_nhif=1, gets_mpr=1)
+
+
+def tx(ed_no, amount=0, balance=0, units=0):
+    return dict(id=ed_no, ed_no=ed_no, amount=amount, balance=balance, units=units)
+
+
+def test_john_kamau_april_matches_original_payslip():
+    # Original: taxable 69,813, tax 16,038, PAYE 14,876, deductions 19,441, net 30,559
+    txs = [tx(1, 50000), tx(12, 1000, 3000), tx(13, 1000, 11000), tx(15, 2000, 2000)]
+    r = calc.compute(EMP, txs, EDS, [dict(description="Car", amount=20000)], SETTINGS, PAYE_2008, NHIF)
+    t = r.totals
+    assert t["loan_benefit"] == pytest.approx(13.3333, abs=1e-3)
+    assert t["taxable"] == 69813
+    assert t["tax_charged"] == 16038
+    assert t["paye"] == 14876
+    assert (t["nssf"], t["nhif"]) == (200, 320)
+    assert t["total_deductions"] == 19441
+    assert t["net_pay"] == 30559
+    interest = [ln for ln in r.lines if ln.description == "Co-op Loan interest"]
+    assert interest and interest[0].amount == 45
+
+
+def test_susan_kirui_matches_original():
+    # Original: basic 100,000 -> PAYE 23,872, net 75,608; basic 20,000 -> tax 2,464, PAYE 1,302, net 18,178
+    r = calc.compute(EMP, [tx(1, 100000)], EDS, [], SETTINGS, PAYE_2008, NHIF)
+    assert (r.totals["paye"], r.totals["net_pay"]) == (23872, 75608)
+    r = calc.compute(EMP, [tx(1, 20000)], EDS, [], SETTINGS, PAYE_2008, NHIF)
+    assert (r.totals["tax_charged"], r.totals["paye"], r.totals["net_pay"]) == (2464, 1302, 18178)
+
+
+def test_overtime_hours_and_overdrawn():
+    r = calc.compute(EMP, [tx(1, 19500), tx(3, units=10)], EDS, [], SETTINGS, PAYE_2008, NHIF)
+    assert r.totals["gross"] == 19500 + 10 * 100 * 1.5
+    r = calc.compute(dict(EMP, pays_paye=0, pays_nhif=0, pays_nssf=0), [tx(1, 1000), tx(15, 3000, 5000)],
+                     EDS, [], SETTINGS, PAYE_2008, NHIF)
+    assert r.totals["net_pay"] == 0 and r.totals["overdrawn_cfwd"] == 2000
+
+
+def test_coinage():
+    assert calc.coinage(1786) == {1000: 1, 500: 1, 200: 1, 100: 0, 50: 1, 20: 1, 10: 1, 5: 1, 1: 1}
+
+
+# ---------------------------------------------------------------- web app, end to end
+@pytest.fixture()
+def client(tmp_path):
+    app = create_app({"DATABASE": str(tmp_path / "t.sqlite"), "TESTING": True})
+    c = app.test_client()
+    return c
+
+
+def token(c, url):
+    html = c.get(url).get_data(as_text=True)
+    return re.search(r'name="_csrf" value="([^"]+)"', html).group(1)
+
+
+def login(c):
+    t = token(c, "/login")
+    return c.post("/login", data={"username": "admins", "password": "admins", "_csrf": t}, follow_redirects=True)
+
+
+def test_full_month(client):
+    assert "Demo Company Ltd" in login(client).get_data(as_text=True)
+    for url in ["/", "/employees/", "/employees/001", "/employees/new", "/setup/company", "/setup/constants",
+                "/setup/ed_types", "/setup/bank_codes?q=barclays", "/setup/paye_rates", "/entries/constant",
+                "/entries/nonconstant", "/entries/benefits", "/entries/batch", "/entries/gratuity",
+                "/routines/run", "/routines/close", "/security/users", "/security/permissions",
+                "/security/audit", "/reports/"]:
+        assert client.get(url).status_code == 200, url
+
+    t = token(client, "/routines/run")
+    assert "processed for 2" in client.post("/routines/run", data={"_csrf": t},
+                                            follow_redirects=True).get_data(as_text=True)
+    slip = client.get("/reports/payslips?emp_from=001&emp_to=001").get_data(as_text=True)
+    assert "30,559.00" in slip and "14,876.00" in slip
+    from payroll.reports import CATALOGUE
+    for key in CATALOGUE:
+        assert client.get(f"/reports/{key}?ed_no=1").status_code == 200, key
+    csv = client.get("/reports/paye?format=csv").get_data(as_text=True)
+    assert "14876" in csv
+
+    # Close April: loans fall by the instalment, the company loan clears, savings grow, May opens.
+    t = token(client, "/routines/close")
+    r = client.post("/routines/close", data={"_csrf": t, "confirm": "2008-04"}, follow_redirects=True)
+    assert "now 2008-05" in r.get_data(as_text=True)
+    page = client.get("/entries/constant?emp_no=001").get_data(as_text=True)
+    assert "2,000.00" in page and "12,000.00" in page and "<td>15 Company Loan" not in page
+
+
+def test_user_without_permission_is_refused(client):
+    t = token(client, "/login")
+    client.post("/login", data={"username": "user", "password": "user", "_csrf": t})
+    assert client.get("/routines/run").status_code == 403
+    assert client.get("/").status_code == 200
+
+
+def test_post_without_csrf_is_rejected(client):
+    login(client)
+    assert client.post("/routines/run", data={}).status_code == 400

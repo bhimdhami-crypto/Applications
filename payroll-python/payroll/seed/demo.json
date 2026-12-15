@@ -1,0 +1,7398 @@
+{
+ "company": [
+  {
+   "id": 1,
+   "name": "Demo Company Ltd",
+   "address": "P.O. Box 100, Nairobi",
+   "email": null,
+   "telephone": null,
+   "mobile": null,
+   "fax": null,
+   "business": null,
+   "pin": "123456",
+   "nssf_no": "456123",
+   "nhif_no": "789456"
+  }
+ ],
+ "settings": [
+  {
+   "id": 1,
+   "year": 2008,
+   "month": 4,
+   "nssf_rate": 5.0,
+   "max_nssf": 200.0,
+   "pension_perc": 15.0,
+   "max_pension": 20000.0,
+   "std_loan_int": 8.0,
+   "monthly_hrs": 195.0,
+   "daily_casual_hrs": 7.5,
+   "mpr": 1162.0,
+   "max_hosp": 4000.0,
+   "max_ooi": 8333.0,
+   "insurance_rate": 15.0,
+   "max_insurance": 3000.0,
+   "paye_gl": "11",
+   "nssf_gl": "22",
+   "nhif_gl": "33",
+   "pension_gl": "44",
+   "net_gl": "222",
+   "gross_gl": "111",
+   "house_gl": "55",
+   "overdrawn_gl": "99"
+  }
+ ],
+ "paye_rates": [
+  {
+   "band_from": 1.0,
+   "band_to": 10164.0,
+   "rate": 10.0
+  },
+  {
+   "band_from": 10165.0,
+   "band_to": 19740.0,
+   "rate": 15.0
+  },
+  {
+   "band_from": 19741.0,
+   "band_to": 29316.0,
+   "rate": 20.0
+  },
+  {
+   "band_from": 29317.0,
+   "band_to": 38892.0,
+   "rate": 25.0
+  },
+  {
+   "band_from": 38893.0,
+   "band_to": 9999999.0,
+   "rate": 30.0
+  }
+ ],
+ "paye_rates_history": [
+  {
+   "years_back": 1,
+   "band_from": 1.0,
+   "band_to": 5809.0,
+   "rate": 2.0
+  },
+  {
+   "years_back": 1,
+   "band_from": 5809.0,
+   "band_to": 11280.0,
+   "rate": 3.0
+  },
+  {
+   "years_back": 1,
+   "band_from": 11281.0,
+   "band_to": 16752.0,
+   "rate": 4.0
+  },
+  {
+   "years_back": 1,
+   "band_from": 16753.0,
+   "band_to": 22224.0,
+   "rate": 5.0
+  },
+  {
+   "years_back": 1,
+   "band_from": 22225.0,
+   "band_to": 99999999.0,
+   "rate": 6.0
+  },
+  {
+   "years_back": 2,
+   "band_from": 1.0,
+   "band_to": 5808.0,
+   "rate": 2.0
+  },
+  {
+   "years_back": 2,
+   "band_from": 5809.0,
+   "band_to": 11280.0,
+   "rate": 3.0
+  },
+  {
+   "years_back": 2,
+   "band_from": 11281.0,
+   "band_to": 16752.0,
+   "rate": 4.0
+  },
+  {
+   "years_back": 2,
+   "band_from": 16753.0,
+   "band_to": 22224.0,
+   "rate": 5.0
+  },
+  {
+   "years_back": 2,
+   "band_from": 22225.0,
+   "band_to": 9999999999.0,
+   "rate": 6.0
+  },
+  {
+   "years_back": 3,
+   "band_from": 1.0,
+   "band_to": 5808.0,
+   "rate": 2.0
+  },
+  {
+   "years_back": 3,
+   "band_from": 5809.0,
+   "band_to": 11280.0,
+   "rate": 3.0
+  },
+  {
+   "years_back": 3,
+   "band_from": 11281.0,
+   "band_to": 16752.0,
+   "rate": 4.0
+  },
+  {
+   "years_back": 3,
+   "band_from": 16753.0,
+   "band_to": 22224.0,
+   "rate": 5.0
+  },
+  {
+   "years_back": 3,
+   "band_from": 22225.0,
+   "band_to": 9999999999.0,
+   "rate": 6.0
+  },
+  {
+   "years_back": 4,
+   "band_from": 1.0,
+   "band_to": 5472.0,
+   "rate": 2.0
+  },
+  {
+   "years_back": 4,
+   "band_from": 5473.0,
+   "band_to": 10944.0,
+   "rate": 3.0
+  },
+  {
+   "years_back": 4,
+   "band_from": 10945.0,
+   "band_to": 16416.0,
+   "rate": 4.0
+  },
+  {
+   "years_back": 4,
+   "band_from": 16417.0,
+   "band_to": 21888.0,
+   "rate": 5.0
+  },
+  {
+   "years_back": 4,
+   "band_from": 21889.0,
+   "band_to": 99999999.0,
+   "rate": 6.0
+  },
+  {
+   "years_back": 5,
+   "band_from": 1.0,
+   "band_to": 5220.0,
+   "rate": 2.0
+  },
+  {
+   "years_back": 5,
+   "band_from": 5221.0,
+   "band_to": 10440.0,
+   "rate": 3.0
+  },
+  {
+   "years_back": 5,
+   "band_from": 10441.0,
+   "band_to": 15660.0,
+   "rate": 4.0
+  },
+  {
+   "years_back": 5,
+   "band_from": 15661.0,
+   "band_to": 20880.0,
+   "rate": 5.0
+  },
+  {
+   "years_back": 5,
+   "band_from": 20881.0,
+   "band_to": 99999999.0,
+   "rate": 6.0
+  }
+ ],
+ "mpr_history": [
+  {
+   "years_back": 1,
+   "rate": 1056.0
+  },
+  {
+   "years_back": 2,
+   "rate": 1056.0
+  },
+  {
+   "years_back": 3,
+   "rate": 1056.0
+  },
+  {
+   "years_back": 4,
+   "rate": 960.0
+  },
+  {
+   "years_back": 5,
+   "rate": 800.0
+  }
+ ],
+ "nhif_rates": [
+  {
+   "band_from": 1000.0,
+   "band_to": 1499.0,
+   "amount": 30.0
+  },
+  {
+   "band_from": 1500.0,
+   "band_to": 1999.0,
+   "amount": 40.0
+  },
+  {
+   "band_from": 2000.0,
+   "band_to": 2999.0,
+   "amount": 60.0
+  },
+  {
+   "band_from": 3000.0,
+   "band_to": 3999.0,
+   "amount": 80.0
+  },
+  {
+   "band_from": 4000.0,
+   "band_to": 4999.0,
+   "amount": 100.0
+  },
+  {
+   "band_from": 5000.0,
+   "band_to": 5999.0,
+   "amount": 120.0
+  },
+  {
+   "band_from": 6000.0,
+   "band_to": 6999.0,
+   "amount": 140.0
+  },
+  {
+   "band_from": 7000.0,
+   "band_to": 7999.0,
+   "amount": 160.0
+  },
+  {
+   "band_from": 8000.0,
+   "band_to": 8999.0,
+   "amount": 180.0
+  },
+  {
+   "band_from": 9000.0,
+   "band_to": 9999.0,
+   "amount": 200.0
+  },
+  {
+   "band_from": 10000.0,
+   "band_to": 10999.0,
+   "amount": 220.0
+  },
+  {
+   "band_from": 11000.0,
+   "band_to": 11999.0,
+   "amount": 240.0
+  },
+  {
+   "band_from": 12000.0,
+   "band_to": 12999.0,
+   "amount": 260.0
+  },
+  {
+   "band_from": 13000.0,
+   "band_to": 13999.0,
+   "amount": 280.0
+  },
+  {
+   "band_from": 14000.0,
+   "band_to": 14999.0,
+   "amount": 300.0
+  },
+  {
+   "band_from": 15000.0,
+   "band_to": 9999999.0,
+   "amount": 320.0
+  }
+ ],
+ "departments": [
+  {
+   "code": "01",
+   "description": "Administration"
+  },
+  {
+   "code": "2",
+   "description": "Sales"
+  },
+  {
+   "code": "9",
+   "description": "Finance"
+  }
+ ],
+ "districts": [
+  {
+   "code": "01",
+   "description": "nakuru district"
+  },
+  {
+   "code": "B02",
+   "description": "Bomet"
+  },
+  {
+   "code": "B03",
+   "description": "Bondo"
+  },
+  {
+   "code": "B04",
+   "description": "Bungomas"
+  },
+  {
+   "code": "B05",
+   "description": "Busia"
+  },
+  {
+   "code": "B06",
+   "description": "Butere/Mumias"
+  },
+  {
+   "code": "E01",
+   "description": "Elgeyo Marakwet"
+  },
+  {
+   "code": "E02",
+   "description": "Elgon"
+  },
+  {
+   "code": "E03",
+   "description": "Embu"
+  },
+  {
+   "code": "G01",
+   "description": "Garissa"
+  },
+  {
+   "code": "G02",
+   "description": "Gucha"
+  },
+  {
+   "code": "H01",
+   "description": "Homabay"
+  },
+  {
+   "code": "I01",
+   "description": "Isiolo"
+  },
+  {
+   "code": "K01",
+   "description": "Kakamega"
+  },
+  {
+   "code": "K02",
+   "description": "Kericho"
+  },
+  {
+   "code": "K03",
+   "description": "Kiambu"
+  },
+  {
+   "code": "K04",
+   "description": "Kilifi"
+  },
+  {
+   "code": "K05",
+   "description": "Kirinyaga"
+  },
+  {
+   "code": "K06",
+   "description": "Kisii"
+  },
+  {
+   "code": "K07",
+   "description": "Kisumu"
+  },
+  {
+   "code": "K08",
+   "description": "Kitui"
+  },
+  {
+   "code": "K09",
+   "description": "Koibatek"
+  },
+  {
+   "code": "K10",
+   "description": "Kuria"
+  },
+  {
+   "code": "K11",
+   "description": "Kwale"
+  },
+  {
+   "code": "L01",
+   "description": "Laikipia"
+  },
+  {
+   "code": "L02",
+   "description": "Lamu"
+  },
+  {
+   "code": "M01",
+   "description": "Machakos"
+  },
+  {
+   "code": "M02",
+   "description": "Makueni"
+  },
+  {
+   "code": "M03",
+   "description": "Malava-Lugari"
+  },
+  {
+   "code": "M04",
+   "description": "Malindi"
+  },
+  {
+   "code": "M05",
+   "description": "Mandera"
+  },
+  {
+   "code": "M06",
+   "description": "Maragua"
+  },
+  {
+   "code": "M07",
+   "description": "Marsabit"
+  },
+  {
+   "code": "M08",
+   "description": "Matuu"
+  },
+  {
+   "code": "M09",
+   "description": "Meru"
+  },
+  {
+   "code": "M10",
+   "description": "Migori"
+  },
+  {
+   "code": "M11",
+   "description": "Mombasa"
+  },
+  {
+   "code": "M12",
+   "description": "Mumias/Butere"
+  },
+  {
+   "code": "M13",
+   "description": "Muranga"
+  },
+  {
+   "code": "M14",
+   "description": "Mwingi"
+  },
+  {
+   "code": "N01",
+   "description": "Nairobi"
+  },
+  {
+   "code": "N02",
+   "description": "Nakuru"
+  },
+  {
+   "code": "N03",
+   "description": "Nandi"
+  },
+  {
+   "code": "N04",
+   "description": "Nyamira"
+  },
+  {
+   "code": "N05",
+   "description": "Nyandarua"
+  },
+  {
+   "code": "N06",
+   "description": "Nyeri"
+  },
+  {
+   "code": "N07",
+   "description": "Nyambene"
+  },
+  {
+   "code": "R01",
+   "description": "Rachuonyo"
+  },
+  {
+   "code": "S01",
+   "description": "Siaya"
+  },
+  {
+   "code": "S02",
+   "description": "Suba"
+  },
+  {
+   "code": "T01",
+   "description": "Taita-Taveta"
+  },
+  {
+   "code": "T02",
+   "description": "Tana River"
+  },
+  {
+   "code": "T03",
+   "description": "Teso"
+  },
+  {
+   "code": "T04",
+   "description": "Tharaka Nithi"
+  },
+  {
+   "code": "T05",
+   "description": "Thika"
+  },
+  {
+   "code": "T06",
+   "description": "Trans Mara"
+  },
+  {
+   "code": "T07",
+   "description": "Trans-Nzoia"
+  },
+  {
+   "code": "T08",
+   "description": "Turkana"
+  },
+  {
+   "code": "U01",
+   "description": "Uasin-Gishu"
+  },
+  {
+   "code": "V01",
+   "description": "Vihiga"
+  },
+  {
+   "code": "W01",
+   "description": "Wajir"
+  }
+ ],
+ "ethnic_groups": [
+  {
+   "code": "001",
+   "description": "luhya"
+  },
+  {
+   "code": "B01",
+   "description": "Borana"
+  },
+  {
+   "code": "E01",
+   "description": "Embu"
+  },
+  {
+   "code": "E1",
+   "description": "Expatriates"
+  },
+  {
+   "code": "K01",
+   "description": "Kalenjin"
+  },
+  {
+   "code": "K02",
+   "description": "Kamba"
+  },
+  {
+   "code": "K03",
+   "description": "Kikuyu"
+  },
+  {
+   "code": "K04",
+   "description": "Kipsigis"
+  },
+  {
+   "code": "K05",
+   "description": "Kisii"
+  },
+  {
+   "code": "K06",
+   "description": "Kuria"
+  },
+  {
+   "code": "K07",
+   "description": "KALAMAJONG"
+  },
+  {
+   "code": "L01",
+   "description": "Luhya"
+  },
+  {
+   "code": "L02",
+   "description": "Luo"
+  },
+  {
+   "code": "M01",
+   "description": "Maasai"
+  },
+  {
+   "code": "M02",
+   "description": "Meru"
+  },
+  {
+   "code": "M03",
+   "description": "Miji-Kenda"
+  },
+  {
+   "code": "N01",
+   "description": "Nandi"
+  },
+  {
+   "code": "N02",
+   "description": "Nubi"
+  },
+  {
+   "code": "P01",
+   "description": "Pokomo"
+  },
+  {
+   "code": "S01",
+   "description": "Sabaot"
+  },
+  {
+   "code": "S02",
+   "description": "Somali"
+  },
+  {
+   "code": "S03",
+   "description": "Suba"
+  },
+  {
+   "code": "S04",
+   "description": "Samburu"
+  },
+  {
+   "code": "T01",
+   "description": "Taita"
+  },
+  {
+   "code": "T02",
+   "description": "Teso"
+  },
+  {
+   "code": "T03",
+   "description": "Turkana"
+  },
+  {
+   "code": "T04",
+   "description": "Tigania"
+  }
+ ],
+ "security_categories": [
+  {
+   "code": "01",
+   "description": "Admins"
+  },
+  {
+   "code": "02",
+   "description": "User"
+  },
+  {
+   "code": "03",
+   "description": "Management"
+  }
+ ],
+ "sections": [
+  {
+   "code": "1",
+   "description": "Accounts",
+   "department": "9"
+  }
+ ],
+ "subsections": [
+  {
+   "code": "1",
+   "description": "clerking",
+   "section": "1"
+  }
+ ],
+ "positions": [
+  {
+   "code": "1",
+   "description": "Managing Director",
+   "reports_to": null
+  }
+ ],
+ "grades": [
+  {
+   "code": "02",
+   "description": "Supervisors",
+   "lower_basic": 50000.0,
+   "upper_basic": 60000.0
+  },
+  {
+   "code": "03",
+   "description": "Middle Level",
+   "lower_basic": 10000.0,
+   "upper_basic": 100000.0
+  },
+  {
+   "code": "04",
+   "description": "General Workers",
+   "lower_basic": 20000.0,
+   "upper_basic": 40000.0
+  }
+ ],
+ "leave_types": [
+  {
+   "code": "01",
+   "description": "Contracts Leave",
+   "days": 21.0,
+   "saturday": 0,
+   "sunday": 0,
+   "holiday": 0
+  }
+ ],
+ "ed_types": [
+  {
+   "ed_no": 1,
+   "description": "Basic Pay",
+   "category": "E",
+   "input_type": "K",
+   "taxable": 1,
+   "constant": 1,
+   "ratio": 0.0,
+   "gl_code": null
+  },
+  {
+   "ed_no": 2,
+   "description": "House Allowance",
+   "category": "E",
+   "input_type": "K",
+   "taxable": 1,
+   "constant": 1,
+   "ratio": 0.0,
+   "gl_code": null
+  },
+  {
+   "ed_no": 3,
+   "description": "Overtime @1.5",
+   "category": "E",
+   "input_type": "H",
+   "taxable": 1,
+   "constant": 0,
+   "ratio": 1.5,
+   "gl_code": "E04-02-405"
+  },
+  {
+   "ed_no": 4,
+   "description": "Overtime @2.0",
+   "category": "E",
+   "input_type": "H",
+   "taxable": 1,
+   "constant": 0,
+   "ratio": 2.0,
+   "gl_code": "N/A"
+  },
+  {
+   "ed_no": 5,
+   "description": "Absence",
+   "category": "E",
+   "input_type": "H",
+   "taxable": 1,
+   "constant": 0,
+   "ratio": -1.0,
+   "gl_code": "N/A"
+  },
+  {
+   "ed_no": 7,
+   "description": "Mid Month Advance",
+   "category": "D",
+   "input_type": "K",
+   "taxable": 1,
+   "constant": 0,
+   "ratio": 0.0,
+   "gl_code": "N/A"
+  },
+  {
+   "ed_no": 12,
+   "description": "Co-op Loan",
+   "category": "L",
+   "input_type": "K",
+   "taxable": 0,
+   "constant": 1,
+   "ratio": 18.0,
+   "gl_code": "N/A"
+  },
+  {
+   "ed_no": 13,
+   "description": "Co-op Shares",
+   "category": "S",
+   "input_type": "K",
+   "taxable": 0,
+   "constant": 1,
+   "ratio": 0.0,
+   "gl_code": "N/A"
+  },
+  {
+   "ed_no": 15,
+   "description": "Company Loan",
+   "category": "L",
+   "input_type": "K",
+   "taxable": 1,
+   "constant": 1,
+   "ratio": 0.0,
+   "gl_code": "2323"
+  },
+  {
+   "ed_no": 17,
+   "description": "Travelling Allowance",
+   "category": "E",
+   "input_type": "K",
+   "taxable": 0,
+   "constant": 0,
+   "ratio": 0.0,
+   "gl_code": "N/A"
+  },
+  {
+   "ed_no": 18,
+   "description": "University Recovery",
+   "category": "L",
+   "input_type": "K",
+   "taxable": 0,
+   "constant": 1,
+   "ratio": 0.0,
+   "gl_code": "N/A"
+  },
+  {
+   "ed_no": 19,
+   "description": "Funeral Deduction",
+   "category": "D",
+   "input_type": "K",
+   "taxable": 0,
+   "constant": 0,
+   "ratio": 0.0,
+   "gl_code": "N/A"
+  },
+  {
+   "ed_no": 20,
+   "description": "Notice Pay",
+   "category": "E",
+   "input_type": "R",
+   "taxable": 1,
+   "constant": 0,
+   "ratio": 100.0,
+   "gl_code": "N/A"
+  },
+  {
+   "ed_no": 21,
+   "description": "Arrears",
+   "category": "E",
+   "input_type": "K",
+   "taxable": 1,
+   "constant": 0,
+   "ratio": 0.0,
+   "gl_code": null
+  },
+  {
+   "ed_no": 22,
+   "description": "Voluntary NSSF",
+   "category": "D",
+   "input_type": "K",
+   "taxable": 0,
+   "constant": 1,
+   "ratio": 0.0,
+   "gl_code": null
+  },
+  {
+   "ed_no": 100,
+   "description": "Gratuity",
+   "category": "M",
+   "input_type": "K",
+   "taxable": 0,
+   "constant": 0,
+   "ratio": 0.0,
+   "gl_code": "N/A"
+  }
+ ],
+ "benefit_types": [
+  {
+   "code": "01",
+   "description": "Car",
+   "default_amount": 1200.0,
+   "gl_code": "12",
+   "carry_forward": 1
+  },
+  {
+   "code": "02",
+   "description": "Electricity",
+   "default_amount": 0.0,
+   "gl_code": "2",
+   "carry_forward": 0
+  },
+  {
+   "code": "03",
+   "description": "Water",
+   "default_amount": 0.0,
+   "gl_code": "3",
+   "carry_forward": 0
+  },
+  {
+   "code": "04",
+   "description": "Water (Agricultural)",
+   "default_amount": 0.0,
+   "gl_code": "4",
+   "carry_forward": 0
+  },
+  {
+   "code": "05",
+   "description": "Electricity (Agricultural)",
+   "default_amount": 0.0,
+   "gl_code": null,
+   "carry_forward": 0
+  }
+ ],
+ "pension_schemes": [
+  {
+   "code": "01",
+   "description": "PENSION MANAGEMENT",
+   "emp_rate": 50.0,
+   "company_rate": 25.0,
+   "max_employee": 30000.0,
+   "max_company": 10000.0,
+   "basis": "Basic Pay"
+  },
+  {
+   "code": "02",
+   "description": "Personal Pension",
+   "emp_rate": 100.0,
+   "company_rate": 0.0,
+   "max_employee": 400000.0,
+   "max_company": 0.0,
+   "basis": "Basic Pay"
+  },
+  {
+   "code": "03",
+   "description": "NSSF Voluntary Cont.",
+   "emp_rate": 100.0,
+   "company_rate": 0.0,
+   "max_employee": 1000.0,
+   "max_company": 0.0,
+   "basis": "Basic Pay"
+  }
+ ],
+ "bank_codes": [
+  {
+   "bank_ref": "01089",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "OPERATIONS PROCESSING CENTER",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01091",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "EASTLEIGH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01092",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "CENTRAL CLEARING CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01093",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MTWAPA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01094",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01095",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "WOTE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01097",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "SWIFT CENTER",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01098",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "PAYROLL CENTER",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01100",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MOI AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01101",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KIPANDE HOUSE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01102",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "TREASURY SQ",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01103",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "NAKURU KENYA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01104",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KICC",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01105",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01106",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KERICHO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01107",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "TOM",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01108",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "THIKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01109",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01110",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KAKAMEGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01111",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KILINDINI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01112",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "NYERI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01113",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "INDUSTRIAL AREA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01114",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "RIVER ROAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01115",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MURANG'A",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01116",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "EMBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01117",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KANGEMA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01119",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KIAMBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01120",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KARATINA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01121",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "SIAYA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01122",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "NYAHURURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01123",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MERU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01124",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MUMIAS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01125",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "NANYUKI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01127",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MOYALE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01129",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KIKUYU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01130",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "TALA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01131",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KAJIADO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01133",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "CUSTODY SERVICES",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01134",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MATUU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01135",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KITUI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01136",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MVITA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01137",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "JOGOO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01139",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "CARD CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01140",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MARSABIT",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01141",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "SARIT",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01142",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "LOITOKITOK",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01143",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "NANDI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01144",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "LODWAR",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01145",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "UN GIGIRI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01146",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "HOLA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01147",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "RUIRU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01148",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MWINGI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01149",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KITALE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01150",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MANDERA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01151",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KAPENGURIA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01152",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KABARNET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01153",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "WAJIR",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01154",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MARALAL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01155",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "LIMURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01157",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "UKUNDA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01158",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "ITEN",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01159",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "GILGIL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01161",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "ONGATA RONGAI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01162",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KITENGELA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01163",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "ELDAMA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01164",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KIBWEZI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01166",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KAPSABET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01167",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "UNIVERSITY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01168",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01169",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "GARISSA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01173",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "LAMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01174",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KILIFI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01175",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MILIMANI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01176",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "NYAMIRA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01177",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MUKURWEINI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01180",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "VILLAGE MARKET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01181",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "BOMET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01183",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MBALE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01184",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "NAROK",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01185",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "OTHAYA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01186",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "VOI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01188",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "WEBUYE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01189",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "SOTIK",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01190",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "NAIVASHA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01191",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KISII",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01192",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MIGORI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01193",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "GITHUNGURI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01194",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MACHAKOS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01195",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KERUGOYA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01196",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "CHUKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01197",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "BUNGOMA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01198",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "WUNDANYI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01199",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MALINDI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01201",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "CAPITAL HILL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01202",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KAREN",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01204",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "GATEWAY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01205",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "BURUBURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01206",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "CHOGORIA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01207",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KANGARI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01209",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "NKUBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01210",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "OL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01211",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MAKUYU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01212",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MWEA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01213",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "NJAMBINI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01214",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "GATUNDU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01215",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "EMALI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01216",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "ISIOLO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01217",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "FLAMINGO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01218",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "NJORO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01220",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MARIAKANI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01223",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MTWAPA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01225",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KENGELENI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01227",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "WATAMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01228",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "BONDO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01229",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "BUSIA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01230",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "HOMABAY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01233",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KEROKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01235",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KIMILILI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01236",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "LITEIN",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01238",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "LUANDA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01239",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MALABA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01241",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "OYUGIS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01242",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "UGUNJA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01246",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01247",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MARIGAT",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01248",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MOI'S BRIDGE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01249",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MASHARIKI (I/A)",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01253",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "MAUA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "01255",
+   "name": "KENYA COMMERCIAL BANK",
+   "branch": "KIMATHI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02000",
+   "name": "STANDARD CHARTERED",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02001",
+   "name": "STANDARD CHARTERED",
+   "branch": "KERICHO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02002",
+   "name": "STANDARD CHARTERED",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02003",
+   "name": "STANDARD CHARTERED",
+   "branch": "KITALE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02004",
+   "name": "STANDARD CHARTERED",
+   "branch": "TREASURY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02005",
+   "name": "STANDARD CHARTERED",
+   "branch": "KILINDINI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02006",
+   "name": "STANDARD CHARTERED",
+   "branch": "KENYATTA AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02008",
+   "name": "STANDARD CHARTERED",
+   "branch": "MOI AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02009",
+   "name": "STANDARD CHARTERED",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02010",
+   "name": "STANDARD CHARTERED",
+   "branch": "NANYUKI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02011",
+   "name": "STANDARD CHARTERED",
+   "branch": "NYERI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02012",
+   "name": "STANDARD CHARTERED",
+   "branch": "THIKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02015",
+   "name": "STANDARD CHARTERED",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02016",
+   "name": "STANDARD CHARTERED",
+   "branch": "MACHAKOS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02017",
+   "name": "STANDARD CHARTERED",
+   "branch": "MERU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02019",
+   "name": "STANDARD CHARTERED",
+   "branch": "HARAMBEE AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02020",
+   "name": "STANDARD CHARTERED",
+   "branch": "KIAMBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02053",
+   "name": "STANDARD CHARTERED",
+   "branch": "INDUSTRIAL AREA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02054",
+   "name": "STANDARD CHARTERED",
+   "branch": "KAKAMEGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02060",
+   "name": "STANDARD CHARTERED",
+   "branch": "MALINDI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02061",
+   "name": "STANDARD CHARTERED",
+   "branch": "GATUNDU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02062",
+   "name": "STANDARD CHARTERED",
+   "branch": "LAMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02064",
+   "name": "STANDARD CHARTERED",
+   "branch": "OLD MUTUAL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02065",
+   "name": "STANDARD CHARTERED",
+   "branch": "KABARNET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02070",
+   "name": "STANDARD CHARTERED",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02071",
+   "name": "STANDARD CHARTERED",
+   "branch": "YAYA CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02072",
+   "name": "STANDARD CHARTERED",
+   "branch": "RUARAKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02073",
+   "name": "STANDARD CHARTERED",
+   "branch": "LANGATA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02074",
+   "name": "STANDARD CHARTERED",
+   "branch": "MAKUPA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02075",
+   "name": "STANDARD CHARTERED",
+   "branch": "KAREN",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02076",
+   "name": "STANDARD CHARTERED",
+   "branch": "MUTHAIGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02078",
+   "name": "STANDARD CHARTERED",
+   "branch": "C.O.U",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02079",
+   "name": "STANDARD CHARTERED",
+   "branch": "UKAY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02080",
+   "name": "STANDARD CHARTERED",
+   "branch": "EASTLEIGH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02081",
+   "name": "STANDARD CHARTERED",
+   "branch": "KISII",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "02083",
+   "name": "STANDARD CHARTERED",
+   "branch": "NYALI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03001",
+   "name": "BARCLAYS BANK",
+   "branch": "HEAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03003",
+   "name": "BARCLAYS BANK",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03004",
+   "name": "BARCLAYS BANK",
+   "branch": "EMBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03005",
+   "name": "BARCLAYS BANK",
+   "branch": "MURANG'A",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03006",
+   "name": "BARCLAYS BANK",
+   "branch": "KAPENGURIA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03007",
+   "name": "BARCLAYS BANK",
+   "branch": "KERICHO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03008",
+   "name": "BARCLAYS BANK",
+   "branch": "KISII",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03009",
+   "name": "BARCLAYS BANK",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03010",
+   "name": "BARCLAYS BANK",
+   "branch": "NAIROBI SOUTH 'C' (REDCROSS)",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03011",
+   "name": "BARCLAYS BANK",
+   "branch": "LIMURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03012",
+   "name": "BARCLAYS BANK",
+   "branch": "MALINDI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03013",
+   "name": "BARCLAYS BANK",
+   "branch": "MERU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03014",
+   "name": "BARCLAYS BANK",
+   "branch": "EASTLEIGH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03015",
+   "name": "BARCLAYS BANK",
+   "branch": "KITUI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03016",
+   "name": "BARCLAYS BANK",
+   "branch": "NKRUMAH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03017",
+   "name": "BARCLAYS BANK",
+   "branch": "GARISSA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03018",
+   "name": "BARCLAYS BANK",
+   "branch": "NYAMIRA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03019",
+   "name": "BARCLAYS BANK",
+   "branch": "KILIFI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03020",
+   "name": "BARCLAYS BANK",
+   "branch": "KAPSABET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03021",
+   "name": "BARCLAYS BANK",
+   "branch": "CARD CENTRE,",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03022",
+   "name": "BARCLAYS BANK",
+   "branch": "NAFEX",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03023",
+   "name": "BARCLAYS BANK",
+   "branch": "GILGIL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03024",
+   "name": "BARCLAYS BANK",
+   "branch": "GITHURAI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03027",
+   "name": "BARCLAYS BANK",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03028",
+   "name": "BARCLAYS BANK",
+   "branch": "BURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03029",
+   "name": "BARCLAYS BANK",
+   "branch": "BOMET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03030",
+   "name": "BARCLAYS BANK",
+   "branch": "NYERI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03031",
+   "name": "BARCLAYS BANK",
+   "branch": "THIKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03032",
+   "name": "BARCLAYS BANK",
+   "branch": "PORT",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03033",
+   "name": "BARCLAYS BANK",
+   "branch": "GIKOMBA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03034",
+   "name": "BARCLAYS BANK",
+   "branch": "KAWANGWARE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03035",
+   "name": "BARCLAYS BANK",
+   "branch": "MBALE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03036",
+   "name": "BARCLAYS BANK",
+   "branch": "PLAZA PREMIER",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03037",
+   "name": "BARCLAYS BANK",
+   "branch": "RIVER ROAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03038",
+   "name": "BARCLAYS BANK",
+   "branch": "CHOMBA  HOUSE(RIVER ROAD NO.2)",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03039",
+   "name": "BARCLAYS BANK",
+   "branch": "MUMIAS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03040",
+   "name": "BARCLAYS BANK",
+   "branch": "MACHAKOS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03041",
+   "name": "BARCLAYS BANK",
+   "branch": "NAROK",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03042",
+   "name": "BARCLAYS BANK",
+   "branch": "ISIOLO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03043",
+   "name": "BARCLAYS BANK",
+   "branch": "NGONG",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03044",
+   "name": "BARCLAYS BANK",
+   "branch": "MAUA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03045",
+   "name": "BARCLAYS BANK",
+   "branch": "HURLINGHAM",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03046",
+   "name": "BARCLAYS BANK",
+   "branch": "MAKUPA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03047",
+   "name": "BARCLAYS BANK",
+   "branch": "DEVELOPMENT HOUSE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03049",
+   "name": "BARCLAYS BANK",
+   "branch": "LAVINGTON",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03051",
+   "name": "BARCLAYS BANK",
+   "branch": "HOMABAY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03052",
+   "name": "BARCLAYS BANK",
+   "branch": "ONGATA RONGAI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03053",
+   "name": "BARCLAYS BANK",
+   "branch": "OTHAYA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03054",
+   "name": "BARCLAYS BANK",
+   "branch": "VOI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03055",
+   "name": "BARCLAYS BANK",
+   "branch": "MUTHAIGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03057",
+   "name": "BARCLAYS BANK",
+   "branch": "GITHUNGURI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03058",
+   "name": "BARCLAYS BANK",
+   "branch": "WEBUYE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03059",
+   "name": "BARCLAYS BANK",
+   "branch": "KASARANI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03060",
+   "name": "BARCLAYS BANK",
+   "branch": "CHUKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03061",
+   "name": "BARCLAYS BANK",
+   "branch": "WESTGATE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03062",
+   "name": "BARCLAYS BANK",
+   "branch": "KABARNET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03063",
+   "name": "BARCLAYS BANK",
+   "branch": "KERUGOYA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03064",
+   "name": "BARCLAYS BANK",
+   "branch": "TAVETA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03065",
+   "name": "BARCLAYS BANK",
+   "branch": "KAREN",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03066",
+   "name": "BARCLAYS BANK",
+   "branch": "WUNDANYI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03067",
+   "name": "BARCLAYS BANK",
+   "branch": "RUARAKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03069",
+   "name": "BARCLAYS BANK",
+   "branch": "WOTE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03070",
+   "name": "BARCLAYS BANK",
+   "branch": "ENTERPRISE ROAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03071",
+   "name": "BARCLAYS BANK",
+   "branch": "NAKUMATT MERU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03072",
+   "name": "BARCLAYS BANK",
+   "branch": "JUJA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03073",
+   "name": "BARCLAYS BANK",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03074",
+   "name": "BARCLAYS BANK",
+   "branch": "KIKUYU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03075",
+   "name": "BARCLAYS BANK",
+   "branch": "MOI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03077",
+   "name": "BARCLAYS BANK",
+   "branch": "PLAZA BUSINESS CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03078",
+   "name": "BARCLAYS BANK",
+   "branch": "KIRIAINI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03079",
+   "name": "BARCLAYS BANK",
+   "branch": "BUTERE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03080",
+   "name": "BARCLAYS BANK",
+   "branch": "MIGORI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03082",
+   "name": "BARCLAYS BANK",
+   "branch": "HAILE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03083",
+   "name": "BARCLAYS BANK",
+   "branch": "NAIROBI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03086",
+   "name": "BARCLAYS BANK",
+   "branch": "NAIROBI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03087",
+   "name": "BARCLAYS BANK",
+   "branch": "PARKLANDS  (HIGHRIDGE)",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03088",
+   "name": "BARCLAYS BANK",
+   "branch": "BUSIA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03089",
+   "name": "BARCLAYS BANK",
+   "branch": "PANGANI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03093",
+   "name": "BARCLAYS BANK",
+   "branch": "KARIOBANGI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03094",
+   "name": "BARCLAYS BANK",
+   "branch": "QUEENSWAY HOUSE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "03095",
+   "name": "BARCLAYS BANK",
+   "branch": "NAKUMATT-EMBAKASI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "05000",
+   "name": "BANK OF INDIA",
+   "branch": "KENYATTA AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "05001",
+   "name": "BANK OF INDIA",
+   "branch": "NKRUMAH ROAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "05002",
+   "name": "BANK OF INDIA",
+   "branch": "INDUSTRIAL AREA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "05003",
+   "name": "BANK OF INDIA",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "05008",
+   "name": "BANK OF INDIA",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "06000",
+   "name": "BANK OF BARODA",
+   "branch": "NAIROBI MAIN",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "06001",
+   "name": "BANK OF BARODA",
+   "branch": "CITY SQUARE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "06002",
+   "name": "BANK OF BARODA",
+   "branch": "DIGO ROAD,",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "06004",
+   "name": "BANK OF BARODA",
+   "branch": "THIKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "06005",
+   "name": "BANK OF BARODA",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "06006",
+   "name": "BANK OF BARODA",
+   "branch": "SARIT CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "06007",
+   "name": "BANK OF BARODA",
+   "branch": "INDUSTRIAL AREA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "06008",
+   "name": "BANK OF BARODA",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "07000",
+   "name": "COMMERCIAL BANK OF AFRICA",
+   "branch": "HEAD OFFICE UPPER HILL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "07001",
+   "name": "COMMERCIAL BANK OF AFRICA",
+   "branch": "INTERNATIONAL HSE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "07002",
+   "name": "COMMERCIAL BANK OF AFRICA",
+   "branch": "INDUSTRIAL AREA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "07003",
+   "name": "COMMERCIAL BANK OF AFRICA",
+   "branch": "MAMLAKA AGENCY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "07004",
+   "name": "COMMERCIAL BANK OF AFRICA",
+   "branch": "HILTON AGENCY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "07005",
+   "name": "COMMERCIAL BANK OF AFRICA",
+   "branch": "NKURUMAH RD-MSA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "07020",
+   "name": "COMMERCIAL BANK OF AFRICA",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "07022",
+   "name": "COMMERCIAL BANK OF AFRICA",
+   "branch": "BAMBURI AGENCY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "08046",
+   "name": "HABIB BANK",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "08047",
+   "name": "HABIB BANK",
+   "branch": "MALINDI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "08048",
+   "name": "HABIB BANK",
+   "branch": "17-KOINANGE STREET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "09001",
+   "name": "CENTRAL BANK OF KENYA",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "09002",
+   "name": "CENTRAL BANK OF KENYA",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "09003",
+   "name": "CENTRAL BANK OF KENYA",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "09004",
+   "name": "CENTRAL BANK OF KENYA",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "10000",
+   "name": "PRIME BANK LTD",
+   "branch": "H/O RIVERSIDE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "10001",
+   "name": "PRIME BANK LTD",
+   "branch": "KENINDIA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "10002",
+   "name": "PRIME BANK LTD",
+   "branch": "BIASHARA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "10003",
+   "name": "PRIME BANK LTD",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "10004",
+   "name": "PRIME BANK LTD",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "10005",
+   "name": "PRIME BANK LTD",
+   "branch": "INDUSTRIAL AREA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "10006",
+   "name": "PRIME BANK LTD",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "10007",
+   "name": "PRIME BANK LTD",
+   "branch": "PARKLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "10008",
+   "name": "PRIME BANK LTD",
+   "branch": "RIVERSIDE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "10010",
+   "name": "PRIME BANK LTD",
+   "branch": "HURLIGHAM",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "10011",
+   "name": "PRIME BANK LTD",
+   "branch": "CAPITAL CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "10012",
+   "name": "PRIME BANK LTD",
+   "branch": "NYALI BRANCH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11000",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11001",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "FINANCE  AND ACCOUNTS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11002",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "CO-OP HOUSE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11003",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11004",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "NKRUMAH ROAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11005",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "MERU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11006",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11007",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "INDUSTRIAL AREA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11008",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "KISII",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11009",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "MACHAKOS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11010",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "NYERI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11011",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "UKULIMA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11012",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "KERUGOYA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11013",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11014",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "MOI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11015",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "NAIVASHA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11016",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "STAFF TRAINING CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11017",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "NYAHURURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11018",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "CHUKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11019",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "WAKULIMA MARKET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11020",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "EASTLEIGH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11021",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "KIAMBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11022",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "HOMA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11023",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "EMBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11024",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "KERICHO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11025",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "BUNGOMA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11026",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "MURAN'GA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11027",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "KAYOLE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11028",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "KARATINA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11029",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "UKUNDA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11030",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "MTWAPA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11031",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "UNIVERSITY WAY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11032",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "BURUBURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11033",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "ATHI RIVER",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11034",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "MUMIAS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11035",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "STIMA PLAZA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11036",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11037",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "UPPER HILL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11039",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "THIKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11040",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "NACICO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11041",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "KARIOBANGI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11042",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "KAWANGWARE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11043",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "MAKUTANO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11044",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "PARLIAMENT",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11045",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "KIMATHI STREET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11046",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "KITALE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11047",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "GITHURAI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11048",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "MAUA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11049",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "CITY HALL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11050",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "DIGO ROAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11051",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "NAIROBI BUSINESS CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11052",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "KAKAMEGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11053",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "MIGORI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11097",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "C.O.U",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11098",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "CO-OP CARD CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "11099",
+   "name": "CO-OPERATIVE BANK",
+   "branch": "SETTLEMENTS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12001",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "MOI AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12002",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "KENYATTA AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12003",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "HARAMBEE AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12004",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "HILL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12005",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "BUSIA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12006",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "MUHORONI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12007",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "MERU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12008",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "KARATINA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12009",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "NAROK",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12010",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "KISII",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12012",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "NYERI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12013",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "KITALE,",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12014",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "KERICHO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12015",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "NYAMIRA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12016",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "LIMURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12017",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "KITUI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12018",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "MOLO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12019",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "BUNGOMA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12020",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12021",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "KAPSABET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12022",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "AWENDO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12023",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "PORTWAY-MSA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12024",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "VALLEY RD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12025",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "HOSPITAL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12026",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "RUIRU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12030",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12040",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12050",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12098",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "CARD CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12099",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "12198",
+   "name": "NATIONAL BANK OF KENYA",
+   "branch": "TSC SALARIES",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "14001",
+   "name": "ORIENTAL COMMERCIAL BANK",
+   "branch": "KOINANGE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "14004",
+   "name": "ORIENTAL COMMERCIAL BANK",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "14005",
+   "name": "ORIENTAL COMMERCIAL BANK",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "14006",
+   "name": "ORIENTAL COMMERCIAL BANK",
+   "branch": "KITALE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "15000",
+   "name": "FIRST AMERICAN BANK",
+   "branch": "NAIROBI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "15001",
+   "name": "FIRST AMERICAN BANK",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "16000",
+   "name": "CITIBANK",
+   "branch": "HEAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "16400",
+   "name": "CITIBANK",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "16500",
+   "name": "CITIBANK",
+   "branch": "GIGIRI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "16700",
+   "name": "CITIBANK",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "17000",
+   "name": "HABIB BANK A.G",
+   "branch": "HEAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "17001",
+   "name": "HABIB BANK A.G",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "17002",
+   "name": "HABIB BANK A.G",
+   "branch": "INDUSTRIAL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "17003",
+   "name": "HABIB BANK A.G",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "18000",
+   "name": "MIDDLE EAST BANK (K) LIMITED",
+   "branch": "HEAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "18001",
+   "name": "MIDDLE EAST BANK (K) LIMITED",
+   "branch": "NAIROBI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "18002",
+   "name": "MIDDLE EAST BANK (K) LIMITED",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "18003",
+   "name": "MIDDLE EAST BANK (K) LIMITED",
+   "branch": "MILIMANI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "19000",
+   "name": "BANK OF AFRICA KENYA LTD",
+   "branch": "REINSURANCE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "19001",
+   "name": "BANK OF AFRICA KENYA LTD",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "19002",
+   "name": "BANK OF AFRICA KENYA LTD",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "19003",
+   "name": "BANK OF AFRICA KENYA LTD",
+   "branch": "UHURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "19004",
+   "name": "BANK OF AFRICA KENYA LTD",
+   "branch": "RIVER ROAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "19005",
+   "name": "BANK OF AFRICA KENYA LTD",
+   "branch": "THIKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "20000",
+   "name": "DUBAI BANK OF KENYA LTD",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "20001",
+   "name": "DUBAI BANK OF KENYA LTD",
+   "branch": "EASTLEIGH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "20002",
+   "name": "DUBAI BANK OF KENYA LTD",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "20004",
+   "name": "DUBAI BANK OF KENYA LTD",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "23000",
+   "name": "CONSOLIDATED BANK OF KENYA LTD",
+   "branch": "HARAMBEE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "23001",
+   "name": "CONSOLIDATED BANK OF KENYA LTD",
+   "branch": "MURANGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "23002",
+   "name": "CONSOLIDATED BANK OF KENYA LTD",
+   "branch": "EMBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "23003",
+   "name": "CONSOLIDATED BANK OF KENYA LTD",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "23004",
+   "name": "CONSOLIDATED BANK OF KENYA LTD",
+   "branch": "KOINANGE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "23005",
+   "name": "CONSOLIDATED BANK OF KENYA LTD",
+   "branch": "THIKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "23006",
+   "name": "CONSOLIDATED BANK OF KENYA LTD",
+   "branch": "MERU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "23007",
+   "name": "CONSOLIDATED BANK OF KENYA LTD",
+   "branch": "NYERI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "23009",
+   "name": "CONSOLIDATED BANK OF KENYA LTD",
+   "branch": "MAUA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "23010",
+   "name": "CONSOLIDATED BANK OF KENYA LTD",
+   "branch": "ISIOLO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "23099",
+   "name": "CONSOLIDATED BANK OF KENYA LTD",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "25000",
+   "name": "CREDIT BANK LTD",
+   "branch": "KOINANGE STREET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "25001",
+   "name": "CREDIT BANK LTD",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "25002",
+   "name": "CREDIT BANK LTD",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "25003",
+   "name": "CREDIT BANK LTD",
+   "branch": "KISII",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "26001",
+   "name": "TRANS-NATIONAL BANK",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "26002",
+   "name": "TRANS-NATIONAL BANK",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "26003",
+   "name": "TRANS-NATIONAL BANK",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "26004",
+   "name": "TRANS-NATIONAL BANK",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "26007",
+   "name": "TRANS-NATIONAL BANK",
+   "branch": "KIRINYAGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "26009",
+   "name": "TRANS-NATIONAL BANK",
+   "branch": "OLENGURUONE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "30000",
+   "name": "CHASE BANK (KENYA) LIMITED",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "30001",
+   "name": "CHASE BANK (KENYA) LIMITED",
+   "branch": "NAIROBI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "30002",
+   "name": "CHASE BANK (KENYA) LIMITED",
+   "branch": "VILLAGE MARKET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "30007",
+   "name": "CHASE BANK (KENYA) LIMITED",
+   "branch": "PARKLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "30008",
+   "name": "CHASE BANK (KENYA) LIMITED",
+   "branch": "RIVERSIDE MEWS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "31000",
+   "name": "STANBIC BANK KENYA LIMITED",
+   "branch": "CLEARING CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "31002",
+   "name": "STANBIC BANK KENYA LIMITED",
+   "branch": "KIMATHI STREET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "31003",
+   "name": "STANBIC BANK KENYA LIMITED",
+   "branch": "DIGO ROAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "31004",
+   "name": "STANBIC BANK KENYA LIMITED",
+   "branch": "WAIYAKI WAY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "31005",
+   "name": "STANBIC BANK KENYA LIMITED",
+   "branch": "INDUSTRIAL AREA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "31006",
+   "name": "STANBIC BANK KENYA LIMITED",
+   "branch": "HARAMBEE AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "31007",
+   "name": "STANBIC BANK KENYA LIMITED",
+   "branch": "CHIROMO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "31008",
+   "name": "STANBIC BANK KENYA LIMITED",
+   "branch": "INTERNATIONAL HOUSE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "31009",
+   "name": "STANBIC BANK KENYA LIMITED",
+   "branch": "NKRUMAH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "31010",
+   "name": "STANBIC BANK KENYA LIMITED",
+   "branch": "UPPER HILL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "31011",
+   "name": "STANBIC BANK KENYA LIMITED",
+   "branch": "NAIVASHA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "31999",
+   "name": "STANBIC BANK KENYA LIMITED",
+   "branch": "CENTRAL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "35000",
+   "name": "AFRICAN BANKING CORPORATION",
+   "branch": "MAIN",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "35001",
+   "name": "AFRICAN BANKING CORPORATION",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "35002",
+   "name": "AFRICAN BANKING CORPORATION",
+   "branch": "INDUSTRIAL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "35003",
+   "name": "AFRICAN BANKING CORPORATION",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "35004",
+   "name": "AFRICAN BANKING CORPORATION",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "35005",
+   "name": "AFRICAN BANKING CORPORATION",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "35006",
+   "name": "AFRICAN BANKING CORPORATION",
+   "branch": "MERU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "35007",
+   "name": "AFRICAN BANKING CORPORATION",
+   "branch": "LIBRA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "35008",
+   "name": "AFRICAN BANKING CORPORATION",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "39001",
+   "name": "IMPERIAL BANK LIMITED",
+   "branch": "HEAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "39002",
+   "name": "IMPERIAL BANK LIMITED",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "39003",
+   "name": "IMPERIAL BANK LIMITED",
+   "branch": "UPPER HILL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "39004",
+   "name": "IMPERIAL BANK LIMITED",
+   "branch": "PARKLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "39005",
+   "name": "IMPERIAL BANK LIMITED",
+   "branch": "MALINDI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "39006",
+   "name": "IMPERIAL BANK LIMITED",
+   "branch": "INDUSTRIAL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "39007",
+   "name": "IMPERIAL BANK LIMITED",
+   "branch": "WATAMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "39008",
+   "name": "IMPERIAL BANK LIMITED",
+   "branch": "DIANI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "39009",
+   "name": "IMPERIAL BANK LIMITED",
+   "branch": "KILIFI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "39010",
+   "name": "IMPERIAL BANK LIMITED",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "41000",
+   "name": "NIC BANK",
+   "branch": "NIC HOUSE,",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "41101",
+   "name": "NIC BANK",
+   "branch": "20TH CENTURY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "41102",
+   "name": "NIC BANK",
+   "branch": "AMBANK",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "41103",
+   "name": "NIC BANK",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "41105",
+   "name": "NIC BANK",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "41106",
+   "name": "NIC BANK",
+   "branch": "THE JUNCTION",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "41107",
+   "name": "NIC BANK",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "41109",
+   "name": "NIC BANK",
+   "branch": "NKRUMAH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "41110",
+   "name": "NIC BANK",
+   "branch": "HARAMBEE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "41111",
+   "name": "NIC BANK",
+   "branch": "PRESTIGE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "42000",
+   "name": "GIRO BANK LTD",
+   "branch": "NAIROBI-KIMATHI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "42001",
+   "name": "GIRO BANK LTD",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "42002",
+   "name": "GIRO BANK LTD",
+   "branch": "INDUSTRIAL AREA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "42003",
+   "name": "GIRO BANK LTD",
+   "branch": "KIMATHI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "42004",
+   "name": "GIRO BANK LTD",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "42005",
+   "name": "GIRO BANK LTD",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "43000",
+   "name": "ECOBANK KENYA LTD",
+   "branch": "FEDHA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "43001",
+   "name": "ECOBANK KENYA LTD",
+   "branch": "MOI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "43002",
+   "name": "ECOBANK KENYA LTD",
+   "branch": "AKIBA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "43003",
+   "name": "ECOBANK KENYA LTD",
+   "branch": "PLAZA 2000",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "49000",
+   "name": "COMMERCIAL BANK LTD",
+   "branch": "NAIROBI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "49001",
+   "name": "COMMERCIAL BANK LTD",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "49002",
+   "name": "COMMERCIAL BANK LTD",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "49003",
+   "name": "COMMERCIAL BANK LTD",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "50000",
+   "name": "UNIVERSAL BANK LTD",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "50001",
+   "name": "UNIVERSAL BANK LTD",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "50002",
+   "name": "UNIVERSAL BANK LTD",
+   "branch": "PARKLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "50003",
+   "name": "UNIVERSAL BANK LTD",
+   "branch": "KOINANGE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "51000",
+   "name": "FINANCE BANK LTD",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "51001",
+   "name": "FINANCE BANK LTD",
+   "branch": "INDUSTRIAL AREA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "53001",
+   "name": "FINA BANK",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "53002",
+   "name": "FINA BANK",
+   "branch": "INDUSTRIAL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "53003",
+   "name": "FINA BANK",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "53004",
+   "name": "FINA BANK",
+   "branch": "LAVINGTONE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "53005",
+   "name": "FINA BANK",
+   "branch": "NKRUMAH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "53006",
+   "name": "FINA BANK",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "53007",
+   "name": "FINA BANK",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "53009",
+   "name": "FINA BANK",
+   "branch": "NANYUKI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "53020",
+   "name": "FINA BANK",
+   "branch": "THIKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "53021",
+   "name": "FINA BANK",
+   "branch": "FINA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "54001",
+   "name": "COMMERCIAL BANK LTD",
+   "branch": "NAIROBI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "54002",
+   "name": "COMMERCIAL BANK LTD",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "55001",
+   "name": "GUARDIAN BANK",
+   "branch": "HEAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "55002",
+   "name": "GUARDIAN BANK",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "55003",
+   "name": "GUARDIAN BANK",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "55004",
+   "name": "GUARDIAN BANK",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "55005",
+   "name": "GUARDIAN BANK",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "55006",
+   "name": "GUARDIAN BANK",
+   "branch": "BIASHARA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57000",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "KENYATTA AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57001",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "2ND NONG AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57002",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "SARIT",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57003",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57004",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "BIASHARA ST",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57005",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57006",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "INDUSTRIAL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57007",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57008",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "KAREN",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57009",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "PANARI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57010",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "PARKLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57011",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "WILSON AIRPORT",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57012",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "ONGATA RONGAI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "57098",
+   "name": "INVESTMENTS AND MORTGAGES",
+   "branch": "CARD CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "58001",
+   "name": "SOUTHERN CREDIT CORP.",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "58002",
+   "name": "SOUTHERN CREDIT CORP.",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "58003",
+   "name": "SOUTHERN CREDIT CORP.",
+   "branch": "CITY BRANCH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "58004",
+   "name": "SOUTHERN CREDIT CORP.",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "58005",
+   "name": "SOUTHERN CREDIT CORP.",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "58006",
+   "name": "SOUTHERN CREDIT CORP.",
+   "branch": "INDUSTRIAL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "58007",
+   "name": "SOUTHERN CREDIT CORP.",
+   "branch": "KAKAMEGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "58008",
+   "name": "SOUTHERN CREDIT CORP.",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "58009",
+   "name": "SOUTHERN CREDIT CORP.",
+   "branch": "NYALI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "59000",
+   "name": "DEVELOPMENT BANK OF KENYA",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "59001",
+   "name": "DEVELOPMENT BANK OF KENYA",
+   "branch": "LOITA STREET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "60001",
+   "name": "FIDELITY COMMERCIAL BANK",
+   "branch": "HEADOFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "60002",
+   "name": "FIDELITY COMMERCIAL BANK",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "60003",
+   "name": "FIDELITY COMMERCIAL BANK",
+   "branch": "INDUSTRIAL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "60004",
+   "name": "FIDELITY COMMERCIAL BANK",
+   "branch": "DIANI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "60005",
+   "name": "FIDELITY COMMERCIAL BANK",
+   "branch": "MALINDI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63000",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "HEAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63001",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "NATION",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63002",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63003",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63005",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "PARKLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63006",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "WESTGATE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63008",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63009",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "INDUSTRIAL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63010",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "KISII",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63011",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "MALINDI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63012",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "THIKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63013",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "OTC",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63015",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "EASTLEIGH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "63050",
+   "name": "DIAMOND TRUST BANK",
+   "branch": "TOM",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "64000",
+   "name": "CHARTERHOUSE BANK LTD",
+   "branch": "LONGONOT",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "64002",
+   "name": "CHARTERHOUSE BANK LTD",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "64003",
+   "name": "CHARTERHOUSE BANK LTD",
+   "branch": "NGONG",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "64004",
+   "name": "CHARTERHOUSE BANK LTD",
+   "branch": "UHURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "64005",
+   "name": "CHARTERHOUSE BANK LTD",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "64006",
+   "name": "CHARTERHOUSE BANK LTD",
+   "branch": "VILLAGE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "64007",
+   "name": "CHARTERHOUSE BANK LTD",
+   "branch": "NYALI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "64008",
+   "name": "CHARTERHOUSE BANK LTD",
+   "branch": "LIKONI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "64009",
+   "name": "CHARTERHOUSE BANK LTD",
+   "branch": "MEGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66001",
+   "name": "K-REP BANK",
+   "branch": "HEAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66002",
+   "name": "K-REP BANK",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66003",
+   "name": "K-REP BANK",
+   "branch": "KENYATTA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66004",
+   "name": "K-REP BANK",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66005",
+   "name": "K-REP BANK",
+   "branch": "NYERI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66006",
+   "name": "K-REP BANK",
+   "branch": "BURUBURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66007",
+   "name": "K-REP BANK",
+   "branch": "EMBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66008",
+   "name": "K-REP BANK",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66009",
+   "name": "K-REP BANK",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66010",
+   "name": "K-REP BANK",
+   "branch": "KERICHO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66015",
+   "name": "K-REP BANK",
+   "branch": "KISII",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66018",
+   "name": "K-REP BANK",
+   "branch": "MACHAKOS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66019",
+   "name": "K-REP BANK",
+   "branch": "NANYUKI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66021",
+   "name": "K-REP BANK",
+   "branch": "KONGOWEA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66022",
+   "name": "K-REP BANK",
+   "branch": "NAIVASHA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66023",
+   "name": "K-REP BANK",
+   "branch": "MIMA CENTER",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66024",
+   "name": "K-REP BANK",
+   "branch": "ISIOLO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66025",
+   "name": "K-REP BANK",
+   "branch": "GHANA ROAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66026",
+   "name": "K-REP BANK",
+   "branch": "VICTOR",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66027",
+   "name": "K-REP BANK",
+   "branch": "MANNA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66028",
+   "name": "K-REP BANK",
+   "branch": "MOI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66029",
+   "name": "K-REP BANK",
+   "branch": "KAJIADO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66031",
+   "name": "K-REP BANK",
+   "branch": "MTWAPA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66033",
+   "name": "K-REP BANK",
+   "branch": "MOI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66034",
+   "name": "K-REP BANK",
+   "branch": "MWEA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66035",
+   "name": "K-REP BANK",
+   "branch": "KENGELENI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "66036",
+   "name": "K-REP BANK",
+   "branch": "KILIMANI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68000",
+   "name": "EQUITY BANK",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68001",
+   "name": "EQUITY BANK",
+   "branch": "CORPORATE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68002",
+   "name": "EQUITY BANK",
+   "branch": "FOURWAYS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68003",
+   "name": "EQUITY BANK",
+   "branch": "KANGEMA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68004",
+   "name": "EQUITY BANK",
+   "branch": "KARATINA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68005",
+   "name": "EQUITY BANK",
+   "branch": "KIRIAINI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68006",
+   "name": "EQUITY BANK",
+   "branch": "MURARANDIA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68007",
+   "name": "EQUITY BANK",
+   "branch": "KANGARI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68008",
+   "name": "EQUITY BANK",
+   "branch": "OTHAYA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68009",
+   "name": "EQUITY BANK",
+   "branch": "THIKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68010",
+   "name": "EQUITY BANK",
+   "branch": "KERUGOYA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68011",
+   "name": "EQUITY BANK",
+   "branch": "NYERI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68012",
+   "name": "EQUITY BANK",
+   "branch": "TOM",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68013",
+   "name": "EQUITY BANK",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68014",
+   "name": "EQUITY BANK",
+   "branch": "MERU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68015",
+   "name": "EQUITY BANK",
+   "branch": "MAMA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68016",
+   "name": "EQUITY BANK",
+   "branch": "NYAHURURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68017",
+   "name": "EQUITY BANK",
+   "branch": "COMMUNITY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68018",
+   "name": "EQUITY BANK",
+   "branch": "COMMUNITY",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68019",
+   "name": "EQUITY BANK",
+   "branch": "EMBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68020",
+   "name": "EQUITY BANK",
+   "branch": "NAIVASHA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68021",
+   "name": "EQUITY BANK",
+   "branch": "CHUKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68022",
+   "name": "EQUITY BANK",
+   "branch": "MURANG'A",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68023",
+   "name": "EQUITY BANK",
+   "branch": "MOLO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68024",
+   "name": "EQUITY BANK",
+   "branch": "HARAMBEE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68025",
+   "name": "EQUITY BANK",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68026",
+   "name": "EQUITY BANK",
+   "branch": "KIMATHI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68027",
+   "name": "EQUITY BANK",
+   "branch": "NANYUKI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68028",
+   "name": "EQUITY BANK",
+   "branch": "KERICHO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68029",
+   "name": "EQUITY BANK",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68030",
+   "name": "EQUITY BANK",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68031",
+   "name": "EQUITY BANK",
+   "branch": "NAKURU-KENYATTA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68032",
+   "name": "EQUITY BANK",
+   "branch": "KARIOBANGI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68033",
+   "name": "EQUITY BANK",
+   "branch": "KITALE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68034",
+   "name": "EQUITY BANK",
+   "branch": "THIKA-KENYATTA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68035",
+   "name": "EQUITY BANK",
+   "branch": "KNUT",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68036",
+   "name": "EQUITY BANK",
+   "branch": "NAROK",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68037",
+   "name": "EQUITY BANK",
+   "branch": "NKUBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68038",
+   "name": "EQUITY BANK",
+   "branch": "MWEA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68039",
+   "name": "EQUITY BANK",
+   "branch": "MATUU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68040",
+   "name": "EQUITY BANK",
+   "branch": "MAUA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68041",
+   "name": "EQUITY BANK",
+   "branch": "ISIOLO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68042",
+   "name": "EQUITY BANK",
+   "branch": "KAGIO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68043",
+   "name": "EQUITY BANK",
+   "branch": "GIKOMBA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68044",
+   "name": "EQUITY BANK",
+   "branch": "UKUNDA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68045",
+   "name": "EQUITY BANK",
+   "branch": "MALINDI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68046",
+   "name": "EQUITY BANK",
+   "branch": "MOMBASA,DIGO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68047",
+   "name": "EQUITY BANK",
+   "branch": "MOI AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68048",
+   "name": "EQUITY BANK",
+   "branch": "BUNGOMA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68049",
+   "name": "EQUITY BANK",
+   "branch": "KAPSABET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68050",
+   "name": "EQUITY BANK",
+   "branch": "KAKAMEGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68051",
+   "name": "EQUITY BANK",
+   "branch": "KISII",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68052",
+   "name": "EQUITY BANK",
+   "branch": "NYAMIRA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68053",
+   "name": "EQUITY BANK",
+   "branch": "LITEIN",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68054",
+   "name": "EQUITY BANK",
+   "branch": "MOI AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68055",
+   "name": "EQUITY BANK",
+   "branch": "WESTLANDS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68056",
+   "name": "EQUITY BANK",
+   "branch": "KENPIPE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68057",
+   "name": "EQUITY BANK",
+   "branch": "KIKUYU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68058",
+   "name": "EQUITY BANK",
+   "branch": "GARISSA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68059",
+   "name": "EQUITY BANK",
+   "branch": "MWINGI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68060",
+   "name": "EQUITY BANK",
+   "branch": "MACHAKOS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68061",
+   "name": "EQUITY BANK",
+   "branch": "ONGATA RONGAI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68062",
+   "name": "EQUITY BANK",
+   "branch": "OL-KALAO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68063",
+   "name": "EQUITY BANK",
+   "branch": "KAWANGWARE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68064",
+   "name": "EQUITY BANK",
+   "branch": "KIAMBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68065",
+   "name": "EQUITY BANK",
+   "branch": "KAYOLE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68066",
+   "name": "EQUITY BANK",
+   "branch": "GATUNDU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68067",
+   "name": "EQUITY BANK",
+   "branch": "WOTE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68068",
+   "name": "EQUITY BANK",
+   "branch": "MUMIAS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68069",
+   "name": "EQUITY BANK",
+   "branch": "LIMURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68070",
+   "name": "EQUITY BANK",
+   "branch": "KITENGELA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68071",
+   "name": "EQUITY BANK",
+   "branch": "GITHURAI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68072",
+   "name": "EQUITY BANK",
+   "branch": "KITUI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68073",
+   "name": "EQUITY BANK",
+   "branch": "NGONG",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68074",
+   "name": "EQUITY BANK",
+   "branch": "LOITOKTOK",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68075",
+   "name": "EQUITY BANK",
+   "branch": "BONDO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68076",
+   "name": "EQUITY BANK",
+   "branch": "MBITA POINT",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68077",
+   "name": "EQUITY BANK",
+   "branch": "GILGIL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68078",
+   "name": "EQUITY BANK",
+   "branch": "BUSIA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68079",
+   "name": "EQUITY BANK",
+   "branch": "VOI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68080",
+   "name": "EQUITY BANK",
+   "branch": "ENTERPRISE ROAD",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68081",
+   "name": "EQUITY BANK",
+   "branch": "EQUITY CENTRE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68082",
+   "name": "EQUITY BANK",
+   "branch": "DONHOLM",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68083",
+   "name": "EQUITY BANK",
+   "branch": "MUKURWE-INI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68084",
+   "name": "EQUITY BANK",
+   "branch": "EASTLEIGH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68085",
+   "name": "EQUITY BANK",
+   "branch": "NAMANGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68086",
+   "name": "EQUITY BANK",
+   "branch": "KAJIADO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68087",
+   "name": "EQUITY BANK",
+   "branch": "RUIRU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68088",
+   "name": "EQUITY BANK",
+   "branch": "OTC",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68089",
+   "name": "EQUITY BANK",
+   "branch": "KENOL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68090",
+   "name": "EQUITY BANK",
+   "branch": "TALA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68091",
+   "name": "EQUITY BANK",
+   "branch": "NGARA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68092",
+   "name": "EQUITY BANK",
+   "branch": "NANDI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68093",
+   "name": "EQUITY BANK",
+   "branch": "GITHUNGURI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68094",
+   "name": "EQUITY BANK",
+   "branch": "ACCRA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "68095",
+   "name": "EQUITY BANK",
+   "branch": "BURUBURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70000",
+   "name": "FAMILY BANK LTD",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70001",
+   "name": "FAMILY BANK LTD",
+   "branch": "KIAMBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70002",
+   "name": "FAMILY BANK LTD",
+   "branch": "GITHUNGURI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70003",
+   "name": "FAMILY BANK LTD",
+   "branch": "SONALUX",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70004",
+   "name": "FAMILY BANK LTD",
+   "branch": "GATUNDU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70005",
+   "name": "FAMILY BANK LTD",
+   "branch": "THIKA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70006",
+   "name": "FAMILY BANK LTD",
+   "branch": "MURANGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70007",
+   "name": "FAMILY BANK LTD",
+   "branch": "KANGARI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70008",
+   "name": "FAMILY BANK LTD",
+   "branch": "KIRIAINI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70009",
+   "name": "FAMILY BANK LTD",
+   "branch": "KANGEMA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70011",
+   "name": "FAMILY BANK LTD",
+   "branch": "OTHAYA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70012",
+   "name": "FAMILY BANK LTD",
+   "branch": "KENYATTA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70014",
+   "name": "FAMILY BANK LTD",
+   "branch": "CARGEN HOUSE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70018",
+   "name": "FAMILY BANK LTD",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70019",
+   "name": "FAMILY BANK LTD",
+   "branch": "NAKURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70024",
+   "name": "FAMILY BANK LTD",
+   "branch": "RUIRU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70025",
+   "name": "FAMILY BANK LTD",
+   "branch": "KISUMU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70026",
+   "name": "FAMILY BANK LTD",
+   "branch": "NYAMIRA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70027",
+   "name": "FAMILY BANK LTD",
+   "branch": "KISII",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70033",
+   "name": "FAMILY BANK LTD",
+   "branch": "DONHOLM",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70035",
+   "name": "FAMILY BANK LTD",
+   "branch": "FOURWAYS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70038",
+   "name": "FAMILY BANK LTD",
+   "branch": "KTDA RETAIL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70041",
+   "name": "FAMILY BANK LTD",
+   "branch": "KARIOBANGI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70043",
+   "name": "FAMILY BANK LTD",
+   "branch": "GIKOMBA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70045",
+   "name": "FAMILY BANK LTD",
+   "branch": "GITHURAI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70047",
+   "name": "FAMILY BANK LTD",
+   "branch": "LIMURU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70055",
+   "name": "FAMILY BANK LTD",
+   "branch": "NYERI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70057",
+   "name": "FAMILY BANK LTD",
+   "branch": "KERUGOYA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70063",
+   "name": "FAMILY BANK LTD",
+   "branch": "NJURI",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70065",
+   "name": "FAMILY BANK LTD",
+   "branch": "KTDA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70068",
+   "name": "FAMILY BANK LTD",
+   "branch": "FOURWAYS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70073",
+   "name": "FAMILY BANK LTD",
+   "branch": "MACHAKOS",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70075",
+   "name": "FAMILY BANK LTD",
+   "branch": "EMBU",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70077",
+   "name": "FAMILY BANK LTD",
+   "branch": "BUNGOMA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70078",
+   "name": "FAMILY BANK LTD",
+   "branch": "KAKAMEGA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70079",
+   "name": "FAMILY BANK LTD",
+   "branch": "BUSIA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70083",
+   "name": "FAMILY BANK LTD",
+   "branch": "MOLO",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70085",
+   "name": "FAMILY BANK LTD",
+   "branch": "ELDORET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70093",
+   "name": "FAMILY BANK LTD",
+   "branch": "KITALE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70095",
+   "name": "FAMILY BANK LTD",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70096",
+   "name": "FAMILY BANK LTD",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "70097",
+   "name": "FAMILY BANK LTD",
+   "branch": "KAPSABET",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "72001",
+   "name": "GULF AFRICAN BANK LTD",
+   "branch": "HEAD OFFICE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "72002",
+   "name": "GULF AFRICAN BANK LTD",
+   "branch": "UPPERHILL",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "72003",
+   "name": "GULF AFRICAN BANK LTD",
+   "branch": "EASTLEIGH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "72004",
+   "name": "GULF AFRICAN BANK LTD",
+   "branch": "KENYATTA AVENUE",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "72005",
+   "name": "GULF AFRICAN BANK LTD",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "72006",
+   "name": "GULF AFRICAN BANK LTD",
+   "branch": "GARISSA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "74001",
+   "name": "FIRST COMMUNITY BANK",
+   "branch": "WABERA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "74002",
+   "name": "FIRST COMMUNITY BANK",
+   "branch": "EASTLEIGH",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "74003",
+   "name": "FIRST COMMUNITY BANK",
+   "branch": "MOMBASA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "74004",
+   "name": "FIRST COMMUNITY BANK",
+   "branch": "GARISSA",
+   "address": null,
+   "sfi_code": null
+  },
+  {
+   "bank_ref": "74999",
+   "name": "FIRST COMMUNITY BANK",
+   "branch": "HEAD OFFICE/CLEARING CENTRE",
+   "address": null,
+   "sfi_code": null
+  }
+ ],
+ "employees": [
+  {
+   "emp_no": "001",
+   "first_name": "John",
+   "middle_name": null,
+   "surname": "Kamau",
+   "sex": null,
+   "marital_status": null,
+   "date_of_birth": "2005-04-15",
+   "nationality": null,
+   "id_no": null,
+   "passport_no": null,
+   "ethnic_group": null,
+   "district": null,
+   "spouse": null,
+   "next_of_kin": null,
+   "telephone": null,
+   "mobile": null,
+   "postal_address": null,
+   "home_address": null,
+   "department": "01",
+   "section": null,
+   "subsection": null,
+   "position": null,
+   "grade": null,
+   "category": "Permanent",
+   "leave_code": null,
+   "gl_code": null,
+   "employment_date": "2005-04-15",
+   "terminated": 0,
+   "termination_date": null,
+   "pin_no": null,
+   "nssf_no": null,
+   "nhif_no": null,
+   "pension_no": null,
+   "payment_type": "Bank",
+   "bank_ref": null,
+   "bank_account": null,
+   "pays_paye": 1,
+   "pays_nssf": 1,
+   "pays_nhif": 1,
+   "gets_mpr": 1,
+   "pensionable": 0,
+   "pension_code": null,
+   "insurance_relief": 0,
+   "annual_premiums": 0.0,
+   "housing_relief_type": null,
+   "housing_relief_amt": 0.0,
+   "housed": 0,
+   "agriculture_emp": 0,
+   "company_rent": 0.0,
+   "employee_rent": 0.0,
+   "monthly_hours": 0.0,
+   "daily_rate": 0.0,
+   "overdrawn_bfwd": 0.0
+  },
+  {
+   "emp_no": "002",
+   "first_name": "Susan",
+   "middle_name": "Chepkoech",
+   "surname": "Kirui",
+   "sex": null,
+   "marital_status": null,
+   "date_of_birth": "2005-04-15",
+   "nationality": null,
+   "id_no": null,
+   "passport_no": null,
+   "ethnic_group": null,
+   "district": null,
+   "spouse": null,
+   "next_of_kin": null,
+   "telephone": null,
+   "mobile": null,
+   "postal_address": null,
+   "home_address": null,
+   "department": "01",
+   "section": null,
+   "subsection": null,
+   "position": null,
+   "grade": null,
+   "category": "Permanent",
+   "leave_code": null,
+   "gl_code": null,
+   "employment_date": "2005-04-15",
+   "terminated": 0,
+   "termination_date": null,
+   "pin_no": null,
+   "nssf_no": null,
+   "nhif_no": null,
+   "pension_no": null,
+   "payment_type": "Bank",
+   "bank_ref": null,
+   "bank_account": null,
+   "pays_paye": 1,
+   "pays_nssf": 1,
+   "pays_nhif": 1,
+   "gets_mpr": 1,
+   "pensionable": 0,
+   "pension_code": null,
+   "insurance_relief": 0,
+   "annual_premiums": 0.0,
+   "housing_relief_type": null,
+   "housing_relief_amt": 0.0,
+   "housed": 0,
+   "agriculture_emp": 0,
+   "company_rent": 0.0,
+   "employee_rent": 0.0,
+   "monthly_hours": 0.0,
+   "daily_rate": 0.0,
+   "overdrawn_bfwd": 0.0
+  }
+ ],
+ "transactions": [
+  {
+   "emp_no": "001",
+   "period": "2008-04",
+   "ed_no": 1,
+   "amount": 50000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-04",
+   "ed_no": 12,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 3000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-04",
+   "ed_no": 13,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 11000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-04",
+   "ed_no": 15,
+   "amount": 2000.0,
+   "units": 0.0,
+   "balance": 2000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "002",
+   "period": "2008-04",
+   "ed_no": 1,
+   "amount": 100000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "constant": 1
+  }
+ ],
+ "transactions_archive": [
+  {
+   "emp_no": "001",
+   "period": "2008-01",
+   "ed_no": 1,
+   "amount": 50000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 50000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-01",
+   "ed_no": 12,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 5000.0,
+   "interest": 0.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-01",
+   "ed_no": 13,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 8000.0,
+   "interest": 0.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-01",
+   "ed_no": 15,
+   "amount": 2000.0,
+   "units": 0.0,
+   "balance": 8000.0,
+   "interest": 0.0,
+   "computed": 2000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-01",
+   "ed_no": 22,
+   "amount": 600.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 600.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-02",
+   "ed_no": 1,
+   "amount": 50000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 50000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-02",
+   "ed_no": 12,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 5000.0,
+   "interest": 75.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-02",
+   "ed_no": 13,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 9000.0,
+   "interest": 0.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-02",
+   "ed_no": 15,
+   "amount": 2000.0,
+   "units": 0.0,
+   "balance": 6000.0,
+   "interest": 0.0,
+   "computed": 2000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-03",
+   "ed_no": 1,
+   "amount": 50000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 50000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-03",
+   "ed_no": 12,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 4000.0,
+   "interest": 60.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-03",
+   "ed_no": 13,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 10000.0,
+   "interest": 0.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2008-03",
+   "ed_no": 15,
+   "amount": 2000.0,
+   "units": 0.0,
+   "balance": 4000.0,
+   "interest": 0.0,
+   "computed": 2000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-08",
+   "ed_no": 1,
+   "amount": 50000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 50000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-08",
+   "ed_no": 12,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 5000.0,
+   "interest": 75.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-08",
+   "ed_no": 13,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 8000.0,
+   "interest": 0.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-08",
+   "ed_no": 15,
+   "amount": 2000.0,
+   "units": 0.0,
+   "balance": 8000.0,
+   "interest": 0.0,
+   "computed": 2000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-08",
+   "ed_no": 22,
+   "amount": 600.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 600.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-09",
+   "ed_no": 1,
+   "amount": 50000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 50000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-09",
+   "ed_no": 12,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 5000.0,
+   "interest": 75.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-09",
+   "ed_no": 13,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 8000.0,
+   "interest": 0.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-09",
+   "ed_no": 15,
+   "amount": 2000.0,
+   "units": 0.0,
+   "balance": 8000.0,
+   "interest": 0.0,
+   "computed": 2000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-09",
+   "ed_no": 22,
+   "amount": 600.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 600.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-10",
+   "ed_no": 1,
+   "amount": 50000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 50000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-10",
+   "ed_no": 12,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 5000.0,
+   "interest": 75.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-10",
+   "ed_no": 13,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 8000.0,
+   "interest": 0.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-10",
+   "ed_no": 15,
+   "amount": 2000.0,
+   "units": 0.0,
+   "balance": 8000.0,
+   "interest": 0.0,
+   "computed": 2000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-10",
+   "ed_no": 22,
+   "amount": 600.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 600.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-11",
+   "ed_no": 1,
+   "amount": 50000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 50000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-11",
+   "ed_no": 12,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 5000.0,
+   "interest": 75.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-11",
+   "ed_no": 13,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 8000.0,
+   "interest": 0.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-11",
+   "ed_no": 15,
+   "amount": 2000.0,
+   "units": 0.0,
+   "balance": 8000.0,
+   "interest": 0.0,
+   "computed": 2000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-11",
+   "ed_no": 22,
+   "amount": 600.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 600.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-12",
+   "ed_no": 1,
+   "amount": 50000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 50000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-12",
+   "ed_no": 12,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 5000.0,
+   "interest": 75.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-12",
+   "ed_no": 13,
+   "amount": 1000.0,
+   "units": 0.0,
+   "balance": 8000.0,
+   "interest": 0.0,
+   "computed": 1000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-12",
+   "ed_no": 15,
+   "amount": 2000.0,
+   "units": 0.0,
+   "balance": 8000.0,
+   "interest": 0.0,
+   "computed": 2000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "001",
+   "period": "2007-12",
+   "ed_no": 22,
+   "amount": 600.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 600.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "002",
+   "period": "2008-01",
+   "ed_no": 1,
+   "amount": 20000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 20000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "002",
+   "period": "2007-08",
+   "ed_no": 1,
+   "amount": 20000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 20000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "002",
+   "period": "2007-09",
+   "ed_no": 1,
+   "amount": 20000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 20000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "002",
+   "period": "2007-10",
+   "ed_no": 1,
+   "amount": 20000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 20000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "002",
+   "period": "2007-11",
+   "ed_no": 1,
+   "amount": 20000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 20000.0,
+   "constant": 1
+  },
+  {
+   "emp_no": "002",
+   "period": "2007-12",
+   "ed_no": 1,
+   "amount": 20000.0,
+   "units": 0.0,
+   "balance": 0.0,
+   "interest": 0.0,
+   "computed": 20000.0,
+   "constant": 1
+  }
+ ],
+ "monthly_benefits": [
+  {
+   "emp_no": "001",
+   "period": "2008-04",
+   "code": "01",
+   "amount": 20000.0
+  }
+ ],
+ "payroll_results": [
+  {
+   "period": "2008-02",
+   "emp_no": "001",
+   "basic": 50000.0,
+   "house_allowance": 0.0,
+   "gross": 50000.0,
+   "taxable_earnings": 50000.0,
+   "benefits": 30.0,
+   "loan_benefit": 0.0,
+   "housing": 0.0,
+   "nssf": 200.0,
+   "pension": 0.0,
+   "company_pension": 0.0,
+   "pension_relief": 200.0,
+   "housing_relief": 0.0,
+   "taxable": 49830.0,
+   "tax_charged": 10043.0,
+   "mpr": 1162.0,
+   "insurance_relief": 0.0,
+   "paye": 8881.0,
+   "nhif": 320.0,
+   "other_deductions": 0.0,
+   "total_deductions": 13476.0,
+   "net_pay": 36524.0,
+   "overdrawn_cfwd": 0.0,
+   "hours": 195.0,
+   "closed": 1
+  },
+  {
+   "period": "2007-08",
+   "emp_no": "001",
+   "basic": 50000.0,
+   "house_allowance": 0.0,
+   "gross": 50000.0,
+   "taxable_earnings": 50000.0,
+   "benefits": 40.0,
+   "loan_benefit": 0.0,
+   "housing": 0.0,
+   "nssf": 200.0,
+   "pension": 0.0,
+   "company_pension": 0.0,
+   "pension_relief": 200.0,
+   "housing_relief": 0.0,
+   "taxable": 49840.0,
+   "tax_charged": 10046.0,
+   "mpr": 1162.0,
+   "insurance_relief": 0.0,
+   "paye": 8884.0,
+   "nhif": 320.0,
+   "other_deductions": 0.0,
+   "total_deductions": 14079.0,
+   "net_pay": 35921.0,
+   "overdrawn_cfwd": 0.0,
+   "hours": 195.0,
+   "closed": 1
+  },
+  {
+   "period": "2007-09",
+   "emp_no": "001",
+   "basic": 50000.0,
+   "house_allowance": 0.0,
+   "gross": 50000.0,
+   "taxable_earnings": 50000.0,
+   "benefits": 40.0,
+   "loan_benefit": 0.0,
+   "housing": 0.0,
+   "nssf": 200.0,
+   "pension": 0.0,
+   "company_pension": 0.0,
+   "pension_relief": 200.0,
+   "housing_relief": 0.0,
+   "taxable": 49840.0,
+   "tax_charged": 10046.0,
+   "mpr": 1162.0,
+   "insurance_relief": 0.0,
+   "paye": 8884.0,
+   "nhif": 320.0,
+   "other_deductions": 0.0,
+   "total_deductions": 14079.0,
+   "net_pay": 35921.0,
+   "overdrawn_cfwd": 0.0,
+   "hours": 195.0,
+   "closed": 1
+  },
+  {
+   "period": "2007-10",
+   "emp_no": "001",
+   "basic": 50000.0,
+   "house_allowance": 0.0,
+   "gross": 50000.0,
+   "taxable_earnings": 50000.0,
+   "benefits": 40.0,
+   "loan_benefit": 0.0,
+   "housing": 0.0,
+   "nssf": 200.0,
+   "pension": 0.0,
+   "company_pension": 0.0,
+   "pension_relief": 200.0,
+   "housing_relief": 0.0,
+   "taxable": 49840.0,
+   "tax_charged": 10046.0,
+   "mpr": 1162.0,
+   "insurance_relief": 0.0,
+   "paye": 8884.0,
+   "nhif": 320.0,
+   "other_deductions": 0.0,
+   "total_deductions": 14079.0,
+   "net_pay": 35921.0,
+   "overdrawn_cfwd": 0.0,
+   "hours": 195.0,
+   "closed": 1
+  },
+  {
+   "period": "2007-11",
+   "emp_no": "001",
+   "basic": 50000.0,
+   "house_allowance": 0.0,
+   "gross": 50000.0,
+   "taxable_earnings": 50000.0,
+   "benefits": 40.0,
+   "loan_benefit": 0.0,
+   "housing": 0.0,
+   "nssf": 200.0,
+   "pension": 0.0,
+   "company_pension": 0.0,
+   "pension_relief": 200.0,
+   "housing_relief": 0.0,
+   "taxable": 49840.0,
+   "tax_charged": 10046.0,
+   "mpr": 1162.0,
+   "insurance_relief": 0.0,
+   "paye": 8884.0,
+   "nhif": 320.0,
+   "other_deductions": 0.0,
+   "total_deductions": 14079.0,
+   "net_pay": 35921.0,
+   "overdrawn_cfwd": 0.0,
+   "hours": 195.0,
+   "closed": 1
+  },
+  {
+   "period": "2007-12",
+   "emp_no": "001",
+   "basic": 50000.0,
+   "house_allowance": 0.0,
+   "gross": 50000.0,
+   "taxable_earnings": 50000.0,
+   "benefits": 40.0,
+   "loan_benefit": 0.0,
+   "housing": 0.0,
+   "nssf": 200.0,
+   "pension": 0.0,
+   "company_pension": 0.0,
+   "pension_relief": 200.0,
+   "housing_relief": 0.0,
+   "taxable": 49840.0,
+   "tax_charged": 10046.0,
+   "mpr": 1162.0,
+   "insurance_relief": 0.0,
+   "paye": 8884.0,
+   "nhif": 320.0,
+   "other_deductions": 0.0,
+   "total_deductions": 14079.0,
+   "net_pay": 35921.0,
+   "overdrawn_cfwd": 0.0,
+   "hours": 195.0,
+   "closed": 1
+  },
+  {
+   "period": "2008-02",
+   "emp_no": "002",
+   "basic": 0.0,
+   "house_allowance": 0.0,
+   "gross": 0.0,
+   "taxable_earnings": 0.0,
+   "benefits": 0.0,
+   "loan_benefit": 0.0,
+   "housing": 0.0,
+   "nssf": 0.0,
+   "pension": 0.0,
+   "company_pension": 0.0,
+   "pension_relief": 0.0,
+   "housing_relief": 0.0,
+   "taxable": 0.0,
+   "tax_charged": 0.0,
+   "mpr": 1162.0,
+   "insurance_relief": 0.0,
+   "paye": 0.0,
+   "nhif": 0.0,
+   "other_deductions": 0.0,
+   "total_deductions": 0.0,
+   "net_pay": 0.0,
+   "overdrawn_cfwd": 0.0,
+   "hours": 195.0,
+   "closed": 1
+  },
+  {
+   "period": "2007-08",
+   "emp_no": "002",
+   "basic": 20000.0,
+   "house_allowance": 0.0,
+   "gross": 20000.0,
+   "taxable_earnings": 20000.0,
+   "benefits": 0.0,
+   "loan_benefit": 0.0,
+   "housing": 0.0,
+   "nssf": 200.0,
+   "pension": 0.0,
+   "company_pension": 0.0,
+   "pension_relief": 200.0,
+   "housing_relief": 0.0,
+   "taxable": 19800.0,
+   "tax_charged": 2464.0,
+   "mpr": 1162.0,
+   "insurance_relief": 0.0,
+   "paye": 1302.0,
+   "nhif": 320.0,
+   "other_deductions": 0.0,
+   "total_deductions": 1822.0,
+   "net_pay": 18178.0,
+   "overdrawn_cfwd": 0.0,
+   "hours": 195.0,
+   "closed": 1
+  },
+  {
+   "period": "2007-09",
+   "emp_no": "002",
+   "basic": 20000.0,
+   "house_allowance": 0.0,
+   "gross": 20000.0,
+   "taxable_earnings": 20000.0,
+   "benefits": 0.0,
+   "loan_benefit": 0.0,
+   "housing": 0.0,
+   "nssf": 200.0,
+   "pension": 0.0,
+   "company_pension": 0.0,
+   "pension_relief": 200.0,
+   "housing_relief": 0.0,
+   "taxable": 19800.0,
+   "tax_charged": 2464.0,
+   "mpr": 1162.0,
+   "insurance_relief": 0.0,
+   "paye": 1302.0,
+   "nhif": 320.0,
+   "other_deductions": 0.0,
+   "total_deductions": 1822.0,
+   "net_pay": 18178.0,
+   "overdrawn_cfwd": 0.0,
+   "hours": 195.0,
+   "closed": 1
+  },
+  {
+   "period": "2007-10",
+   "emp_no": "002",
+   "basic": 20000.0,
+   "house_allowance": 0.0,
+   "gross": 20000.0,
+   "taxable_earnings": 20000.0,
+   "benefits": 0.0,
+   "loan_benefit": 0.0,
+   "housing": 0.0,
+   "nssf": 200.0,
+   "pension": 0.0,
+   "company_pension": 0.0,
+   "pension_relief": 200.0,
+   "housing_relief": 0.0,
+   "taxable": 19800.0,
+   "tax_charged": 2464.0,
+   "mpr": 1162.0,
+   "insurance_relief": 0.0,
+   "paye": 1302.0,
+   "nhif": 320.0,
+   "other_deductions": 0.0,
+   "total_deductions": 1822.0,
+   "net_pay": 18178.0,
+   "overdrawn_cfwd": 0.0,
+   "hours": 195.0,
+   "closed": 1
+  },
+  {
+   "period": "2007-11",
+   "emp_no": "002",
+   "basic": 20000.0,
+   "house_allowance": 0.0,
+   "gross": 20000.0,
+   "taxable_earnings": 20000.0,
+   "benefits": 0.0,
+   "loan_benefit": 0.0,
+   "housing": 0.0,
+   "nssf": 200.0,
+   "pension": 0.0,
+   "company_pension": 0.0,
+   "pension_relief": 200.0,
+   "housing_relief": 0.0,
+   "taxable": 19800.0,
+   "tax_charged": 2464.0,
+   "mpr": 1162.0,
+   "insurance_relief": 0.0,
+   "paye": 1302.0,
+   "nhif": 320.0,
+   "other_deductions": 0.0,
+   "total_deductions": 1822.0,
+   "net_pay": 18178.0,
+   "overdrawn_cfwd": 0.0,
+   "hours": 195.0,
+   "closed": 1
+  },
+  {
+   "period": "2007-12",
+   "emp_no": "002",
+   "basic": 20000.0,
+   "house_allowance": 0.0,
+   "gross": 20000.0,
+   "taxable_earnings": 20000.0,
+   "benefits": 0.0,
+   "loan_benefit": 0.0,
+   "housing": 0.0,
+   "nssf": 200.0,
+   "pension": 0.0,
+   "company_pension": 0.0,
+   "pension_relief": 200.0,
+   "housing_relief": 0.0,
+   "taxable": 19800.0,
+   "tax_charged": 2464.0,
+   "mpr": 1162.0,
+   "insurance_relief": 0.0,
+   "paye": 1302.0,
+   "nhif": 320.0,
+   "other_deductions": 0.0,
+   "total_deductions": 1822.0,
+   "net_pay": 18178.0,
+   "overdrawn_cfwd": 0.0,
+   "hours": 195.0,
+   "closed": 1
+  }
+ ],
+ "tax_payments": [
+  {
+   "period": "2008-01",
+   "paid_on": "2006-02-04",
+   "cheque_no": "12154521",
+   "bank": "BARCLAYS"
+  },
+  {
+   "period": "2008-02",
+   "paid_on": "2006-03-05",
+   "cheque_no": "21545424",
+   "bank": "BARCLAYS"
+  },
+  {
+   "period": "2008-03",
+   "paid_on": "2006-04-06",
+   "cheque_no": "21545414",
+   "bank": "BARCLAYS"
+  },
+  {
+   "period": "2008-04",
+   "paid_on": "2006-05-03",
+   "cheque_no": "89892544",
+   "bank": "BARCLAYS"
+  },
+  {
+   "period": "2007-05",
+   "paid_on": "2006-06-08",
+   "cheque_no": "47821566",
+   "bank": "BARCLAYS"
+  },
+  {
+   "period": "2007-06",
+   "paid_on": "2006-07-04",
+   "cheque_no": "34567858",
+   "bank": "BARCLAYS"
+  },
+  {
+   "period": "2007-07",
+   "paid_on": "2006-08-07",
+   "cheque_no": "46747777",
+   "bank": "BARCLAYS"
+  },
+  {
+   "period": "2007-08",
+   "paid_on": "2006-09-03",
+   "cheque_no": "74574577",
+   "bank": "BARCLAYS"
+  },
+  {
+   "period": "2007-09",
+   "paid_on": "2006-10-02",
+   "cheque_no": "98987999",
+   "bank": "BARCLAYS"
+  },
+  {
+   "period": "2007-10",
+   "paid_on": "2006-11-08",
+   "cheque_no": "32563666",
+   "bank": "BARCLAYS"
+  },
+  {
+   "period": "2007-11",
+   "paid_on": "2006-12-06",
+   "cheque_no": "36565366",
+   "bank": "BARCLAYS"
+  },
+  {
+   "period": "2007-12",
+   "paid_on": "2006-01-04",
+   "cheque_no": "45645645",
+   "bank": "BARCLAYS"
+  }
+ ],
+ "users": [
+  {
+   "code": "01",
+   "name": "Admins",
+   "password_hash": "scrypt:32768:8:1$I5GSCWsrcG2IfCKa$97ca953ab60f38a730bd1daf3bec20fdb46cd131c350ab3bbf03998931a8d51f3effb81fadceea696043a82e7c0d57b9766997f465dd148dcb098c1196bdab88",
+   "category": "01"
+  },
+  {
+   "code": "02",
+   "name": "User",
+   "password_hash": "scrypt:32768:8:1$gQnGbpefxk7IZr8K$d4095c1a03db2c8f87146abcb8b1e1a4c6921be896bd7070c8a3dc85e9d70559127e9ef32b2d170bb07c059c50eb79c65c98cf7f8f85b95d161af80f40da17fa",
+   "category": "02"
+  }
+ ],
+ "permissions": [
+  {
+   "category": "01",
+   "permission": "company",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "structure",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "constants",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "banks",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "pensions",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "benefits",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "ed_setup",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "employees",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "employee_payroll",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "constant_entries",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "nonconstant_entries",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "batch_entries",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "benefits_entry",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "gratuity",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "process_payroll",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "close_month",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "security",
+   "allowed": 1
+  },
+  {
+   "category": "01",
+   "permission": "reports",
+   "allowed": 1
+  },
+  {
+   "category": "02",
+   "permission": "company",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "structure",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "constants",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "banks",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "pensions",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "benefits",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "ed_setup",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "employees",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "employee_payroll",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "constant_entries",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "nonconstant_entries",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "batch_entries",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "benefits_entry",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "gratuity",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "process_payroll",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "close_month",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "security",
+   "allowed": 0
+  },
+  {
+   "category": "02",
+   "permission": "reports",
+   "allowed": 0
+  }
+ ]
+}
