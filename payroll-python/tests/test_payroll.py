@@ -292,6 +292,11 @@ def test_test_data_covers_2025_and_2026_without_touching_real_data(tmp_path):
     # the NSSF tiers follow the law month by month: 9,000 x 6% = 540 from February 2026
     t1 = dict(conn.execute("SELECT period, MAX(nssf_tier1) FROM payroll_results GROUP BY period").fetchall())
     assert t1["2026-03"] == 540 and t1["2025-03"] == 480
+    # USD staff get no shilling allowances, so nobody's airtime or bike allowance runs into dollars x rate
+    for db_ in ("DS", "MDS", "TS", "CI"):
+        x = sqlite3.connect(tmp_path / "test" / f"{db_}.sqlite")
+        assert x.execute("SELECT COALESCE(MAX(amount), 0) FROM payslip_lines WHERE description IN "
+                         "('Airtime Allowance', 'Bike Allowance', 'HELB', 'Telephone Recoveries')").fetchone()[0] <= 5_000
     app2 = create_app({"COMPANY_DIR": str(tmp_path / "test"), "TEST_DATA": True, "TESTING_NO_CSRF": True})
     c = app2.test_client()
     assert b"TEST copy" in c.get("/login").data

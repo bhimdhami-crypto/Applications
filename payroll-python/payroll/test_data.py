@@ -94,15 +94,16 @@ class Profile:
         self.transport = r.choice([0, 0, 3_000, 5_000, 8_000]) if not self.usd else 0
         self.sales = any(k in desig for k in ("SALES", "BUSINESS DEVELOPMENT", "PRE-SALES"))
         self.technical = any(k in desig for k in ("ENGINEER", "TECHNICIAN", "DRIVER", "OPERATOR", "ELECTRICIAN"))
-        self.airtime = r.choice([1_000, 2_000, 3_000]) if self.sales else 0
+        # Amounts below are in shillings, so USD-paid staff get none of them (their entries are made in dollars)
+        self.airtime = r.choice([1_000, 2_000, 3_000]) if self.sales and not self.usd else 0
         senior = self.basic >= 180_000 and not self.usd
         self.car_allowance = r.choice([0, 30_000, 50_000]) if senior else 0
-        self.bike = 4_000 if "DRIVER" in desig and r.random() < 0.2 else 0
+        self.bike = 4_000 if "DRIVER" in desig and r.random() < 0.2 and not self.usd else 0
         self.car_benefit = r.choice([0, 25_000, 45_000]) if senior else 0
         self.phone_benefit = 3_000 if senior and r.random() < 0.5 else 0
         self.loan = (round(r.uniform(50_000, 600_000), -3), None) if r.random() < 0.12 and not self.usd else None
-        self.helb = r.choice([1_500, 2_500, 4_000]) if r.random() < 0.06 and self.basic < 120_000 else 0
-        self.sacco = r.choice([2_000, 5_000, 10_000]) if r.random() < 0.2 else 0
+        self.helb = r.choice([1_500, 2_500, 4_000]) if r.random() < 0.06 and self.basic < 120_000 and not self.usd else 0
+        self.sacco = (r.choice([20, 40, 80]) if self.usd else r.choice([2_000, 5_000, 10_000])) if r.random() < 0.2 else 0
         self.pension = None
         if not self.nonresident and r.random() < 0.15:
             self.pension = "02" if senior and r.random() < 0.3 else "01"
@@ -165,7 +166,7 @@ class Profile:
         if r.random() < 0.03:
             out.append((53, round(self.basic / 30 * r.randint(1, 5), 2), 0, 0))       # absence
         if r.random() < 0.02:
-            out.append((27, r.choice([500, 1_200, 2_500]), 0, 0))                     # telephone recoveries
+            out.append((27, r.choice([4, 10, 20]) if self.usd else r.choice([500, 1_200, 2_500]), 0, 0))  # telephone recoveries
         if m == 12 and months_in >= 6 and r.random() < 0.6:
             out.append((40, round(self.basic * r.choice([0.5, 1.0, 1.0, 1.5]), 2), 0, 0))  # bonus
         if (y, m) == (2026, 2) and r.random() < 0.5:
