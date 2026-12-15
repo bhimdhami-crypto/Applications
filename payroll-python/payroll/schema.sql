@@ -27,6 +27,13 @@ CREATE TABLE IF NOT EXISTS settings (
     max_ooi          REAL NOT NULL DEFAULT 8333,   -- owner-occupier interest cap
     insurance_rate   REAL NOT NULL DEFAULT 15,     -- insurance relief, % of premiums
     max_insurance    REAL NOT NULL DEFAULT 3000,   -- insurance relief cap per month
+    nssf_tier1_limit REAL NOT NULL DEFAULT 0,      -- NSSF lower earnings limit (0 = flat rate with max_nssf)
+    nssf_tier2_limit REAL NOT NULL DEFAULT 0,      -- NSSF upper earnings limit
+    shif_rate        REAL NOT NULL DEFAULT 0,      -- SHIF % of gross (0 = use the NHIF band table)
+    shif_min         REAL NOT NULL DEFAULT 0,      -- SHIF minimum a month
+    housing_levy_rate REAL NOT NULL DEFAULT 0,     -- Affordable Housing Levy % of gross (employee; employer matches)
+    round_down       INTEGER NOT NULL DEFAULT 0,   -- 1 = round taxable pay and tax down to the shilling (old method)
+    levy_gl          TEXT,
     paye_gl TEXT, nssf_gl TEXT, nhif_gl TEXT, pension_gl TEXT, net_gl TEXT,
     gross_gl TEXT, house_gl TEXT, overdrawn_gl TEXT
 );
@@ -110,7 +117,8 @@ CREATE TABLE IF NOT EXISTS employees (
     bank_ref TEXT, bank_account TEXT,
     pays_paye        INTEGER NOT NULL DEFAULT 1,
     pays_nssf        INTEGER NOT NULL DEFAULT 1,
-    pays_nhif        INTEGER NOT NULL DEFAULT 1,
+    pays_nhif        INTEGER NOT NULL DEFAULT 1,   -- SHIF, or NHIF under the old rules
+    pays_housing_levy INTEGER NOT NULL DEFAULT 1,
     gets_mpr         INTEGER NOT NULL DEFAULT 1,
     pensionable      INTEGER NOT NULL DEFAULT 0,
     pension_code     TEXT,
@@ -167,7 +175,8 @@ CREATE TABLE IF NOT EXISTS payroll_results (
     benefits REAL, loan_benefit REAL, housing REAL,
     nssf REAL, pension REAL, company_pension REAL, pension_relief REAL, housing_relief REAL,
     taxable REAL, tax_charged REAL, mpr REAL, insurance_relief REAL, paye REAL,
-    nhif REAL, other_deductions REAL, total_deductions REAL, net_pay REAL,
+    nhif REAL, housing_levy REAL DEFAULT 0, nssf_tier1 REAL DEFAULT 0, nssf_tier2 REAL DEFAULT 0,
+    other_deductions REAL, total_deductions REAL, net_pay REAL,
     overdrawn_cfwd REAL DEFAULT 0, hours REAL,
     closed INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (period, emp_no)

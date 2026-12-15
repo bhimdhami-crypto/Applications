@@ -25,7 +25,8 @@ CATALOGUE = OrderedDict([
     ("paye", ("Deductions", "P.A.Y.E. report", "period")),
     ("nssf", ("Deductions", "N.S.S.F. report", "period")),
     ("nssf_standard", ("Deductions", "N.S.S.F. employer's standard contribution", "period")),
-    ("nhif", ("Deductions", "N.H.I.F. report", "period")),
+    ("nhif", ("Deductions", "S.H.I.F. (N.H.I.F.) report", "period")),
+    ("housing_levy", ("Deductions", "Affordable Housing Levy report", "period")),
     ("ed_report", ("Deductions", "ED report (one earning or deduction)", "period")),
     ("coinage", ("Summaries", "Coinage analysis", "period")),
     ("department_totals", ("Summaries", "Departmental payroll totals", "period")),
@@ -36,7 +37,8 @@ CATALOGUE = OrderedDict([
     ("p9a", ("Annual", "P9A tax deduction card", "year")),
     ("p10", ("Annual", "P10 employer's certificate", "year")),
     ("p10a", ("Annual", "P10A supporting list", "year")),
-    ("nhif_summary", ("Annual", "N.H.I.F. summary", "year")),
+    ("nhif_summary", ("Annual", "S.H.I.F. (N.H.I.F.) summary", "year")),
+    ("levy_summary", ("Annual", "Housing levy summary", "year")),
     ("nssf_summary", ("Annual", "N.S.S.F. summary", "year")),
     ("bank_codes", ("Misc reports", "Bank codes", "none")),
 ])
@@ -93,10 +95,10 @@ def build(key: str, period: str, year: str, ed_no: int | None):
         rows = _period_rows(period)
         return _table("Paymaster", [("emp_no", "Staff no", T), ("name", "Name", T), ("basic", "Basic", M),
                                     ("gross", "Gross", M), ("benefits", "Benefits", M), ("taxable", "Taxable", M),
-                                    ("paye", "PAYE", M), ("nssf", "NSSF", M), ("nhif", "NHIF", M),
-                                    ("pension", "Pension", M), ("other_deductions", "Other ded.", M),
+                                    ("paye", "PAYE", M), ("nssf", "NSSF", M), ("nhif", "SHIF", M),
+                                    ("housing_levy", "Housing levy", M), ("pension", "Pension", M), ("other_deductions", "Other ded.", M),
                                     ("total_deductions", "Total ded.", M), ("net_pay", "Net pay", M)],
-                      rows, ["basic", "gross", "benefits", "taxable", "paye", "nssf", "nhif", "pension",
+                      rows, ["basic", "gross", "benefits", "taxable", "paye", "nssf", "nhif", "housing_levy", "pension",
                              "other_deductions", "total_deductions", "net_pay"])
     if key == "labels":
         return dict(title="Net pay labels", labels=_period_rows(period))
@@ -112,13 +114,24 @@ def build(key: str, period: str, year: str, ed_no: int | None):
             r["employer"] = r["nssf"]
             r["total"] = r["nssf"] * 2
         cols = [("emp_no", "Staff no", T), ("name", "Name", T), ("nssf_no", "NSSF no", T), ("id_no", "ID no", T),
-                ("gross", "Gross pay", M), ("nssf", "Employee", M), ("employer", "Employer", M), ("total", "Total", M)]
+                ("gross", "Gross pay", M), ("nssf_tier1", "Tier I", M), ("nssf_tier2", "Tier II", M),
+                ("nssf", "Employee", M), ("employer", "Employer", M), ("total", "Total", M)]
         return _table("N.S.S.F. employer's standard contribution" if key == "nssf_standard" else "N.S.S.F. report",
-                      cols, rows, ["gross", "nssf", "employer", "total"])
+                      cols, rows, ["gross", "nssf_tier1", "nssf_tier2", "nssf", "employer", "total"])
+    if key == "housing_levy":
+        rows = [r for r in _period_rows(period) if r.get("housing_levy")]
+        for r in rows:
+            r["employer"] = r["housing_levy"]
+            r["total"] = r["housing_levy"] * 2
+        return _table("Affordable Housing Levy report",
+                      [("emp_no", "Staff no", T), ("name", "Name", T), ("id_no", "ID no", T), ("pin_no", "PIN", T),
+                       ("gross", "Gross pay", M), ("housing_levy", "Employee", M), ("employer", "Employer", M),
+                       ("total", "Total", M)], rows, ["gross", "housing_levy", "employer", "total"])
     if key == "nhif":
         rows = [r for r in _period_rows(period) if r["nhif"]]
-        return _table("N.H.I.F. report", [("emp_no", "Staff no", T), ("name", "Name", T), ("nhif_no", "NHIF no", T),
-                                          ("id_no", "ID no", T), ("gross", "Gross pay", M), ("nhif", "N.H.I.F.", M)],
+        return _table("S.H.I.F. (N.H.I.F.) report", [("emp_no", "Staff no", T), ("name", "Name", T),
+                                                     ("nhif_no", "SHA / NHIF no", T), ("id_no", "ID no", T),
+                                                     ("gross", "Gross pay", M), ("nhif", "Contribution", M)],
                       rows, ["gross", "nhif"])
     if key == "ed_report":
         if not ed_no:
@@ -143,16 +156,16 @@ def build(key: str, period: str, year: str, ed_no: int | None):
     if key == "department_totals":
         rows = [dict(r) for r in all_(
             "SELECT COALESCE(d.description, e.department, '(none)') dept, COUNT(*) staff, SUM(r.gross) gross, "
-            "SUM(r.paye) paye, SUM(r.nssf) nssf, SUM(r.nhif) nhif, SUM(r.pension) pension, "
+            "SUM(r.paye) paye, SUM(r.nssf) nssf, SUM(r.nhif) nhif, SUM(r.housing_levy) levy, SUM(r.pension) pension, "
             "SUM(r.other_deductions) other, SUM(r.total_deductions) ded, SUM(r.net_pay) net "
             "FROM payroll_results r JOIN employees e ON e.emp_no = r.emp_no "
             "LEFT JOIN departments d ON d.code = e.department WHERE r.period = ? GROUP BY dept ORDER BY dept",
             (period,))]
         return _table("Departmental payroll totals",
                       [("dept", "Department", T), ("staff", "Staff", I), ("gross", "Gross", M), ("paye", "PAYE", M),
-                       ("nssf", "NSSF", M), ("nhif", "NHIF", M), ("pension", "Pension", M),
+                       ("nssf", "NSSF", M), ("nhif", "SHIF", M), ("levy", "Housing levy", M), ("pension", "Pension", M),
                        ("other", "Other ded.", M), ("ded", "Total ded.", M), ("net", "Net pay", M)],
-                      rows, ["staff", "gross", "paye", "nssf", "nhif", "pension", "other", "ded", "net"])
+                      rows, ["staff", "gross", "paye", "nssf", "nhif", "levy", "pension", "other", "ded", "net"])
     if key == "company_totals":
         rows = [dict(r) for r in all_(
             "SELECT p.section, p.description, COUNT(*) staff, SUM(p.amount) amount FROM payslip_lines p "
@@ -188,9 +201,10 @@ def build(key: str, period: str, year: str, ed_no: int | None):
         rows = [dict(r) for r in all_("SELECT * FROM bank_codes ORDER BY bank_ref")]
         return _table("Bank codes", [("bank_ref", "Code", T), ("name", "Bank", T), ("branch", "Branch", T),
                                      ("sfi_code", "SFI", T)], rows)
-    if key in ("p10", "nhif_summary", "nssf_summary"):
+    if key in ("p10", "nhif_summary", "nssf_summary", "levy_summary"):
         rows = [dict(r) for r in all_(
-            "SELECT period, COUNT(*) staff, SUM(gross) gross, SUM(paye) paye, SUM(nssf) nssf, SUM(nhif) nhif "
+            "SELECT period, COUNT(*) staff, SUM(gross) gross, SUM(paye) paye, SUM(nssf) nssf, SUM(nhif) nhif, "
+            "SUM(housing_levy) levy "
             "FROM payroll_results WHERE period LIKE ? GROUP BY period ORDER BY period", (f"{year}-%",))]
         for r in rows:
             r["nssf_total"] = (r["nssf"] or 0) * 2
@@ -201,8 +215,14 @@ def build(key: str, period: str, year: str, ed_no: int | None):
                           [("period", "Month", T), ("staff", "Staff", I), ("paye", "P.A.Y.E.", M),
                            ("paid_on", "Date paid", T), ("cheque_no", "Cheque no", T)], rows, ["paye"])
         if key == "nhif_summary":
-            return _table(f"N.H.I.F. summary {year}", [("period", "Month", T), ("staff", "Staff", I),
-                                                        ("nhif", "N.H.I.F.", M)], rows, ["nhif"])
+            return _table(f"S.H.I.F. (N.H.I.F.) summary {year}", [("period", "Month", T), ("staff", "Staff", I),
+                                                                   ("nhif", "Contribution", M)], rows, ["nhif"])
+        if key == "levy_summary":
+            for r in rows:
+                r["levy_total"] = (r["levy"] or 0) * 2
+            return _table(f"Housing levy summary {year}", [("period", "Month", T), ("staff", "Staff", I),
+                                                           ("levy", "Employee", M), ("levy_total", "With employer", M)],
+                          rows, ["levy", "levy_total"])
         return _table(f"N.S.S.F. summary {year}", [("period", "Month", T), ("staff", "Staff", I),
                                                     ("nssf", "Employee", M), ("nssf_total", "With employer", M)],
                       rows, ["nssf", "nssf_total"])

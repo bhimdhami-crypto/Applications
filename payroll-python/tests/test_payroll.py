@@ -3,7 +3,7 @@ import re
 
 import pytest
 
-from payroll import calc, create_app
+from payroll import calc, create_app, rates
 
 PAYE_2008 = [dict(band_from=1, band_to=10164, rate=10), dict(band_from=10165, band_to=19740, rate=15),
              dict(band_from=19741, band_to=29316, rate=20), dict(band_from=29317, band_to=38892, rate=25),
@@ -11,7 +11,7 @@ PAYE_2008 = [dict(band_from=1, band_to=10164, rate=10), dict(band_from=10165, ba
 NHIF = [dict(band_from=f, band_to=t, amount=a) for f, t, a in
         [(1000, 1499, 30), (1500, 1999, 40), (5000, 5999, 120), (15000, 9999999, 320)]]
 SETTINGS = dict(monthly_hrs=195, std_loan_int=8, nssf_rate=5, max_nssf=200, max_pension=20000, pension_perc=15,
-                max_hosp=4000, max_ooi=8333, mpr=1162, insurance_rate=15, max_insurance=3000)
+                max_hosp=4000, max_ooi=8333, mpr=1162, insurance_rate=15, max_insurance=3000, round_down=1)
 EDS = {1: dict(ed_no=1, description="Basic Pay", category="E", input_type="K", taxable=1, ratio=0, gl_code=None),
        3: dict(ed_no=3, description="Overtime @1.5", category="E", input_type="H", taxable=1, ratio=1.5, gl_code=None),
        12: dict(ed_no=12, description="Co-op Loan", category="L", input_type="K", taxable=0, ratio=18, gl_code=None),
@@ -56,6 +56,33 @@ def test_overtime_hours_and_overdrawn():
     assert r.totals["net_pay"] == 0 and r.totals["overdrawn_cfwd"] == 2000
 
 
+CURRENT = dict(SETTINGS, **rates.SETTINGS)
+CURRENT_BANDS = [dict(band_from=f, band_to=t, rate=r) for f, t, r in rates.PAYE_BANDS]
+EMP_NOW = dict(EMP, pays_housing_levy=1)
+
+
+def test_current_rates_150k_matches_published_example():
+    # Published 2026 example: gross 150,000 -> NSSF 6,480, SHIF 4,125, levy 2,250, taxable 137,145,
+    # tax 35,926.85, PAYE 33,526.85, net 103,618.15
+    r = calc.compute(EMP_NOW, [tx(1, 150000)], EDS, [], CURRENT, CURRENT_BANDS, [])
+    t = r.totals
+    assert (t["nssf"], t["nssf_tier1"], t["nssf_tier2"]) == (6480, 540, 5940)
+    assert (t["nhif"], t["housing_levy"]) == (4125, 2250)
+    assert t["taxable"] == 137145
+    assert t["tax_charged"] == pytest.approx(35926.85)
+    assert t["paye"] == pytest.approx(33526.85)
+    assert t["net_pay"] == pytest.approx(103618.15)
+    assert any(ln.description == "S.H.I.F." for ln in r.lines)
+
+
+def test_current_rates_low_pay_tiers_and_shif_minimum():
+    r = calc.compute(EMP_NOW, [tx(1, 10000)], EDS, [], CURRENT, CURRENT_BANDS, [])
+    t = r.totals
+    assert (t["nssf_tier1"], t["nssf_tier2"]) == (540, 60)
+    assert t["nhif"] == 300                      # 2.75% is 275, below the 300 minimum
+    assert t["paye"] == 0                        # tax under the 2,400 relief
+
+
 def test_coinage():
     assert calc.coinage(1786) == {1000: 1, 500: 1, 200: 1, 100: 0, 50: 1, 20: 1, 10: 1, 5: 1, 1: 1}
 
@@ -91,17 +118,17 @@ def test_full_month(client):
     assert "processed for 2" in client.post("/routines/run", data={"_csrf": t},
                                             follow_redirects=True).get_data(as_text=True)
     slip = client.get("/reports/payslips?emp_from=001&emp_to=001").get_data(as_text=True)
-    assert "30,559.00" in slip and "14,876.00" in slip
+    assert "28,980.15" in slip and "11,849.85" in slip and "Housing levy" in slip
     from payroll.reports import CATALOGUE
     for key in CATALOGUE:
         assert client.get(f"/reports/{key}?ed_no=1").status_code == 200, key
     csv = client.get("/reports/paye?format=csv").get_data(as_text=True)
-    assert "14876" in csv
+    assert "11849.85" in csv
 
-    # Close April: loans fall by the instalment, the company loan clears, savings grow, May opens.
+    # Close December: loans fall by the instalment, the company loan clears, savings grow, May opens.
     t = token(client, "/routines/close")
-    r = client.post("/routines/close", data={"_csrf": t, "confirm": "2008-04"}, follow_redirects=True)
-    assert "now 2008-05" in r.get_data(as_text=True)
+    r = client.post("/routines/close", data={"_csrf": t, "confirm": "2026-12"}, follow_redirects=True)
+    assert "now 2027-01" in r.get_data(as_text=True)
     page = client.get("/entries/constant?emp_no=001").get_data(as_text=True)
     assert "2,000.00" in page and "12,000.00" in page and "<td>15 Company Loan" not in page
 
@@ -111,6 +138,26 @@ def test_user_without_permission_is_refused(client):
     client.post("/login", data={"username": "user", "password": "user", "_csrf": t})
     assert client.get("/routines/run").status_code == 403
     assert client.get("/").status_code == 200
+
+
+def test_load_current_rates_button(client):
+    login(client)
+    t = token(client, "/setup/constants")
+    r = client.post("/setup/constants/load-current", data={"_csrf": t}, follow_redirects=True)
+    assert "Loaded the Kenyan statutory rates" in r.get_data(as_text=True)
+
+
+def test_old_database_gets_new_columns(tmp_path):
+    import sqlite3
+    path = tmp_path / "old.sqlite"
+    create_app({"DATABASE": str(path)})
+    conn = sqlite3.connect(path)
+    conn.execute("ALTER TABLE settings DROP COLUMN shif_rate")
+    conn.commit()
+    conn.close()
+    create_app({"DATABASE": str(path)})
+    cols = {r[1] for r in sqlite3.connect(path).execute("PRAGMA table_info(settings)")}
+    assert "shif_rate" in cols
 
 
 def test_post_without_csrf_is_rejected(client):

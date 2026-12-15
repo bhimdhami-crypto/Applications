@@ -2,7 +2,11 @@
 {% block title %}Monthly constants{% endblock %}
 {% block content %}
 <h1>Monthly constants</h1>
-<div class="note">These figures come from the KRA "PAYE Guide to Employers" and apply everywhere in the payroll. Check them carefully after each Budget.</div>
+<div class="note">These figures apply everywhere in the payroll. Check them after each Finance Act.
+  <form method="post" action="{{ url_for('setup.load_current_rates') }}" style="margin-top:8px" onsubmit="return confirm('Replace the constants and P.A.Y.E. bands with the current Kenyan rates?')">{{ csrf() }}
+    <button class="small">Load current Kenyan rates ({{ rates_as_of }})</button>
+    <span class="muted">P.A.Y.E. bands and relief, SHIF 2.75%, housing levy 1.5%, NSSF Tier I/II, pension and insurance caps.</span>
+  </form></div>
 <form method="post">{{ csrf() }}
   {% for group, fields in groups %}
   <div class="card"><h2 style="margin-top:0">{{ group }}</h2>

@@ -17,20 +17,20 @@
  "settings": [
   {
    "id": 1,
-   "year": 2008,
-   "month": 4,
-   "nssf_rate": 5.0,
-   "max_nssf": 200.0,
-   "pension_perc": 15.0,
-   "max_pension": 20000.0,
-   "std_loan_int": 8.0,
+   "year": 2026,
+   "month": 12,
+   "nssf_rate": 6,
+   "max_nssf": 6480,
+   "pension_perc": 30,
+   "max_pension": 30000,
+   "std_loan_int": 8,
    "monthly_hrs": 195.0,
    "daily_casual_hrs": 7.5,
-   "mpr": 1162.0,
-   "max_hosp": 4000.0,
-   "max_ooi": 8333.0,
-   "insurance_rate": 15.0,
-   "max_insurance": 3000.0,
+   "mpr": 2400,
+   "max_hosp": 0,
+   "max_ooi": 30000,
+   "insurance_rate": 15,
+   "max_insurance": 5000,
    "paye_gl": "11",
    "nssf_gl": "22",
    "nhif_gl": "33",
@@ -38,208 +38,191 @@
    "net_gl": "222",
    "gross_gl": "111",
    "house_gl": "55",
-   "overdrawn_gl": "99"
+   "overdrawn_gl": "99",
+   "nssf_tier1_limit": 9000,
+   "nssf_tier2_limit": 108000,
+   "shif_rate": 2.75,
+   "shif_min": 300,
+   "housing_levy_rate": 1.5,
+   "round_down": 0,
+   "levy_gl": null
   }
  ],
  "paye_rates": [
   {
-   "band_from": 1.0,
-   "band_to": 10164.0,
-   "rate": 10.0
+   "band_from": 0,
+   "band_to": 24000,
+   "rate": 10
   },
   {
-   "band_from": 10165.0,
-   "band_to": 19740.0,
-   "rate": 15.0
+   "band_from": 24000.01,
+   "band_to": 32333,
+   "rate": 25
   },
   {
-   "band_from": 19741.0,
-   "band_to": 29316.0,
-   "rate": 20.0
+   "band_from": 32333.01,
+   "band_to": 500000,
+   "rate": 30
   },
   {
-   "band_from": 29317.0,
-   "band_to": 38892.0,
-   "rate": 25.0
+   "band_from": 500000.01,
+   "band_to": 800000,
+   "rate": 32.5
   },
   {
-   "band_from": 38893.0,
-   "band_to": 9999999.0,
-   "rate": 30.0
+   "band_from": 800000.01,
+   "band_to": 999999999,
+   "rate": 35
   }
  ],
  "paye_rates_history": [
   {
    "years_back": 1,
-   "band_from": 1.0,
-   "band_to": 5809.0,
-   "rate": 2.0
+   "band_from": 0,
+   "band_to": 24000,
+   "rate": 10
   },
   {
    "years_back": 1,
-   "band_from": 5809.0,
-   "band_to": 11280.0,
-   "rate": 3.0
+   "band_from": 24000.01,
+   "band_to": 32333,
+   "rate": 25
   },
   {
    "years_back": 1,
-   "band_from": 11281.0,
-   "band_to": 16752.0,
-   "rate": 4.0
+   "band_from": 32333.01,
+   "band_to": 500000,
+   "rate": 30
   },
   {
    "years_back": 1,
-   "band_from": 16753.0,
-   "band_to": 22224.0,
-   "rate": 5.0
+   "band_from": 500000.01,
+   "band_to": 800000,
+   "rate": 32.5
   },
   {
    "years_back": 1,
-   "band_from": 22225.0,
-   "band_to": 99999999.0,
-   "rate": 6.0
+   "band_from": 800000.01,
+   "band_to": 999999999,
+   "rate": 35
   },
   {
    "years_back": 2,
-   "band_from": 1.0,
-   "band_to": 5808.0,
-   "rate": 2.0
+   "band_from": 0,
+   "band_to": 24000,
+   "rate": 10
   },
   {
    "years_back": 2,
-   "band_from": 5809.0,
-   "band_to": 11280.0,
-   "rate": 3.0
+   "band_from": 24000.01,
+   "band_to": 32333,
+   "rate": 25
   },
   {
    "years_back": 2,
-   "band_from": 11281.0,
-   "band_to": 16752.0,
-   "rate": 4.0
+   "band_from": 32333.01,
+   "band_to": 500000,
+   "rate": 30
   },
   {
    "years_back": 2,
-   "band_from": 16753.0,
-   "band_to": 22224.0,
-   "rate": 5.0
+   "band_from": 500000.01,
+   "band_to": 800000,
+   "rate": 32.5
   },
   {
    "years_back": 2,
-   "band_from": 22225.0,
-   "band_to": 9999999999.0,
-   "rate": 6.0
+   "band_from": 800000.01,
+   "band_to": 999999999,
+   "rate": 35
   },
   {
    "years_back": 3,
-   "band_from": 1.0,
-   "band_to": 5808.0,
-   "rate": 2.0
+   "band_from": 0,
+   "band_to": 24000,
+   "rate": 10
   },
   {
    "years_back": 3,
-   "band_from": 5809.0,
-   "band_to": 11280.0,
-   "rate": 3.0
+   "band_from": 24000.01,
+   "band_to": 32333,
+   "rate": 25
   },
   {
    "years_back": 3,
-   "band_from": 11281.0,
-   "band_to": 16752.0,
-   "rate": 4.0
+   "band_from": 32333.01,
+   "band_to": 500000,
+   "rate": 30
   },
   {
    "years_back": 3,
-   "band_from": 16753.0,
-   "band_to": 22224.0,
-   "rate": 5.0
+   "band_from": 500000.01,
+   "band_to": 800000,
+   "rate": 32.5
   },
   {
    "years_back": 3,
-   "band_from": 22225.0,
-   "band_to": 9999999999.0,
-   "rate": 6.0
+   "band_from": 800000.01,
+   "band_to": 999999999,
+   "rate": 35
   },
   {
    "years_back": 4,
-   "band_from": 1.0,
-   "band_to": 5472.0,
-   "rate": 2.0
+   "band_from": 0,
+   "band_to": 24000,
+   "rate": 10
   },
   {
    "years_back": 4,
-   "band_from": 5473.0,
-   "band_to": 10944.0,
-   "rate": 3.0
+   "band_from": 24000.01,
+   "band_to": 32333,
+   "rate": 25
   },
   {
    "years_back": 4,
-   "band_from": 10945.0,
-   "band_to": 16416.0,
-   "rate": 4.0
-  },
-  {
-   "years_back": 4,
-   "band_from": 16417.0,
-   "band_to": 21888.0,
-   "rate": 5.0
-  },
-  {
-   "years_back": 4,
-   "band_from": 21889.0,
-   "band_to": 99999999.0,
-   "rate": 6.0
+   "band_from": 32333.01,
+   "band_to": 999999999,
+   "rate": 30
   },
   {
    "years_back": 5,
-   "band_from": 1.0,
-   "band_to": 5220.0,
-   "rate": 2.0
+   "band_from": 0,
+   "band_to": 24000,
+   "rate": 10
   },
   {
    "years_back": 5,
-   "band_from": 5221.0,
-   "band_to": 10440.0,
-   "rate": 3.0
+   "band_from": 24000.01,
+   "band_to": 32333,
+   "rate": 25
   },
   {
    "years_back": 5,
-   "band_from": 10441.0,
-   "band_to": 15660.0,
-   "rate": 4.0
-  },
-  {
-   "years_back": 5,
-   "band_from": 15661.0,
-   "band_to": 20880.0,
-   "rate": 5.0
-  },
-  {
-   "years_back": 5,
-   "band_from": 20881.0,
-   "band_to": 99999999.0,
-   "rate": 6.0
+   "band_from": 32333.01,
+   "band_to": 999999999,
+   "rate": 30
   }
  ],
  "mpr_history": [
   {
    "years_back": 1,
-   "rate": 1056.0
+   "rate": 2400
   },
   {
    "years_back": 2,
-   "rate": 1056.0
+   "rate": 2400
   },
   {
    "years_back": 3,
-   "rate": 1056.0
+   "rate": 2400
   },
   {
    "years_back": 4,
-   "rate": 960.0
+   "rate": 2400
   },
   {
    "years_back": 5,
-   "rate": 800.0
+   "rate": 2400
   }
  ],
  "nhif_rates": [
@@ -6188,7 +6171,8 @@
    "employee_rent": 0.0,
    "monthly_hours": 0.0,
    "daily_rate": 0.0,
-   "overdrawn_bfwd": 0.0
+   "overdrawn_bfwd": 0.0,
+   "pays_housing_levy": 1
   },
   {
    "emp_no": "002",
@@ -6243,13 +6227,14 @@
    "employee_rent": 0.0,
    "monthly_hours": 0.0,
    "daily_rate": 0.0,
-   "overdrawn_bfwd": 0.0
+   "overdrawn_bfwd": 0.0,
+   "pays_housing_levy": 1
   }
  ],
  "transactions": [
   {
    "emp_no": "001",
-   "period": "2008-04",
+   "period": "2026-12",
    "ed_no": 1,
    "amount": 50000.0,
    "units": 0.0,
@@ -6258,7 +6243,7 @@
   },
   {
    "emp_no": "001",
-   "period": "2008-04",
+   "period": "2026-12",
    "ed_no": 12,
    "amount": 1000.0,
    "units": 0.0,
@@ -6267,7 +6252,7 @@
   },
   {
    "emp_no": "001",
-   "period": "2008-04",
+   "period": "2026-12",
    "ed_no": 13,
    "amount": 1000.0,
    "units": 0.0,
@@ -6276,7 +6261,7 @@
   },
   {
    "emp_no": "001",
-   "period": "2008-04",
+   "period": "2026-12",
    "ed_no": 15,
    "amount": 2000.0,
    "units": 0.0,
@@ -6285,7 +6270,7 @@
   },
   {
    "emp_no": "002",
-   "period": "2008-04",
+   "period": "2026-12",
    "ed_no": 1,
    "amount": 100000.0,
    "units": 0.0,
@@ -6782,7 +6767,7 @@
  "monthly_benefits": [
   {
    "emp_no": "001",
-   "period": "2008-04",
+   "period": "2026-12",
    "code": "01",
    "amount": 20000.0
   }

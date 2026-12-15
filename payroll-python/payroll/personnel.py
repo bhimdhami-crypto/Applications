@@ -31,7 +31,7 @@ TABS = [
         ("position", "Position", "select", "positions", False), ("grade", "Grade", "select", "grades", False),
         ("leave_code", "Leave type", "select", "leave_types", False), ("gl_code", "GL code", "text", None, False),
         ("pin_no", "KRA PIN", "text", None, False), ("nssf_no", "NSSF number", "text", None, False),
-        ("nhif_no", "NHIF number", "text", None, False),
+        ("nhif_no", "SHA / NHIF number", "text", None, False),
         ("terminated", "Terminated", "bool", None, False), ("termination_date", "Termination date", "date", None, False)]),
     ("Other details", "employees", [
         ("telephone", "Telephone", "text", None, False), ("mobile", "Mobile", "text", None, False),
@@ -44,7 +44,8 @@ TABS = [
         ("daily_rate", "Daily rate (casuals)", "number", None, False)]),
     ("Deductions and reliefs", "employee_payroll", [
         ("pays_paye", "Deduct P.A.Y.E.", "bool", None, False), ("pays_nssf", "Deduct N.S.S.F.", "bool", None, False),
-        ("pays_nhif", "Deduct N.H.I.F.", "bool", None, False), ("gets_mpr", "Monthly personal relief", "bool", None, False),
+        ("pays_nhif", "Deduct S.H.I.F. (N.H.I.F.)", "bool", None, False),
+        ("pays_housing_levy", "Deduct housing levy", "bool", None, False), ("gets_mpr", "Monthly personal relief", "bool", None, False),
         ("pensionable", "In a pension scheme", "bool", None, False),
         ("pension_code", "Pension scheme", "select", "pensions", False), ("pension_no", "Pension number", "text", None, False),
         ("insurance_relief", "Insurance relief", "bool", None, False),
@@ -149,7 +150,7 @@ def new():
             flash("That staff number is already in use.", "error")
         except ValueError as e:
             flash(str(e), "error")
-    defaults = dict(category="Permanent", payment_type="Bank", pays_paye=1, pays_nssf=1, pays_nhif=1, gets_mpr=1)
+    defaults = dict(category="Permanent", payment_type="Bank", pays_paye=1, pays_nssf=1, pays_nhif=1, pays_housing_levy=1, gets_mpr=1)
     defaults.update(request.form.to_dict())
     return render_template("personnel/form.html", emp=defaults, tabs=TABS, options=_options(), is_new=True)
 

@@ -9,7 +9,7 @@
   <div class="stat"><div class="k">Entries this month</div><div class="v">{{ stats.entries }}</div></div>
   <div class="stat"><div class="k">Gross pay</div><div class="v">{{ (run.gross or 0)|money }}</div></div>
   <div class="stat"><div class="k">P.A.Y.E.</div><div class="v">{{ (run.paye or 0)|money }}</div></div>
-  <div class="stat"><div class="k">N.S.S.F. + N.H.I.F.</div><div class="v">{{ ((run.nssf or 0) + (run.nhif or 0))|money }}</div></div>
+  <div class="stat"><div class="k">N.S.S.F. + S.H.I.F. + levy</div><div class="v">{{ ((run.nssf or 0) + (run.nhif or 0) + (run.levy or 0))|money }}</div></div>
   <div class="stat"><div class="k">Net pay</div><div class="v">{{ (run.net or 0)|money }}</div></div>
 </div>
 <div class="actions">

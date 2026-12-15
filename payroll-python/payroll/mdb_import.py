@@ -126,6 +126,10 @@ def convert(src: dict[str, list[dict]]) -> dict[str, list[dict]]:
         "paye_gl": _s(mc.get("PAYEGL")), "nssf_gl": _s(mc.get("NSSFGL")), "nhif_gl": _s(mc.get("NHIFGL")),
         "pension_gl": _s(mc.get("PENGL")), "net_gl": _s(mc.get("NETGL")), "gross_gl": _s(mc.get("GrossGL")),
         "house_gl": _s(mc.get("HouseGL")), "overdrawn_gl": _s(mc.get("OdCFWDGL")),
+        # The old program's rules: flat NSSF, NHIF bands, no levy, whole shillings.
+        # Load today's rates from Setup > Monthly constants when you are ready.
+        "nssf_tier1_limit": 0, "nssf_tier2_limit": 0, "shif_rate": 0, "shif_min": 0,
+        "housing_levy_rate": 0, "round_down": 1,
     }]
     out["paye_rates"] = [{"band_from": _f(r.get("FROM")), "band_to": _f(r.get("TO")), "rate": _f(r.get("RATE"))}
                          for r in t("PAYE Rates")]

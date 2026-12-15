@@ -16,7 +16,7 @@ def dashboard():
         "terminated": one("SELECT COUNT(*) n FROM employees WHERE terminated = 1")["n"],
         "entries": one("SELECT COUNT(*) n FROM transactions WHERE period = ?", (period,))["n"],
     }
-    run = one("SELECT COUNT(*) n, SUM(gross) gross, SUM(paye) paye, SUM(nssf) nssf, SUM(nhif) nhif, "
+    run = one("SELECT COUNT(*) n, SUM(gross) gross, SUM(paye) paye, SUM(nssf) nssf, SUM(nhif) nhif, SUM(housing_levy) levy, "
               "SUM(total_deductions) ded, SUM(net_pay) net FROM payroll_results WHERE period = ?", (period,))
     history = all_("SELECT period, COUNT(*) n, SUM(gross) gross, SUM(paye) paye, SUM(net_pay) net "
                    "FROM payroll_results GROUP BY period ORDER BY period DESC LIMIT 12")

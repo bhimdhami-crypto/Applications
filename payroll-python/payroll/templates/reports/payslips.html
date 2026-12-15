@@ -18,7 +18,7 @@
     <div class="meta">
       <div>Staff no: <strong>{{ r.emp_no }}</strong></div><div>Name: <strong>{{ r.name }}</strong></div>
       <div>Department: {{ r.dept or '' }}</div><div>Position: {{ r.pos or '' }}</div>
-      <div>PIN: {{ r.pin_no or '' }}</div><div>NSSF / NHIF: {{ r.nssf_no or '' }} / {{ r.nhif_no or '' }}</div>
+      <div>PIN: {{ r.pin_no or '' }}</div><div>NSSF / SHA: {{ r.nssf_no or '' }} / {{ r.nhif_no or '' }}</div>
     </div>
     <table>
     {% for sec, lines in s.lines.items() %}{% if lines %}

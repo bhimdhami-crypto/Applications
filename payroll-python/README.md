@@ -2,7 +2,7 @@
 
 A Python rewrite of the **Payroll Plus** desktop payroll (Visual Basic 6 + Microsoft Access + Crystal Reports, 2009) as a web portal that runs on your own computer at **http://127.0.0.1:5000**.
 
-It keeps the original's menus and payroll rules (Kenyan P.A.Y.E., N.S.S.F., N.H.I.F., pensions, loans, savings, non-cash benefits, gratuity), keeps the original data model, and can load an existing `Payroll.mdb` directly.
+It keeps the original's menus and data model, can load an existing `Payroll.mdb` directly, and works out pay under **current Kenyan rules** (December 2026): P.A.Y.E. bands and the 2,400 personal relief, SHIF, the Affordable Housing Levy and the tiered NSSF, as well as pensions, loans, savings, non-cash benefits and gratuity. The old program's rules (NHIF bands, flat NSSF, whole shillings) are still there for imported data.
 
 Built with Flask and SQLite. No internet connection, database server or Microsoft Office is needed.
 
@@ -62,11 +62,12 @@ The engine is in [`payroll/calc.py`](payroll/calc.py), with no database code, so
 * **ED input methods:** K = amount; H = hours × (basic ÷ monthly hours) × ratio (overtime 1.5, 2.0; absence −1); R = rate % of basic pay.
 * **Categories:** E earnings, D deductions, L loans (instalment, balance, interest at the ED's ratio % a year on the balance), S savings (contribution and running balance), M lump sums.
 * **Low-interest loans:** for a loan ED marked taxable, the gap between the prescribed rate (monthly constants) and the loan's rate on the balance is a taxable benefit.
-* **N.S.S.F.:** rate % of gross, capped; it is also a pension relief.
+* **N.S.S.F.:** with Tier I and Tier II limits set, rate % of pay up to the Tier I limit plus rate % of pay between the two limits (employer matches); with no tier limits, the old flat rate with a cap. It counts towards the pension relief.
+* **S.H.I.F.:** rate % of gross with a monthly minimum, deducted before P.A.Y.E. With the SHIF rate at 0, the old N.H.I.F. band table is used instead (not deductible).
+* **Affordable Housing Levy:** rate % of gross (employer matches), deducted before P.A.Y.E.
 * **Pension:** scheme rates on basic, gross or basic + house allowance, with employee and company caps; relief limited by the constants.
 * **Housing:** for housed staff, the higher of 15 % (10 % agricultural) of income or the rent the company pays, less rent recovered.
-* **P.A.Y.E.:** band tax on taxable pay (rounded down to the shilling), less monthly personal relief and insurance relief; HOSP and owner-occupier interest reduce taxable pay up to their caps.
-* **N.H.I.F.:** amount from the band the gross falls in.
+* **P.A.Y.E.:** band tax on taxable pay, less monthly personal relief and insurance relief; HOSP and mortgage (owner-occupier) interest reduce taxable pay up to their caps. Kept to the cent, or rounded down to the shilling like the old program when "Round down" is 1.
 * **Overdrawn:** if deductions exceed pay, net pay is 0 and the shortfall is carried to next month.
 * **Gratuity:** spread over up to five past years and taxed at those years' rates and reliefs.
 * **Close month:** archives entries, carries constant entries forward, takes loan instalments off balances (cleared loans drop off), adds savings, carries flagged benefits, moves to the next month.
@@ -78,9 +79,28 @@ pip install pytest
 python -m pytest -q
 ```
 
+## Statutory rates
+
+The demo data uses the rates in force in December 2026, kept in [`payroll/rates.py`](payroll/rates.py):
+
+| Item | Rate |
+|---|---|
+| P.A.Y.E. (monthly) | 10% to 24,000 · 25% to 32,333 · 30% to 500,000 · 32.5% to 800,000 · 35% above |
+| Personal relief | 2,400 a month |
+| Insurance relief | 15% of premiums, up to 5,000 a month |
+| S.H.I.F. | 2.75% of gross, minimum 300, deductible before P.A.Y.E. |
+| Affordable Housing Levy | 1.5% of gross, employer matches, deductible before P.A.Y.E. |
+| N.S.S.F. (year 4, from February 2026) | 6% + 6% employer; Tier I to 9,000 (540), Tier II to 108,000 (5,940) |
+| Pension relief (with NSSF) | up to 30,000 a month |
+| Mortgage interest | up to 30,000 a month |
+| Low-interest loan benefit | KRA deemed rate 8% (set each quarter) |
+
+Sources: [KRA notice on PAYE under the Tax Laws (Amendment) Act 2024](https://www.kra.go.ke/news-center/public-notices/2157-amendments-to-paye-computation-pursuant-to-the-tax-laws-amendment-act%2C-2024), [KRA tax rates 2026](https://paybillke.com/guides/kra-tax-rates-2026), [Kenya payroll deductions 2026](https://grandentry.co.ke/insights/kenya-payroll-deductions-2026), [Finance Act 2026 for employees](https://paybillke.com/guides/finance-act-2026-employees-kenya).
+
+A database imported from an old `Payroll.mdb` keeps the old program's rates. Press **Load current Kenyan rates** on Setup → Monthly constants to switch it over, then re-run the payroll. When the law changes, edit the figures on that screen and on P.A.Y.E. rates (or in `rates.py`). NSSF limits after year 4 come by Gazette notice, and the deemed loan interest rate changes quarterly.
+
 ## Not carried over
 
-* **Rates are the ones you enter.** The demo data has the 2008 Kenyan rates from the original database. Current Kenyan law (SHIF instead of NHIF, the Affordable Housing Levy, tiered NSSF, today's P.A.Y.E. bands and relief) needs the rates updated, and SHIF/Housing Levy added as deductions.
 * Daily time entries for casual staff, the SFI bank transfer file format and the fixed-format exports to Sun, QuickBooks, Pastel, Scala and Solomon. The bank payment list and the general ledger journal export to CSV instead.
 * Crystal Reports layouts: reports are HTML pages that print and export to CSV.
 * The original's housing calculation could not be read from the compiled program, so check housed employees after an import.

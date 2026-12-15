@@ -38,8 +38,29 @@ def close_db(_exc=None):
         db.close()
 
 
+# Columns added after the first release: (table, column, definition). Older databases get them on start.
+MIGRATIONS = [
+    ("settings", "nssf_tier1_limit", "REAL NOT NULL DEFAULT 0"),
+    ("settings", "nssf_tier2_limit", "REAL NOT NULL DEFAULT 0"),
+    ("settings", "shif_rate", "REAL NOT NULL DEFAULT 0"),
+    ("settings", "shif_min", "REAL NOT NULL DEFAULT 0"),
+    ("settings", "housing_levy_rate", "REAL NOT NULL DEFAULT 0"),
+    ("settings", "round_down", "INTEGER NOT NULL DEFAULT 1"),
+    ("settings", "levy_gl", "TEXT"),
+    ("employees", "pays_housing_levy", "INTEGER NOT NULL DEFAULT 1"),
+    ("payroll_results", "housing_levy", "REAL DEFAULT 0"),
+    ("payroll_results", "nssf_tier1", "REAL DEFAULT 0"),
+    ("payroll_results", "nssf_tier2", "REAL DEFAULT 0"),
+]
+
+
 def create_schema(conn: sqlite3.Connection):
     conn.executescript((HERE / "schema.sql").read_text(encoding="utf-8"))
+    for table, col, definition in MIGRATIONS:
+        cols = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        if col not in cols:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {definition}")
+    conn.commit()
 
 
 def load_seed(conn: sqlite3.Connection, data: dict[str, list[dict]]):

@@ -29,7 +29,7 @@
 {% if not is_new %}
 <h2>Payroll history</h2>
 <div class="table-wrap"><table>
-  <tr><th>Month</th><th class="n">Gross</th><th class="n">P.A.Y.E.</th><th class="n">N.S.S.F.</th><th class="n">N.H.I.F.</th><th class="n">Deductions</th><th class="n">Net</th><th></th></tr>
+  <tr><th>Month</th><th class="n">Gross</th><th class="n">P.A.Y.E.</th><th class="n">N.S.S.F.</th><th class="n">S.H.I.F.</th><th class="n">Deductions</th><th class="n">Net</th><th></th></tr>
   {% for h in history %}<tr><td>{{ h.period|month_name }}</td><td class="n">{{ h.gross|money }}</td><td class="n">{{ h.paye|money }}</td><td class="n">{{ h.nssf|money }}</td><td class="n">{{ h.nhif|money }}</td><td class="n">{{ h.total_deductions|money }}</td><td class="n">{{ h.net_pay|money }}</td>
     <td>{% if 'reports' in perms %}<a href="{{ url_for('reports.show', key='payslips', period=h.period, emp_from=emp.emp_no, emp_to=emp.emp_no) }}">Payslip</a>{% endif %}</td></tr>
   {% else %}<tr><td colspan="8" class="muted">No payroll processed for this employee yet.</td></tr>{% endfor %}

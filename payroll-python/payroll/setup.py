@@ -85,9 +85,9 @@ TABLES: dict[str, dict] = {
     "mpr_history": dict(title="Monthly personal relief of past years", perm="constants", pk="years_back",
                         int_pk=True, fields=[("years_back", "Years back (1-5)", "number"),
                                              ("rate", "Monthly relief", "number")]),
-    "nhif_rates": dict(title="N.H.I.F. rates", perm="constants", pk="id", int_pk=True, auto_pk=True,
+    "nhif_rates": dict(title="N.H.I.F. rates (old rules)", perm="constants", pk="id", int_pk=True, auto_pk=True,
                        order="band_from",
-                       note="NHIF is a fixed amount by gross pay band.",
+                       note="Used only when the SHIF rate in Monthly constants is 0. NHIF was replaced by SHIF on 1 October 2024.",
                        fields=[("band_from", "Gross from", "number"), ("band_to", "Gross to", "number"),
                                ("amount", "Contribution", "number")]),
     "tax_payments": dict(title="Monthly tax payments", perm="constants", pk="id", int_pk=True, auto_pk=True,
@@ -200,13 +200,20 @@ COMPANY_FIELDS = [("name", "Company name"), ("address", "Postal address"), ("ema
                   ("pin", "KRA PIN"), ("nssf_no", "NSSF employer no"), ("nhif_no", "NHIF employer no")]
 
 CONSTANT_FIELDS = [
-    ("Statutory", [("nssf_rate", "NSSF rate %"), ("max_nssf", "NSSF maximum a month"),
+    ("Statutory", [("nssf_rate", "NSSF rate % (employee; employer matches)"),
+                   ("nssf_tier1_limit", "NSSF Tier I limit (lower earnings limit)"),
+                   ("nssf_tier2_limit", "NSSF Tier II limit (upper earnings limit; 0 = old flat NSSF)"),
+                   ("max_nssf", "Old flat NSSF: maximum a month"),
+                   ("shif_rate", "SHIF % of gross (0 = use the old NHIF table)"), ("shif_min", "SHIF minimum a month"),
+                   ("housing_levy_rate", "Housing levy % of gross (employer matches)"),
+                   ("round_down", "Round taxable pay and tax down to the shilling (1 = yes, old method)"),
                    ("mpr", "Monthly personal relief"), ("pension_perc", "Pension relief limit, % of gross"),
                    ("max_pension", "Pension relief limit, amount"), ("std_loan_int", "Prescribed loan interest % a year"),
                    ("max_hosp", "HOSP maximum a month"), ("max_ooi", "Owner-occupier interest maximum a month"),
                    ("insurance_rate", "Insurance relief % of premiums"), ("max_insurance", "Insurance relief maximum a month")]),
     ("Working time", [("monthly_hrs", "Standard hours a month"), ("daily_casual_hrs", "Casual hours a day")]),
-    ("General ledger codes", [("paye_gl", "PAYE"), ("nssf_gl", "NSSF"), ("nhif_gl", "NHIF"), ("pension_gl", "Pension"),
+    ("General ledger codes", [("paye_gl", "PAYE"), ("nssf_gl", "NSSF"), ("nhif_gl", "SHIF / NHIF"), ("levy_gl", "Housing levy"),
+                              ("pension_gl", "Pension"),
                               ("gross_gl", "Gross pay"), ("house_gl", "Housing"), ("net_gl", "Net pay"),
                               ("overdrawn_gl", "Overdrawn")]),
 ]
@@ -254,5 +261,21 @@ def constants():
         db.commit()
         flash("Constants saved.", "ok")
         return redirect(url_for("setup.constants"))
+    from . import rates
     return render_template("setup/constants.html", row=one("SELECT * FROM settings WHERE id = 1"),
-                           groups=CONSTANT_FIELDS)
+                           groups=CONSTANT_FIELDS, rates_as_of=rates.AS_OF)
+
+
+@bp.route("/constants/load-current", methods=["POST"])
+@login_required
+def load_current_rates():
+    if "constants" not in g.perms:
+        abort(403)
+    from . import rates
+    db = get_db()
+    rates.apply(db)
+    audit("Load current Kenyan rates", rates.AS_OF)
+    db.commit()
+    flash(f"Loaded the Kenyan statutory rates as of {rates.AS_OF}: P.A.Y.E. bands, reliefs, SHIF, housing levy "
+          "and NSSF tiers. Re-run the payroll to apply them.", "ok")
+    return redirect(url_for("setup.constants"))

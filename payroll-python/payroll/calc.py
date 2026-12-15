@@ -1,4 +1,4 @@
-"""Payroll engine: Kenyan PAYE, NSSF, NHIF, pensions, loans, savings and benefits.
+"""Payroll engine: Kenyan PAYE, NSSF, SHIF (or the old NHIF), Housing Levy, pensions, loans, savings and benefits.
 
 Pure functions with no database access, so the rules can be tested on their own.
 Rules follow the original Payroll Plus; figures checked against its saved payslips
@@ -36,6 +36,10 @@ def band_lookup(amount: float, bands: list[dict], key="amount") -> float:
     # Gaps between bands (e.g. 1499.50): use the band below.
     below = [b for b in ordered if b["band_from"] <= amount]
     return below[-1][key] if below else 0.0
+
+
+def t2_mode(settings: dict) -> bool:
+    return bool(settings.get("nssf_tier2_limit"))
 
 
 def coinage(net: float) -> dict[int, int]:
@@ -137,11 +141,31 @@ def compute(emp: dict, txs: list[dict], ed_types: dict[int, dict], benefits: lis
         housing = max(pct * (taxable_cash + ben_total), emp.get("company_rent") or 0)
         housing = max(0.0, housing - (emp.get("employee_rent") or 0))
 
-    # NSSF
-    nssf = 0.0
+    # NSSF: tiered (NSSF Act 2013: Tier I up to the lower earnings limit, Tier II up to the upper limit),
+    # or the old flat rate with a cap when no tier limits are set.
+    nssf = nssf_t1 = nssf_t2 = 0.0
     if emp.get("pays_nssf"):
-        nssf = min(gross * s["nssf_rate"] / 100.0, s["max_nssf"])
-        nssf = round(nssf, 2)
+        t1, t2 = s.get("nssf_tier1_limit") or 0, s.get("nssf_tier2_limit") or 0
+        rate = s["nssf_rate"] / 100.0
+        if t2:
+            nssf_t1 = round(min(gross, t1) * rate, 2)
+            nssf_t2 = round(max(0.0, min(gross, t2) - t1) * rate, 2)
+            nssf = round(nssf_t1 + nssf_t2, 2)
+        else:
+            nssf = nssf_t1 = round(min(gross * rate, s["max_nssf"]), 2)
+
+    # Health insurance: SHIF (% of gross with a minimum) when a SHIF rate is set, else the NHIF band table.
+    shif_mode = bool(s.get("shif_rate"))
+    health = 0.0
+    if emp.get("pays_nhif"):
+        if shif_mode:
+            health = round(max(gross * s["shif_rate"] / 100.0, s.get("shif_min") or 0), 2) if gross > 0 else 0.0
+        else:
+            health = band_lookup(gross, nhif_bands)
+    # Affordable Housing Levy: employee share; the employer pays the same again.
+    levy = 0.0
+    if s.get("housing_levy_rate") and emp.get("pays_housing_levy", 1):
+        levy = round(gross * s["housing_levy_rate"] / 100.0, 2)
 
     # Pension
     emp_pension = co_pension = 0.0
@@ -170,24 +194,32 @@ def compute(emp: dict, txs: list[dict], ed_types: dict[int, dict], benefits: lis
     elif hrt == "OOI":
         housing_relief = min(emp.get("housing_relief_amt") or 0, s["max_ooi"])
 
-    taxable = taxable_cash + ben_total + loan_benefit + housing - pension_relief - housing_relief
-    taxable = float(max(0, math.floor(taxable)))
+    # Since December 2024 SHIF and the Housing Levy are deducted before PAYE (Tax Laws (Amendment) Act 2024).
+    health_relief = health if shif_mode else 0.0
+    taxable = taxable_cash + ben_total + loan_benefit + housing - pension_relief - housing_relief - health_relief - levy
+    legacy_round = bool(s.get("round_down", 0))
+    taxable = float(max(0, math.floor(taxable))) if legacy_round else round(max(0.0, taxable), 2)
 
     tax_charged = mpr = ins_relief = paye = 0.0
     if emp.get("pays_paye"):
-        tax_charged = float(math.floor(band_tax(taxable, paye_bands)))
+        tax_charged = band_tax(taxable, paye_bands)
+        tax_charged = float(math.floor(tax_charged)) if legacy_round else round(tax_charged, 2)
         mpr = s["mpr"] if emp.get("gets_mpr") else 0.0
         if emp.get("insurance_relief") and emp.get("annual_premiums"):
             ins_relief = min(emp["annual_premiums"] / 12.0 * s["insurance_rate"] / 100.0, s["max_insurance"])
             ins_relief = round(ins_relief, 2)
-        paye = max(0.0, tax_charged - mpr - ins_relief)
-
-    nhif = band_lookup(gross, nhif_bands) if emp.get("pays_nhif") else 0.0
+        paye = round(max(0.0, tax_charged - mpr - ins_relief), 2)
+    nhif = health
+    health_label = "S.H.I.F." if shif_mode else "N.H.I.F."
 
     # Assemble the payslip
     r.lines.append(Line("Taxation", "Gross earnings", gross))
     if nssf:
         r.lines.append(Line("Taxation", "NSSF relief", nssf))
+    if health_relief:
+        r.lines.append(Line("Taxation", "SHIF relief", health_relief))
+    if levy:
+        r.lines.append(Line("Taxation", "Housing levy relief", levy))
     if emp_pension:
         r.lines.append(Line("Taxation", "Pension relief", pension_relief - nssf))
     if loan_benefit:
@@ -205,7 +237,9 @@ def compute(emp: dict, txs: list[dict], ed_types: dict[int, dict], benefits: lis
 
     statutory = [Line("Deductions", "P.A.Y.E.", paye, gl_code=s.get("paye_gl")),
                  Line("Deductions", "N.S.S.F.", nssf, gl_code=s.get("nssf_gl")),
-                 Line("Deductions", "N.H.I.F.", nhif, gl_code=s.get("nhif_gl"))]
+                 Line("Deductions", health_label, nhif, gl_code=s.get("nhif_gl"))]
+    if levy:
+        statutory.append(Line("Deductions", "Housing levy", levy, gl_code=s.get("levy_gl")))
     if emp_pension:
         statutory.append(Line("Deductions", "Pension", emp_pension, gl_code=s.get("pension_gl")))
     if gratuity_tax:
@@ -215,7 +249,7 @@ def compute(emp: dict, txs: list[dict], ed_types: dict[int, dict], benefits: lis
         statutory.append(Line("Deductions", "Overdrawn b/f", od_bfwd, gl_code=s.get("overdrawn_gl")))
     r.lines.extend(statutory + ded_lines)
 
-    total_ded = round(paye + nssf + nhif + emp_pension + gratuity_tax + od_bfwd + other_ded, 2)
+    total_ded = round(paye + nssf + nhif + levy + emp_pension + gratuity_tax + od_bfwd + other_ded, 2)
     net = round(gross - total_ded, 2)
     od_cfwd = 0.0
     if net < 0:
@@ -225,13 +259,18 @@ def compute(emp: dict, txs: list[dict], ed_types: dict[int, dict], benefits: lis
     r.lines.append(Line("Summary", "Net pay", net, gl_code=s.get("net_gl")))
     if co_pension:
         r.lines.append(Line("Summary", "Company pension contribution", co_pension))
+    if nssf and t2_mode(s):
+        r.lines.append(Line("Summary", "Employer NSSF contribution", nssf))
+    if levy:
+        r.lines.append(Line("Summary", "Employer housing levy", levy))
 
     r.totals = dict(
         basic=basic, house_allowance=house, gross=round(gross, 2), taxable_earnings=round(taxable_cash, 2),
         benefits=round(ben_total, 2), loan_benefit=round(loan_benefit, 4), housing=round(housing, 2),
         nssf=nssf, pension=emp_pension, company_pension=co_pension, pension_relief=round(pension_relief, 2),
         housing_relief=housing_relief, taxable=taxable, tax_charged=tax_charged, mpr=mpr,
-        insurance_relief=ins_relief, paye=paye, nhif=nhif, other_deductions=round(other_ded, 2),
+        insurance_relief=ins_relief, paye=paye, nhif=nhif, housing_levy=levy, nssf_tier1=nssf_t1,
+        nssf_tier2=nssf_t2, other_deductions=round(other_ded, 2),
         total_deductions=total_ded, net_pay=net, overdrawn_cfwd=od_cfwd, hours=monthly_hours,
     )
     return r
