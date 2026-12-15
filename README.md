@@ -6,7 +6,7 @@ HR, payroll and people-operations platform for **Mindspace Artificial Intelligen
 
 ![Admin dashboard](docs/screenshots/02-admin-dashboard.png)
 
-> **New:** [`payroll-python/`](payroll-python/README.md) is the Payroll Plus desktop payroll rewritten in Python as a local web portal (Flask + SQLite), with an importer for its old `Payroll.mdb`.
+> **New:** [`payroll-python/`](payroll-python/README.md) is **MFI Staff Management**: staff records and payroll for the group's four companies as a local web portal (Flask + SQLite), rewritten from the Payroll Plus desktop payroll, with importers for its old `Payroll.mdb` and the HR staff register.
 
 > **New:** [`erp/`](erp/README.md) holds the MFI finance ERP on SQL Server Express (general ledger, then AR, AP, inventory and orders), a separate app with its own install.
 

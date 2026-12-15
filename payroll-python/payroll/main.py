@@ -1,8 +1,8 @@
 """Dashboard (the "control console" of the original)."""
-from flask import Blueprint, redirect, render_template, url_for
+from flask import Blueprint, current_app, redirect, render_template, url_for
 
 from .auth import login_required
-from .db import all_, current_period, one
+from .db import all_, connect, current_period, one
 
 bp = Blueprint("main", __name__)
 
@@ -13,6 +13,7 @@ def dashboard():
     period = current_period()
     stats = {
         "active": one("SELECT COUNT(*) n FROM employees WHERE terminated = 0")["n"],
+        "on_payroll": one("SELECT COUNT(*) n FROM employees WHERE terminated = 0 AND on_payroll = 1")["n"],
         "terminated": one("SELECT COUNT(*) n FROM employees WHERE terminated = 1")["n"],
         "entries": one("SELECT COUNT(*) n FROM transactions WHERE period = ?", (period,))["n"],
     }
@@ -20,11 +21,51 @@ def dashboard():
               "SUM(total_deductions) ded, SUM(net_pay) net FROM payroll_results WHERE period = ?", (period,))
     history = all_("SELECT period, COUNT(*) n, SUM(gross) gross, SUM(paye) paye, SUM(net_pay) net "
                    "FROM payroll_results GROUP BY period ORDER BY period DESC LIMIT 12")
-    by_dept = all_("SELECT COALESCE(d.description, e.department, '(none)') dept, COUNT(*) n "
+    by_dept = all_("SELECT COALESCE(e.division, d.description, e.department, '(none)') dept, COUNT(*) n "
                    "FROM employees e LEFT JOIN departments d ON d.code = e.department "
-                   "WHERE e.terminated = 0 GROUP BY dept ORDER BY n DESC")
+                   "WHERE e.terminated = 0 GROUP BY dept ORDER BY n DESC LIMIT 10")
+    by_location = all_("SELECT COALESCE(location, '(not set)') loc, COUNT(*) n FROM employees "
+                       "WHERE terminated = 0 GROUP BY loc ORDER BY n DESC LIMIT 8")
+    contracts = all_("SELECT emp_no, first_name, surname, designation, contract_end FROM employees "
+                     "WHERE terminated = 0 AND contract_end IS NOT NULL AND contract_end <= date('now', '+60 days') "
+                     "ORDER BY contract_end LIMIT 8")
     recent = all_("SELECT * FROM audit_log ORDER BY id DESC LIMIT 8")
-    return render_template("dashboard.html", stats=stats, run=run, history=history, by_dept=by_dept, recent=recent)
+    return render_template("dashboard.html", stats=stats, run=run, history=history, by_dept=by_dept, recent=recent,
+                           by_location=by_location, contracts=contracts, today=__import__("datetime").date.today().isoformat())
+
+
+def company_summary(c: dict) -> dict:
+    """Headline figures for one company, read straight from its database."""
+    conn = connect(c["path"])
+    try:
+        s = conn.execute("SELECT year, month FROM settings WHERE id = 1").fetchone()
+        period = f"{s['year']}-{s['month']:02d}" if s else ""
+        q = lambda sql, *a: conn.execute(sql, a).fetchone()[0] or 0  # noqa: E731
+        run = conn.execute("SELECT COUNT(*) n, SUM(gross) gross, SUM(paye) paye, SUM(net_pay) net "
+                           "FROM payroll_results WHERE period = ?", (period,)).fetchone()
+        return {
+            **c, "period": period,
+            "active": q("SELECT COUNT(*) FROM employees WHERE terminated = 0"),
+            "inactive": q("SELECT COUNT(*) FROM employees WHERE terminated = 1"),
+            "on_payroll": q("SELECT COUNT(*) FROM employees WHERE terminated = 0 AND on_payroll = 1"),
+            "permanent": q("SELECT COUNT(*) FROM employees WHERE terminated = 0 AND UPPER(employment_type) = 'PERMANENT'"),
+            "contract": q("SELECT COUNT(*) FROM employees WHERE terminated = 0 AND UPPER(employment_type) LIKE '%CONTRACT%'"),
+            "processed": run["n"] or 0, "gross": run["gross"] or 0, "paye": run["paye"] or 0, "net": run["net"] or 0,
+            "divisions": [dict(r) for r in conn.execute(
+                "SELECT COALESCE(division, '(not set)') name, COUNT(*) n FROM employees WHERE terminated = 0 "
+                "GROUP BY name ORDER BY n DESC LIMIT 6")],
+        }
+    finally:
+        conn.close()
+
+
+@bp.route("/group")
+@login_required
+def group():
+    rows = [company_summary(c) for c in current_app.config["COMPANIES"]]
+    totals = {k: sum(r[k] for r in rows) for k in ("active", "inactive", "on_payroll", "permanent", "contract",
+                                                     "processed", "gross", "paye", "net")}
+    return render_template("group.html", rows=rows, totals=totals)
 
 
 @bp.route("/home")

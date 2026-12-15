@@ -1,0 +1,87 @@
+"""The side menu, grouped the way the Mindspace HR Portal groups its menu."""
+from __future__ import annotations
+
+from flask import request, url_for
+
+
+def nav_groups(perms: set[str]) -> list[dict]:
+    def link(label, endpoint, icon, show=True, **kw):
+        return {"label": label, "href": url_for(endpoint, **kw), "icon": icon, "show": show}
+
+    has = lambda *keys: bool(perms & set(keys))  # noqa: E731
+    groups = [
+        {"id": "overview", "label": "Overview", "links": [
+            link("Dashboard", "main.dashboard", "dashboard"),
+            link("Group companies", "main.group", "building"),
+        ]},
+        {"id": "people", "label": "People", "links": [
+            link("Staff directory", "personnel.index", "users", has("employees", "employee_payroll")),
+            link("Add staff member", "personnel.new", "user-plus", has("employees")),
+            link("Import staff details", "personnel.import_staff", "upload", has("employees")),
+        ]},
+        {"id": "entries", "label": "Pay entries", "links": [
+            link("Constant entries", "entries.entries", "pen", has("constant_entries"), kind="constant"),
+            link("Non-constant entries", "entries.entries", "layers", has("nonconstant_entries"), kind="nonconstant"),
+            link("Non-cash benefits", "entries.benefits", "gift", has("benefits_entry")),
+            link("Batch entries", "entries.batch", "list", has("batch_entries")),
+            link("Gratuity payments", "entries.gratuity", "award", has("gratuity")),
+        ]},
+        {"id": "payroll", "label": "Payroll", "links": [
+            link("Run payroll", "routines.run", "play", has("process_payroll")),
+            link("Close month", "routines.close", "lock", has("close_month")),
+            link("Payslips", "reports.show", "receipt", has("reports"), key="payslips"),
+            link("Reports", "reports.index", "report", has("reports")),
+        ]},
+        {"id": "setup", "label": "Company setup", "links": [
+            link("Company details", "setup.company", "building", has("company")),
+            link("Monthly constants", "setup.constants", "settings", has("constants")),
+            link("P.A.Y.E. rates", "setup.table", "percent", has("constants"), key="paye_rates"),
+            link("N.H.I.F. rates", "setup.table", "percent", has("constants"), key="nhif_rates"),
+            link("Past P.A.Y.E. rates", "setup.table", "history", has("constants"), key="paye_rates_history"),
+            link("Past personal relief", "setup.table", "history", has("constants"), key="mpr_history"),
+            link("Monthly tax payments", "setup.table", "receipt", has("constants"), key="tax_payments"),
+            link("Earnings and deductions", "setup.table", "coins", has("ed_setup"), key="ed_types"),
+            link("Non-cash benefit types", "setup.table", "gift", has("benefits"), key="benefit_types"),
+            link("Pension schemes", "setup.table", "wallet", has("pensions"), key="pension_schemes"),
+            link("Bank codes", "setup.table", "landmark", has("banks"), key="bank_codes"),
+        ]},
+        {"id": "structure", "label": "Company structure", "links": [
+            link("Departments", "setup.table", "network", has("structure"), key="departments"),
+            link("Sections", "setup.table", "network", has("structure"), key="sections"),
+            link("Sub-sections", "setup.table", "network", has("structure"), key="subsections"),
+            link("Positions", "setup.table", "briefcase", has("structure"), key="positions"),
+            link("Grades", "setup.table", "layers", has("structure"), key="grades"),
+            link("Leave setup", "setup.table", "calendar", has("structure"), key="leave_types"),
+            link("Districts", "setup.table", "pin", has("structure"), key="districts"),
+            link("Ethnic groups", "setup.table", "users", has("structure"), key="ethnic_groups"),
+        ]},
+        {"id": "admin", "label": "Administration", "links": [
+            link("Users", "security.users", "users", has("security")),
+            link("Security categories", "security.categories", "shield", has("security")),
+            link("Permissions", "security.permissions", "key", has("security")),
+            link("Audit trail", "security.audit_trail", "history", has("security")),
+            link("Change password", "auth.change_password", "lock"),
+        ]},
+    ]
+    for g in groups:
+        g["links"] = [lk for lk in g["links"] if lk["show"]]
+    groups = [g for g in groups if g["links"]]
+
+    # The link that best matches this page is the active one (longest match wins)
+    here = request.full_path.rstrip("?")
+    best, best_len = None, -1
+    for g in groups:
+        for lk in g["links"]:
+            href = lk["href"]
+            if href == "/":
+                if request.path == "/" and best is None:
+                    best, best_len = lk, 1
+                continue
+            if (here == href or here.startswith(href.rstrip("/") + "/") or here.startswith(href + "?")
+                    or request.path == href) and len(href) > best_len:
+                best, best_len = lk, len(href)
+    for g in groups:
+        g["active"] = any(lk is best for lk in g["links"])
+        for lk in g["links"]:
+            lk["active"] = lk is best
+    return groups

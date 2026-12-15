@@ -12,7 +12,7 @@ def _rows(rows):
 
 
 def active_employees(emp_from: str | None = None, emp_to: str | None = None):
-    sql = "SELECT * FROM employees WHERE terminated = 0"
+    sql = "SELECT * FROM employees WHERE terminated = 0 AND on_payroll = 1"
     args: list = []
     if emp_from:
         sql += " AND emp_no >= ?"

@@ -4,7 +4,7 @@ import sqlite3
 from flask import Blueprint, flash, g, redirect, render_template, request, url_for
 from werkzeug.security import generate_password_hash
 
-from .auth import PERMISSIONS, requires
+from .auth import PERMISSIONS, requires, share_logins
 from .db import all_, audit, get_db, one
 
 bp = Blueprint("security", __name__, url_prefix="/security")
@@ -24,6 +24,7 @@ def categories():
                 db.execute("DELETE FROM security_categories WHERE code = ?", (code,))
                 audit("Delete security category", code)
                 db.commit()
+                share_logins()
         else:
             code, desc = request.form.get("code", "").strip(), request.form.get("description", "").strip()
             if code and desc:
@@ -31,6 +32,7 @@ def categories():
                     db.execute("INSERT INTO security_categories VALUES (?,?)", (code, desc))
                     audit("Add security category", f"{code} {desc}")
                     db.commit()
+                    share_logins()
                 except sqlite3.IntegrityError:
                     flash("That code is in use.", "error")
         return redirect(url_for("security.categories"))
@@ -73,6 +75,7 @@ def users():
             except sqlite3.IntegrityError:
                 flash("That code or name is in use.", "error")
         db.commit()
+        share_logins()
         return redirect(url_for("security.users"))
     rows = all_("SELECT u.code, u.name, u.category, c.description cat FROM users u "
                 "LEFT JOIN security_categories c ON c.code = u.category ORDER BY u.code")
@@ -94,6 +97,7 @@ def permissions():
                            (c["code"], p, 1 if request.form.get(f"{c['code']}|{p}") else 0))
         audit("Change permissions")
         db.commit()
+        share_logins()
         flash("Permissions saved.", "ok")
         return redirect(url_for("security.permissions"))
     have = {(r["category"], r["permission"]) for r in all_("SELECT * FROM permissions WHERE allowed = 1")}

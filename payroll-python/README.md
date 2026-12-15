@@ -1,6 +1,12 @@
-# Mateen Payroll (Python web portal)
+# MFI Staff Management (Python web portal)
 
-A Python rewrite of the **Payroll Plus** desktop payroll (Visual Basic 6 + Microsoft Access + Crystal Reports, 2009) as a web portal that runs on your own computer at **http://127.0.0.1:5000**.
+Staff records and payroll for the MFI group's four companies: **MFI Document Solutions Ltd. (DS)**, **MFI Managed Document Solutions Ltd. (MDS)**, **MFI Technology Solutions Ltd. (TS)** and **Coreinfinity Solutions Ltd. (CI)**. It looks and works like the Mindspace HR Portal (white, grey and orange, grouped side menu, light and dark themes).
+
+- **Four companies.** Each company keeps its own database: staff, pay entries, payroll month, payslips and statutory returns. Pick the company when you sign in, or switch with the company menu. One login works in all four; a change to users or permissions is copied to every company.
+- **Group companies** page: active, inactive and payroll headcounts, staff by division, and this month's payroll for each company side by side.
+- **Staff directory** with search and filters (status, payroll, division, location), and **Import staff details**: upload the HR system's staff export (.xlsx) and each row goes to the company in its Company column. Staff already on a payroll keep their pay details; others are added as HR records that are not on the payroll until you tick "On this company's payroll".
+
+The payroll is a Python rewrite of the **Payroll Plus** desktop payroll (Visual Basic 6 + Microsoft Access + Crystal Reports, 2009) as a web portal that runs on your own computer at **http://127.0.0.1:5000**.
 
 It keeps the original's menus and data model, can load an existing `Payroll.mdb` directly, and works out pay under **current Kenyan rules** (December 2026): P.A.Y.E. bands and the 2,400 personal relief, SHIF, the Affordable Housing Levy and the tiered NSSF, as well as pensions, loans, savings, non-cash benefits and gratuity. The old program's rules (NHIF bands, flat NSSF, whole shillings) are still there for imported data.
 
@@ -30,11 +36,12 @@ Options:
 |---|---|
 | `python run.py --port 8080` | Use another port |
 | `python run.py --host 0.0.0.0` | Let other computers on your network open it at `http://<this-pc>:5000` |
-| `python run.py --import "C:\Program Files\Payroll Plus\Payroll.mdb"` | Replace the database with the data in an original Payroll Plus database |
-| `python run.py --reset` | Start again from the demo data |
+| `python run.py --import "C:\Program Files\Payroll Plus\Payroll.mdb" --company TS` | Replace one company's payroll with the data in an original Payroll Plus database |
+| `python run.py --import-staff "Staff Details.xlsx"` | Load the HR staff register into all four companies (same as Staff directory → Import staff details) |
+| `python run.py --reset --company DS` | Start one company again from the demo data |
 | `python run.py --create-admin` (or `create_admin_windows.bat`) | Add an administrator login, or reset one's password; you type the password |
 
-The database is `instance/payroll.sqlite`. Back it up by copying that file. Set `PAYROLL_DB` to keep it somewhere else.
+The databases are in `instance/companies/` (`DS.sqlite`, `MDS.sqlite`, `TS.sqlite`, `CI.sqlite`, and `companies.json` with the company names). Back them up by copying that folder. An install from before companies existed kept everything in `instance/payroll.sqlite`; on the first start that file becomes the TS company. Setting `PAYROLL_DB` runs a single company from that file instead.
 
 ### Using your own data instead of the demo
 

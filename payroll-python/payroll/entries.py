@@ -21,7 +21,7 @@ def _num(name, default=0.0):
 
 
 def _employees():
-    return all_("SELECT emp_no, first_name, middle_name, surname FROM employees WHERE terminated = 0 ORDER BY emp_no")
+    return all_("SELECT emp_no, first_name, middle_name, surname FROM employees WHERE terminated = 0 AND on_payroll = 1 ORDER BY emp_no")
 
 
 KINDS = {"constant": ("constant_entries", 1, "Constant entries"),
@@ -143,7 +143,7 @@ def batch():
             ed = one("SELECT * FROM ed_types WHERE ed_no = ?", (ed_no,))
             mode = request.form.get("mode", "set")       # set | add
             amount, units = _num("amount"), _num("units")
-            sql, args = "SELECT emp_no FROM employees WHERE terminated = 0", []
+            sql, args = "SELECT emp_no FROM employees WHERE terminated = 0 AND on_payroll = 1", []
             for col, key in (("emp_no", "emp_from"), ("emp_no", "emp_to")):
                 v = request.form.get(key, "").strip()
                 if v:

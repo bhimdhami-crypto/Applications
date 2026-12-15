@@ -1,4 +1,4 @@
--- Mateen Payroll: SQLite schema.
+-- MFI Staff Management: SQLite schema.
 -- Mirrors the tables of the original Payroll.mdb (Access) with clearer names.
 -- Periods are stored as 'YYYY-MM'.
 

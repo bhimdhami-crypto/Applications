@@ -1,85 +1,163 @@
-<!doctype html>
+{% from "_icons.html" import icon %}<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{% endblock %} · Mateen Payroll</title>
+<title>{% block title %}{% endblock %} · {{ app_name }}</title>
+<link rel="icon" href="{{ url_for('static', filename='logo-mark.svg') }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>
+/* Light, dark or follow the device: saved per browser and applied before the page paints. */
+(function () {
+  var t = 'system';
+  try { t = localStorage.getItem('mfi.theme') || 'system'; } catch (e) {}
+  var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+})();
+</script>
 </head>
 <body>
 {% if user %}
-<aside class="nav no-print">
-  <a class="brand" href="{{ url_for('main.dashboard') }}">Mateen <b>Payroll</b></a>
-  <div class="period">Payroll month<br><strong>{{ period|month_name }}</strong></div>
-  <nav>
-    <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
-    {% if can('company','constants','structure','ed_setup','benefits','pensions','banks') %}
-    <details {% if request.blueprint == 'setup' %}open{% endif %}><summary>Setup</summary>
-      {% if 'company' in perms %}<a href="{{ url_for('setup.company') }}">Company details</a>{% endif %}
-      {% if 'constants' in perms %}
-        <a href="{{ url_for('setup.constants') }}">Monthly constants</a>
-        <a href="{{ url_for('setup.table', key='paye_rates') }}">P.A.Y.E. rates</a>
-        <a href="{{ url_for('setup.table', key='nhif_rates') }}">N.H.I.F. rates</a>
-        <a href="{{ url_for('setup.table', key='paye_rates_history') }}">Past P.A.Y.E. rates</a>
-        <a href="{{ url_for('setup.table', key='mpr_history') }}">Past personal relief</a>
-        <a href="{{ url_for('setup.table', key='tax_payments') }}">Monthly tax payments</a>
-      {% endif %}
-      {% if 'structure' in perms %}
-        <a href="{{ url_for('setup.table', key='departments') }}">Departments</a>
-        <a href="{{ url_for('setup.table', key='sections') }}">Sections</a>
-        <a href="{{ url_for('setup.table', key='subsections') }}">Sub-sections</a>
-        <a href="{{ url_for('setup.table', key='positions') }}">Positions</a>
-        <a href="{{ url_for('setup.table', key='grades') }}">Grades</a>
-        <a href="{{ url_for('setup.table', key='leave_types') }}">Leave setup</a>
-        <a href="{{ url_for('setup.table', key='districts') }}">Districts</a>
-        <a href="{{ url_for('setup.table', key='ethnic_groups') }}">Ethnic groups</a>
-      {% endif %}
-      {% if 'ed_setup' in perms %}<a href="{{ url_for('setup.table', key='ed_types') }}">ED setup</a>{% endif %}
-      {% if 'benefits' in perms %}<a href="{{ url_for('setup.table', key='benefit_types') }}">Non-cash benefits</a>{% endif %}
-      {% if 'pensions' in perms %}<a href="{{ url_for('setup.table', key='pension_schemes') }}">Pension schemes</a>{% endif %}
-      {% if 'banks' in perms %}<a href="{{ url_for('setup.table', key='bank_codes') }}">Bank codes</a>{% endif %}
-    </details>
+{% set _nav = nav_groups() %}
+{% set _ag = (_nav|selectattr('active')|list|first) %}
+{% set _al = (_ag.links|selectattr('active')|list|first) if _ag else none %}
+<div class="shell" id="shell">
+  <nav class="sidebar no-print" aria-label="Main menu">
+    <a href="{{ url_for('main.dashboard') }}" class="side-brand">
+      <span class="tile"><img src="{{ url_for('static', filename='logo-mark.svg') }}" alt=""></span>
+      <span class="words"><strong>MFI Staff Management</strong><span>Staff records and payroll</span></span>
+    </a>
+    {% if companies|length > 1 %}
+    <form class="side-company" method="post" action="{{ url_for('auth.switch_company') }}">{{ csrf() }}
+      <div class="lbl">Company</div>
+      <input type="hidden" name="next" value="{{ request.path if request.method == 'GET' else '' }}">
+      <select name="company" aria-label="Company" onchange="this.form.submit()">
+        {% for c in companies %}<option value="{{ c.code }}" {% if c.code == current_company.code %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </form>
     {% endif %}
-    {% if can('employees','employee_payroll') %}
-    <details {% if request.blueprint == 'personnel' %}open{% endif %}><summary>Personnel</summary>
-      <a href="{{ url_for('personnel.index') }}">Employees</a>
-      {% if 'employees' in perms %}<a href="{{ url_for('personnel.new') }}">Add employee</a>{% endif %}
-    </details>
-    {% endif %}
-    {% if can('constant_entries','nonconstant_entries','benefits_entry','batch_entries','gratuity') %}
-    <details {% if request.blueprint == 'entries' %}open{% endif %}><summary>Entries</summary>
-      {% if 'constant_entries' in perms %}<a href="{{ url_for('entries.entries', kind='constant') }}">Constant entries</a>{% endif %}
-      {% if 'nonconstant_entries' in perms %}<a href="{{ url_for('entries.entries', kind='nonconstant') }}">Non-constant entries</a>{% endif %}
-      {% if 'benefits_entry' in perms %}<a href="{{ url_for('entries.benefits') }}">Non-cash benefits</a>{% endif %}
-      {% if 'batch_entries' in perms %}<a href="{{ url_for('entries.batch') }}">Batch entries</a>{% endif %}
-      {% if 'gratuity' in perms %}<a href="{{ url_for('entries.gratuity') }}">Gratuity payments</a>{% endif %}
-    </details>
-    {% endif %}
-    {% if can('process_payroll','close_month') %}
-    <details {% if request.blueprint == 'routines' %}open{% endif %}><summary>Routines</summary>
-      {% if 'process_payroll' in perms %}<a href="{{ url_for('routines.run') }}">Run payroll</a>{% endif %}
-      {% if 'close_month' in perms %}<a href="{{ url_for('routines.close') }}">Close month</a>{% endif %}
-    </details>
-    {% endif %}
-    {% if 'reports' in perms %}<a href="{{ url_for('reports.index') }}">Reports</a>{% endif %}
-    <details {% if request.blueprint == 'security' %}open{% endif %}><summary>Security</summary>
-      {% if 'security' in perms %}
-        <a href="{{ url_for('security.categories') }}">Security categories</a>
-        <a href="{{ url_for('security.users') }}">Users</a>
-        <a href="{{ url_for('security.permissions') }}">Permissions</a>
-        <a href="{{ url_for('security.audit_trail') }}">Audit trail</a>
-      {% endif %}
-      <a href="{{ url_for('auth.change_password') }}">Change password</a>
-    </details>
+    <div class="side-nav">
+      {% for g in _nav %}
+      <div class="nav-group" data-group="{{ g.id }}" {% if g.active %}data-active="1"{% endif %}>
+        <button type="button" class="nav-group-head" aria-expanded="true"><span>{{ g.label }}</span>{{ icon('chevron-down', 'sm') }}</button>
+        <div class="nav-items">
+          {% for l in g.links %}
+          <a href="{{ l.href }}" class="nav-item{{ ' active' if l.active }}" title="{{ l.label }}" {% if l.active %}aria-current="page"{% endif %}>{{ icon(l.icon) }}<span class="label">{{ l.label }}</span></a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="side-foot">
+      <button type="button" class="side-collapse" id="collapse">{{ icon('collapse') }}<span>Collapse menu</span></button>
+    </div>
   </nav>
-  <div class="who">{{ user.name }} · <a href="{{ url_for('auth.logout') }}">Sign out</a></div>
-</aside>
-{% endif %}
-<main class="{% if user %}with-nav{% endif %}">
+  <div class="scrim" id="scrim"></div>
+
+  <div class="workspace">
+    <header class="topbar no-print">
+      <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu">{{ icon('menu') }}</button>
+      <div class="crumbs">
+        {% if companies|length > 1 %}<span>{{ current_company.code }}</span>{{ icon('chevron-right', 'sm') }}{% endif %}
+        {% if _ag and _ag.id != 'overview' %}<span>{{ _ag.label }}</span>{{ icon('chevron-right', 'sm') }}{% endif %}
+        <strong>{{ _al.label if _al else self.title() }}</strong>
+      </div>
+      {% if can('employees', 'employee_payroll') %}
+      <form class="top-search" method="get" action="{{ url_for('personnel.index') }}" role="search">
+        {{ icon('search', 'sm') }}
+        <input name="q" id="top-q" placeholder="Search staff by name, number or job" aria-label="Search staff">
+        <input type="hidden" name="show" value="all">
+        <kbd>/</kbd>
+      </form>
+      {% else %}<span class="spacer"></span>{% endif %}
+      <span class="period-pill" title="Current payroll month"><i></i> Pay period {{ period|month_name }}</span>
+      <div class="pop-wrap">
+        <button type="button" class="user-btn" data-pop="user-menu" aria-label="Account menu">
+          <span class="avatar">{{ user.name|initials }}</span>
+          <span class="who-text"><strong>{{ user.name }}</strong><span>{{ company.name if company else '' }}</span></span>
+          {{ icon('chevron-down', 'sm') }}
+        </button>
+        <div class="popover" id="user-menu">
+          <div class="pop-head"><strong>{{ user.name }}</strong><span>Signed in to {{ current_company.name or company.name }}</span></div>
+          {% if companies|length > 1 %}
+          {% for c in companies %}
+          <form method="post" action="{{ url_for('auth.switch_company') }}">{{ csrf() }}<input type="hidden" name="company" value="{{ c.code }}">
+            <button class="pop-item{{ ' on' if c.code == current_company.code }}">{{ icon('building') }} {{ c.name }}</button></form>
+          {% endfor %}
+          <div style="border-top:1px solid var(--border);margin:.3rem 0"></div>
+          {% endif %}
+          <a class="pop-item" href="{{ url_for('auth.change_password') }}">{{ icon('lock') }} Change password</a>
+          <div class="theme-switch" role="radiogroup" aria-label="Theme">
+            <button type="button" data-theme="light">{{ icon('sun', 'sm') }} Light</button>
+            <button type="button" data-theme="dark">{{ icon('moon', 'sm') }} Dark</button>
+            <button type="button" data-theme="system">{{ icon('monitor', 'sm') }} Auto</button>
+          </div>
+          <a class="pop-item danger" href="{{ url_for('auth.logout') }}">{{ icon('logout') }} Sign out</a>
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}<div class="flash {{ cat }} no-print">{{ m }}</div>{% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="app-foot no-print"><span>MFI Staff Management · {{ current_company.name or company.name }}</span><span>Kenyan statutory rates: P.A.Y.E., N.S.S.F., S.H.I.F. and housing levy</span></footer>
+  </div>
+</div>
+<script>
+(function () {
+  var shell = document.getElementById('shell');
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  if (load('mfi.nav.collapsed') === '1') shell.classList.add('collapsed');
+  document.getElementById('collapse').onclick = function () {
+    shell.classList.toggle('collapsed'); save('mfi.nav.collapsed', shell.classList.contains('collapsed') ? '1' : '0');
+  };
+  document.getElementById('menu-btn').onclick = function () { shell.classList.add('nav-open'); };
+  document.getElementById('scrim').onclick = function () { shell.classList.remove('nav-open'); };
+  var closed = (load('mfi.nav.closed') || '').split(',').filter(Boolean);
+  document.querySelectorAll('.nav-group').forEach(function (g) {
+    var id = g.dataset.group;
+    if (closed.indexOf(id) >= 0 && !g.dataset.active) g.classList.add('closed');
+    g.querySelector('.nav-group-head').onclick = function () {
+      g.classList.toggle('closed');
+      closed = closed.filter(function (x) { return x !== id; });
+      if (g.classList.contains('closed')) closed.push(id);
+      save('mfi.nav.closed', closed.join(','));
+    };
+  });
+  document.querySelectorAll('[data-pop]').forEach(function (b) {
+    var pop = document.getElementById(b.dataset.pop);
+    b.onclick = function (e) { e.stopPropagation(); pop.classList.toggle('open'); };
+    document.addEventListener('click', function (e) { if (!pop.contains(e.target)) pop.classList.remove('open'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pop.classList.remove('open'); });
+  });
+  function applyTheme(t) {
+    var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelectorAll('.theme-switch button').forEach(function (x) { x.classList.toggle('on', x.dataset.theme === t); });
+  }
+  applyTheme(load('mfi.theme') || 'system');
+  document.querySelectorAll('.theme-switch button').forEach(function (b) {
+    b.onclick = function () { save('mfi.theme', b.dataset.theme); applyTheme(b.dataset.theme); };
+  });
+  var q = document.getElementById('top-q');
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (q && e.key === '/' && ['INPUT', 'TEXTAREA', 'SELECT'].indexOf(t.tagName) < 0) { e.preventDefault(); q.focus(); }
+  });
+})();
+</script>
+{% else %}
+{% block bare %}
+<main>
   {% with msgs = get_flashed_messages(with_categories=true) %}
-    {% for cat, m in msgs %}<div class="flash {{ cat }} no-print">{{ m }}</div>{% endfor %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
   {% endwith %}
-  {% block content %}{% endblock %}
+  {{ self.content() }}
 </main>
+{% endblock %}
+{% endif %}
 </body>
 </html>

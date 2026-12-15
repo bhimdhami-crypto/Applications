@@ -20,7 +20,7 @@ def run():
                   "SUM(total_deductions) ded, SUM(net_pay) net FROM payroll_results WHERE period = ?", (period,))
     rows = all_("SELECT r.*, e.first_name || ' ' || e.surname name FROM payroll_results r "
                 "JOIN employees e ON e.emp_no = r.emp_no WHERE r.period = ? ORDER BY r.emp_no", (period,))
-    employees = all_("SELECT emp_no, first_name, surname FROM employees WHERE terminated = 0 ORDER BY emp_no")
+    employees = all_("SELECT emp_no, first_name, surname FROM employees WHERE terminated = 0 AND on_payroll = 1 ORDER BY emp_no")
     return render_template("routines/run.html", summary=summary, rows=rows, employees=employees)
 
 

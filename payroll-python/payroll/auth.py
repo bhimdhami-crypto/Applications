@@ -6,7 +6,7 @@ import functools
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .db import audit, get_db, one
+from .db import audit, current_company, get_db, one
 
 bp = Blueprint("auth", __name__)
 
@@ -68,11 +68,18 @@ def requires(perm: str):
 
 @bp.route("/login", methods=["GET", "POST"])
 def login():
+    from flask import current_app
+    companies = current_app.config["COMPANIES"]
     if request.method == "POST":
+        code = request.form.get("company") or session.get("company") or companies[0]["code"]
+        if not any(c["code"] == code for c in companies):
+            code = companies[0]["code"]
+        session["company"] = code
         name = request.form.get("username", "").strip()
         user = one("SELECT * FROM users WHERE name = ? COLLATE NOCASE OR code = ?", (name, name))
         if user and check_password_hash(user["password_hash"], request.form.get("password", "")):
             session.clear()
+            session["company"] = code
             session["user_code"] = user["code"]
             session["user_name"] = user["name"]
             db = get_db()
@@ -82,7 +89,36 @@ def login():
             nxt = request.args.get("next", "")
             return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("main.dashboard"))
         flash("Wrong user name or password.", "error")
-    return render_template("login.html")
+    return render_template("login.html", selected=session.get("company") or companies[0]["code"])
+
+
+@bp.route("/switch-company", methods=["POST"])
+@login_required
+def switch_company():
+    """Work in another company of the group, with the same login."""
+    from flask import current_app
+    code = request.form.get("company", "")
+    comp = next((c for c in current_app.config["COMPANIES"] if c["code"] == code), None)
+    if not comp:
+        abort(404)
+    me = g.user["code"]
+    session["company"] = code
+    user = one("SELECT * FROM users WHERE code = ?", (me,))
+    if not user:
+        session.clear()
+        flash(f"Your login is not set up in {comp['name']}. Sign in again.", "error")
+        return redirect(url_for("auth.login"))
+    flash(f"You are now working in {comp['name']}.", "ok")
+    nxt = request.form.get("next", "")
+    return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("main.dashboard"))
+
+
+def share_logins():
+    """Copy users, security categories and permissions from this company to the group's other companies."""
+    from flask import current_app
+    from .companies import sync_security
+    get_db().commit()
+    sync_security(current_app.config["COMPANIES"], current_company()["path"])
 
 
 @bp.route("/logout")
@@ -112,6 +148,7 @@ def change_password():
                        (generate_password_hash(new), g.user["code"]))
             audit("Change password", g.user["name"])
             db.commit()
+            share_logins()
             flash("Password changed.", "ok")
             return redirect(url_for("main.dashboard"))
     return render_template("security/change_password.html")

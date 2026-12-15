@@ -1,4 +1,5 @@
-"""Mateen Payroll: a web version of the Payroll Plus desktop payroll, built with Flask and SQLite."""
+"""MFI Staff Management: staff records and payroll for the MFI group's companies, built with Flask and SQLite.
+The payroll is a web version of the Payroll Plus desktop program."""
 from __future__ import annotations
 
 import os
@@ -9,6 +10,8 @@ from flask import Flask, abort, g, render_template, request, session
 from markupsafe import Markup
 
 from . import db as dbmod
+
+APP_NAME = "MFI Staff Management"
 
 
 def _secret_key(instance: Path) -> str:
@@ -24,7 +27,6 @@ def create_app(config: dict | None = None) -> Flask:
     instance = Path(app.instance_path)
     instance.mkdir(parents=True, exist_ok=True)
     app.config.update(
-        DATABASE=os.environ.get("PAYROLL_DB", str(instance / "payroll.sqlite")),
         SECRET_KEY=os.environ.get("PAYROLL_SECRET_KEY") or _secret_key(instance),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
@@ -32,7 +34,15 @@ def create_app(config: dict | None = None) -> Flask:
     if config:
         app.config.update(config)
 
-    dbmod.init_db(app.config["DATABASE"])
+    # One database per company. An explicit DATABASE (tests, or PAYROLL_DB) runs a single company.
+    from . import companies
+    single = app.config.get("DATABASE") or os.environ.get("PAYROLL_DB")
+    if single:
+        dbmod.init_db(single)
+        app.config["DATABASE"] = single
+        app.config["COMPANIES"] = [{"code": "MAIN", "name": "", "db": single, "path": single}]
+    else:
+        app.config["COMPANIES"] = companies.load_registry(instance, app.config.get("COMPANY_DIR"))
     app.teardown_appcontext(dbmod.close_db)
 
     from . import auth, entries, main, personnel, reports, routines, security, setup
@@ -57,12 +67,21 @@ def create_app(config: dict | None = None) -> Flask:
     @app.context_processor
     def globals_():
         perms = getattr(g, "perms", set())
-        ctx = {"perms": perms, "user": getattr(g, "user", None), "can": lambda *keys: bool(perms & set(keys))}
+        ctx = {"perms": perms, "user": getattr(g, "user", None), "can": lambda *keys: bool(perms & set(keys)),
+               "companies": app.config["COMPANIES"], "app_name": APP_NAME}
         if getattr(g, "user", None):
+            from .nav import nav_groups
+            ctx["nav_groups"] = lambda: nav_groups(perms)
             s = dbmod.settings()
             ctx["period"] = f"{s['year']}-{s['month']:02d}"
             ctx["company"] = dbmod.one("SELECT * FROM company WHERE id = 1")
+            ctx["current_company"] = dbmod.current_company()
         return ctx
+
+    @app.template_filter("initials")
+    def initials(name):
+        parts = [p for p in str(name or "").split() if p[:1].isalpha()]
+        return "".join(p[0] for p in parts[:2]).upper() or "?"
 
     @app.template_filter("money")
     def money(v):

@@ -33,11 +33,22 @@ TABS = [
         ("pin_no", "KRA PIN", "text", None, False), ("nssf_no", "NSSF number", "text", None, False),
         ("nhif_no", "SHA / NHIF number", "text", None, False),
         ("terminated", "Terminated", "bool", None, False), ("termination_date", "Termination date", "date", None, False)]),
+    ("HR details", "employees", [
+        ("title", "Title", "text", None, False), ("designation", "Designation", "text", None, False),
+        ("division", "Division", "text", None, False), ("location", "Location", "text", None, False),
+        ("cost_centre", "Cost centre", "text", None, False), ("employment_type", "Employment type", "select", "emp_types", False),
+        ("contract_start", "Contract start", "date", None, False), ("contract_end", "Contract end", "date", None, False),
+        ("confirmation_date", "Confirmation date", "date", None, False),
+        ("group_join_date", "Joined the group", "date", None, False), ("retire_date", "Retirement date", "date", None, False),
+        ("emp_category", "Staff category", "text", None, False), ("hr_company", "Company in the HR register", "text", None, False),
+        ("religion", "Religion", "text", None, False), ("country", "Country", "text", None, False)]),
     ("Other details", "employees", [
+        ("email", "Personal email", "text", None, False), ("official_email", "Work email", "text", None, False),
         ("telephone", "Telephone", "text", None, False), ("mobile", "Mobile", "text", None, False),
         ("postal_address", "Postal address", "text", None, False), ("home_address", "Physical address", "text", None, False),
         ("next_of_kin", "Next of kin", "text", None, False)]),
     ("Payment details", "employee_payroll", [
+        ("on_payroll", "On this company's payroll", "bool", None, False),
         ("payment_type", "Payment mode", "select", "pay_types", True),
         ("currency", "Pay currency (entries made in)", "select", "currencies", True),
         ("bank_ref", "Bank and branch", "select", "banks", False), ("bank_account", "Account number", "text", None, False),
@@ -72,6 +83,7 @@ def _options():
         "stat_types": [(x, x) for x in STAT_TYPES],
         "pay_types": [(x, x) for x in ("Bank", "Cash", "Cheque")],
         "currencies": [("KES", "KES"), ("USD", "USD")],
+        "emp_types": [(x, x) for x in ("Permanent", "Contract", "Fixed-term contract", "Casual", "Intern")],
         "housing_relief": [("HOSP", "Home ownership savings plan"), ("OOI", "Owner-occupier interest")],
         "departments": _code_opts("departments"), "sections": _code_opts("sections"),
         "subsections": _code_opts("subsections"), "positions": _code_opts("positions"),
@@ -94,6 +106,9 @@ def index():
     _can_view()
     q = request.args.get("q", "").strip()
     show = request.args.get("show", "active")
+    payroll = request.args.get("payroll", "")
+    division = request.args.get("division", "")
+    location = request.args.get("location", "")
     sql = ("SELECT e.*, d.description dept, p.description pos FROM employees e "
            "LEFT JOIN departments d ON d.code = e.department LEFT JOIN positions p ON p.code = e.position WHERE 1=1")
     args: list = []
@@ -101,11 +116,52 @@ def index():
         sql += " AND e.terminated = 0"
     elif show == "terminated":
         sql += " AND e.terminated = 1"
+    if payroll in ("1", "0"):
+        sql += " AND e.on_payroll = ?"
+        args.append(int(payroll))
+    if division:
+        sql += " AND e.division = ?"
+        args.append(division)
+    if location:
+        sql += " AND e.location = ?"
+        args.append(location)
     if q:
-        sql += " AND (e.emp_no LIKE ? OR e.first_name LIKE ? OR e.surname LIKE ? OR e.id_no LIKE ?)"
-        args += [f"%{q}%"] * 4
+        sql += (" AND (e.emp_no LIKE ? OR e.first_name LIKE ? OR e.surname LIKE ? OR e.id_no LIKE ? "
+                "OR e.designation LIKE ? OR (e.first_name || ' ' || e.surname) LIKE ?)")
+        args += [f"%{q}%"] * 6
     rows = all_(sql + " ORDER BY e.emp_no", args)
-    return render_template("personnel/index.html", rows=rows, q=q, show=show)
+    divisions = [r[0] for r in all_("SELECT DISTINCT division FROM employees WHERE division IS NOT NULL ORDER BY 1")]
+    locations = [r[0] for r in all_("SELECT DISTINCT location FROM employees WHERE location IS NOT NULL ORDER BY 1")]
+    return render_template("personnel/index.html", rows=rows, q=q, show=show, payroll=payroll, division=division,
+                           location=location, divisions=divisions, locations=locations)
+
+
+@bp.route("/import", methods=["GET", "POST"])
+@requires("employees")
+def import_staff():
+    """Upload the HR system's staff details export (.xlsx) and spread it over the group's companies."""
+    from flask import current_app, session
+    from .staff_import import import_staff as run_import
+    summary = None
+    if request.method == "POST":
+        f = request.files.get("file")
+        if not f or not f.filename:
+            flash("Choose the staff details file (.xlsx) first.", "error")
+        elif not f.filename.lower().endswith((".xlsx", ".xlsm")):
+            flash("The file must be an Excel workbook (.xlsx).", "error")
+        else:
+            try:
+                get_db().commit()
+                from .db import close_db
+                close_db()
+                summary = run_import(f.read(), current_app.config["COMPANIES"])
+                summary["user"] = session.get("user_name")
+                flash(f"Imported {summary['rows']} staff records.", "ok")
+            except ValueError as e:
+                flash(str(e), "error")
+            except Exception as e:  # a damaged or unexpected workbook
+                flash(f"The file could not be read: {e}", "error")
+    return render_template("personnel/import.html", summary=summary)
 
 
 def _save(emp_no=None):

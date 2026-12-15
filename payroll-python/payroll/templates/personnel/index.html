@@ -1,23 +1,41 @@
 {% extends "base.html" %}
-{% block title %}Employees{% endblock %}
+{% from "_icons.html" import icon %}
+{% block title %}Staff directory{% endblock %}
 {% block content %}
-<h1>Employees</h1>
+<div class="page-head">
+  <div><div class="eyebrow">{{ company.name }}</div><h1>Staff directory</h1>
+    <p class="sub">Everyone on this company's staff register. Staff marked "Not on payroll" have HR records only; open a record and tick "On this company's payroll" in Payment details to pay them.</p></div>
+  <div class="head-actions">
+    {% if 'employees' in perms %}<a class="btn secondary" href="{{ url_for('personnel.import_staff') }}">{{ icon('upload', 'sm') }} Import staff details</a>
+    <a class="btn" href="{{ url_for('personnel.new') }}">{{ icon('user-plus', 'sm') }} Add staff member</a>{% endif %}
+  </div>
+</div>
 <form class="toolbar" method="get">
-  <div><label>Search</label><input type="search" name="q" value="{{ q }}" placeholder="Staff no, name or ID"></div>
-  <div><label>Show</label><select name="show">
-    {% for k, l in [('active','Active'),('terminated','Terminated'),('all','All')] %}<option value="{{ k }}" {% if show == k %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  <div style="flex:1;min-width:220px"><label>Search</label><input type="search" name="q" value="{{ q }}" placeholder="Name, staff no, ID or designation"></div>
+  <div><label>Status</label><select name="show">
+    {% for k, l in [('active','Active'),('terminated','Inactive or left'),('all','All')] %}<option value="{{ k }}" {% if show == k %}selected{% endif %}>{{ l }}</option>{% endfor %}
   </select></div>
-  <button class="secondary">Search</button>
-  {% if 'employees' in perms %}<a class="btn" href="{{ url_for('personnel.new') }}">Add employee</a>{% endif %}
+  <div><label>Payroll</label><select name="payroll">
+    {% for k, l in [('','Everyone'),('1','On the payroll'),('0','Not on payroll')] %}<option value="{{ k }}" {% if payroll == k %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select></div>
+  <div><label>Division</label><select name="division"><option value="">All divisions</option>
+    {% for d in divisions %}<option {% if division == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+  <div><label>Location</label><select name="location"><option value="">All locations</option>
+    {% for d in locations %}<option {% if location == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+  <button class="secondary">{{ icon('search', 'sm') }} Filter</button>
 </form>
 <div class="table-wrap"><table>
-  <tr><th>Staff no</th><th>Name</th><th>Department</th><th>Position</th><th>Type</th><th>Employed</th><th>Pay mode</th><th>Status</th></tr>
+  <tr><th>Staff member</th><th>Designation</th><th>Division</th><th>Location</th><th>Employment</th><th>Joined</th><th>Payroll</th><th>Status</th></tr>
   {% for e in rows %}
-  <tr><td><a href="{{ url_for('personnel.edit', emp_no=e.emp_no) }}">{{ e.emp_no }}</a></td>
-    <td>{{ e.first_name }} {{ e.middle_name or '' }} {{ e.surname }}</td><td>{{ e.dept or e.department or '' }}</td>
-    <td>{{ e.pos or '' }}</td><td>{{ e.category }}</td><td>{{ e.employment_date or '' }}</td><td>{{ e.payment_type }}</td>
-    <td>{% if e.terminated %}<span class="badge">Terminated {{ e.termination_date or '' }}</span>{% else %}<span class="badge ok">Active</span>{% endif %}</td></tr>
-  {% else %}<tr><td colspan="8" class="muted">No employees match.</td></tr>{% endfor %}
+  <tr>
+    <td><div class="person"><span class="avatar small">{{ (e.first_name ~ ' ' ~ e.surname)|initials }}</span>
+      <div><a href="{{ url_for('personnel.edit', emp_no=e.emp_no) }}">{{ e.first_name }} {{ e.middle_name or '' }} {{ e.surname }}</a><span class="sub">{{ e.emp_no }}</span></div></div></td>
+    <td>{{ e.designation or e.pos or '' }}</td><td>{{ e.division or e.dept or e.department or '' }}</td><td>{{ e.location or '' }}</td>
+    <td>{{ e.employment_type or e.category }}{% if e.contract_end %} <span class="muted small">to {{ e.contract_end }}</span>{% endif %}</td>
+    <td>{{ e.employment_date or '' }}</td>
+    <td>{% if e.on_payroll %}<span class="badge info">{{ e.payment_type }}{{ ' · USD' if e.currency == 'USD' }}</span>{% else %}<span class="badge">Not on payroll</span>{% endif %}</td>
+    <td>{% if e.terminated %}<span class="badge error">Inactive{{ ' ' ~ e.termination_date if e.termination_date }}</span>{% else %}<span class="badge ok">Active</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="8" class="muted">No staff match these filters.</td></tr>{% endfor %}
 </table></div>
-<p class="muted">{{ rows|length }} employees</p>
+<p class="muted small">{{ rows|length }} staff</p>
 {% endblock %}

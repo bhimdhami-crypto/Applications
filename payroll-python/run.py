@@ -1,9 +1,11 @@
-"""Start Mateen Payroll on http://127.0.0.1:5000
+"""Start MFI Staff Management on http://127.0.0.1:5000
 
-    python run.py                          # start (creates the database with demo data the first time)
-    python run.py --import Payroll.mdb     # replace the database with the data in an original Payroll.mdb
-    python run.py --reset                  # start again from the demo data
-    python run.py --create-admin           # add (or reset) an administrator login; asks for the password
+    python run.py                                   # start
+    python run.py --import Payroll.mdb --company TS # replace one company's payroll with an original Payroll.mdb
+    python run.py --import-staff "Staff Details.xlsx"  # load the HR staff register into all four companies
+    python run.py --create-admin                    # add (or reset) an administrator login; asks for the password
+
+Each company (DS, MDS, TS, CI) has its own database in instance/companies/.
 """
 import argparse
 import getpass
@@ -15,30 +17,51 @@ from payroll.db import init_db
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Mateen Payroll web portal")
+    ap = argparse.ArgumentParser(description="MFI Staff Management web portal")
     ap.add_argument("--host", default="127.0.0.1", help="127.0.0.1 = this computer only; 0.0.0.0 = the whole network")
     ap.add_argument("--port", type=int, default=5000)
     ap.add_argument("--import", dest="mdb", metavar="PAYROLL.MDB", help="load an original Payroll Plus database")
-    ap.add_argument("--reset", action="store_true", help="delete the database and reload the demo data")
+    ap.add_argument("--company", default="TS", help="company code for --import and --reset (DS, MDS, TS or CI)")
+    ap.add_argument("--import-staff", dest="staff", metavar="STAFF.XLSX", help="load the HR staff details export")
+    ap.add_argument("--reset", action="store_true", help="delete one company's database and reload the demo data")
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--create-admin", action="store_true", help="add or reset an administrator login, then exit")
     args = ap.parse_args()
 
     app = create_app()
-    db_path = app.config["DATABASE"]
+    companies = app.config["COMPANIES"]
+    target = next((c for c in companies if c["code"] == args.company.upper()), None)
+    if (args.reset or args.mdb) and not target:
+        raise SystemExit(f"No company {args.company}. Use one of: {', '.join(c['code'] for c in companies)}")
     if args.reset:
-        init_db(db_path, reset=True)
-        print("Database reset to the demo data.")
+        init_db(target["path"], reset=True)
+        print(f"{target['name']}: database reset to the demo data.")
     if args.mdb:
-        init_db(db_path, mdb_file=args.mdb)
-        print(f"Imported {args.mdb} into {db_path}")
+        init_db(target["path"], mdb_file=args.mdb)
+        from payroll.companies import _rename
+        _rename(target)
+        print(f"Imported {args.mdb} into {target['name']}")
+    if args.staff:
+        from payroll.staff_import import import_staff
+        summary = import_staff(args.staff, companies)
+        print(f"Read {summary['rows']} staff rows.")
+        for c in companies:
+            s = summary["by_company"][c["code"]]
+            print(f"  {c['name']}: {s['added']} added, {s['updated']} updated")
+        for key, label in (("paid_elsewhere", "Paid by a different company from the HR file"),
+                           ("status_differs", "Status differs between HR and payroll"),
+                           ("unknown_company", "Skipped, company not in the group")):
+            if summary[key]:
+                print(f"  {label}: {len(summary[key])}")
+                for line in summary[key]:
+                    print(f"    {line}")
 
     if args.create_admin:
-        create_admin(db_path)
+        create_admin(companies)
         return
 
     url = f"http://{'127.0.0.1' if args.host == '0.0.0.0' else args.host}:{args.port}"
-    print(f"Mateen Payroll is running at {url}  (Ctrl+C to stop)")
+    print(f"MFI Staff Management is running at {url}  (Ctrl+C to stop)")
     if not args.no_browser and os.environ.get("WERKZEUG_RUN_MAIN") != "true":
         webbrowser.open(url)
     try:
@@ -48,11 +71,14 @@ def main():
         app.run(host=args.host, port=args.port, debug=False)
 
 
-def create_admin(db_path: str):
-    """Ask for a user name and password and save them as a login in the administrators' category."""
+def create_admin(companies: list[dict]):
+    """Ask for a user name and password and save them as a login in the administrators' category,
+    in every company of the group."""
     from werkzeug.security import generate_password_hash
+    from payroll.companies import sync_security
     from payroll.db import connect
 
+    db_path = companies[0]["path"]
     conn = connect(db_path)
     cat = conn.execute("SELECT code, description FROM security_categories ORDER BY code LIMIT 1").fetchone()
     if not cat:
@@ -84,6 +110,9 @@ def create_admin(db_path: str):
     conn.execute("INSERT INTO audit_log (user, action, detail) VALUES ('console', 'Create admin login', ?)", (name,))
     conn.commit()
     conn.close()
+    sync_security(companies, db_path)
+    if len(companies) > 1:
+        print("The login works in every company: " + ", ".join(c["name"] for c in companies))
 
 
 if __name__ == "__main__":

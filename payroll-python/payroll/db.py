@@ -26,13 +26,25 @@ def connect(path: str) -> sqlite3.Connection:
     return conn
 
 
+def current_company() -> dict:
+    """The company this browser is working in (chosen at sign-in or with the company switcher)."""
+    from flask import has_request_context, session
+    companies = current_app.config["COMPANIES"]
+    code = session.get("company") if has_request_context() else None
+    return next((c for c in companies if c["code"] == code), companies[0])
+
+
 def get_db() -> sqlite3.Connection:
-    if "db" not in g:
-        g.db = connect(current_app.config["DATABASE"])
+    comp = current_company()
+    if g.get("db_path") != comp["path"]:
+        close_db()
+        g.db = connect(comp["path"])
+        g.db_path = comp["path"]
     return g.db
 
 
 def close_db(_exc=None):
+    g.pop("db_path", None)
     db = g.pop("db", None)
     if db is not None:
         db.close()
@@ -58,6 +70,25 @@ MIGRATIONS = [
     ("payroll_results", "housing_levy", "REAL DEFAULT 0"),
     ("payroll_results", "nssf_tier1", "REAL DEFAULT 0"),
     ("payroll_results", "nssf_tier2", "REAL DEFAULT 0"),
+    # HR details (from the group's staff register)
+    ("employees", "on_payroll", "INTEGER NOT NULL DEFAULT 1"),
+    ("employees", "title", "TEXT"),
+    ("employees", "designation", "TEXT"),
+    ("employees", "division", "TEXT"),
+    ("employees", "location", "TEXT"),
+    ("employees", "cost_centre", "TEXT"),
+    ("employees", "employment_type", "TEXT"),
+    ("employees", "contract_start", "TEXT"),
+    ("employees", "contract_end", "TEXT"),
+    ("employees", "confirmation_date", "TEXT"),
+    ("employees", "group_join_date", "TEXT"),
+    ("employees", "retire_date", "TEXT"),
+    ("employees", "email", "TEXT"),
+    ("employees", "official_email", "TEXT"),
+    ("employees", "religion", "TEXT"),
+    ("employees", "country", "TEXT"),
+    ("employees", "emp_category", "TEXT"),
+    ("employees", "hr_company", "TEXT"),
 ]
 
 

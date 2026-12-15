@@ -180,3 +180,81 @@ def test_old_database_gets_new_columns(tmp_path):
 def test_post_without_csrf_is_rejected(client):
     login(client)
     assert client.post("/routines/run", data={}).status_code == 400
+
+
+def _staff_xlsx(path):
+    from openpyxl import Workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["Employee Number", "Calling Name", "Middle Initials", "Surname", "Title", "NIC Number", "Birth Date",
+               "Gender", "Joined Date", "Marital Status", "Designation", "Employment Type", "Contract End Date",
+               "HR Status", "Location", "Mobile Number", "Company", "Division", "Employee Category"])
+    import datetime as dt
+    ws.append(["\xa0X001", "ANN", None, "TEST", "Ms.", "11111111", dt.datetime(1990, 1, 2), "FEMALE", dt.datetime(2020, 5, 1),
+               "Unmarried", "IT SUPPORT", "Contract", dt.datetime(2030, 1, 1), "ACTIVE", "NAIROBI", "700000001",
+               "MFI DOCUMENT SOLUTIONS LTD", "IT", "DS"])
+    ws.append(["X002", "BEN", None, "SAMPLE", "Mr.", "22222222", None, "MALE", None, None, "DRIVER", "Permanent", None,
+               "INACTIVE", "MOMBASA", None, "CORE-INFINITY", "TRANSPORT", None])
+    ws.append(["001", "JOHN", None, "KAMAU", "Mr.", "99999999", None, "MALE", None, None, "ACCOUNTANT", "Permanent", None,
+               "ACTIVE", "NAIROBI", None, "MFI TECHNOLOGY SOLUTIONS LTD", "FINANCE", "TS"])
+    ws.append(["X003", "NO", None, "COMPANY", None, None, None, None, None, None, None, None, None, "ACTIVE", None, None,
+               "SOMEONE ELSE LTD", None, None])
+    wb.save(path)
+
+
+def test_four_companies_shared_login_and_staff_import(tmp_path):
+    app = create_app({"COMPANY_DIR": str(tmp_path / "companies"), "TESTING_NO_CSRF": True})
+    codes = [c["code"] for c in app.config["COMPANIES"]]
+    assert codes == ["DS", "MDS", "TS", "CI"]
+    c = app.test_client()
+    assert c.post("/login", data={"company": "MDS", "username": "admins", "password": "admins"}).status_code == 302
+    assert b"MFI Managed Document Solutions Ltd." in c.get("/").data
+
+    # a password change in one company works in all of them
+    c.post("/change-password", data={"old": "admins", "new": "secret99", "again": "secret99"})
+    c.get("/logout")
+    assert c.post("/login", data={"company": "CI", "username": "admins", "password": "secret99"}).status_code == 302
+
+    # staff register: each row goes to its company; existing payroll staff keep pay details
+    xlsx = tmp_path / "staff.xlsx"
+    _staff_xlsx(xlsx)
+    from payroll.staff_import import import_staff
+    s = import_staff(str(xlsx), app.config["COMPANIES"])
+    assert s["by_company"]["DS"]["added"] == 1 and s["by_company"]["CI"]["added"] == 1
+    assert len(s["unknown_company"]) == 1
+    from payroll.db import connect
+    ds = connect(app.config["COMPANIES"][0]["path"])
+    ann = ds.execute("SELECT * FROM employees WHERE emp_no = 'X001'").fetchone()
+    assert (ann["designation"], ann["division"], ann["sex"], ann["marital_status"], ann["mobile"], ann["on_payroll"]) == \
+        ("IT Support", "IT", "F", "Single", "0700000001", 0)
+    ci = connect(app.config["COMPANIES"][3]["path"])
+    assert ci.execute("SELECT terminated FROM employees WHERE emp_no = 'X002'").fetchone()[0] == 1
+
+    # pages render for every company, and the group page lists all four
+    c.post("/switch-company", data={"company": "DS"})
+    page = c.get("/employees/?show=all").data
+    assert b"X001" in page and b"Not on payroll" in page
+    group = c.get("/group").data
+    for name in (b"MFI Document Solutions Ltd.", b"Coreinfinity Solutions Ltd."):
+        assert name in group
+    # HR-only staff are left out of the payroll run
+    c.post("/routines/run", data={})
+    assert ds.execute("SELECT COUNT(*) FROM payroll_results WHERE emp_no = 'X001'").fetchone()[0] == 0
+
+
+def test_old_single_database_becomes_ts(tmp_path):
+    from payroll.db import init_db
+    inst = tmp_path / "instance"
+    inst.mkdir()
+    init_db(str(inst / "payroll.sqlite"))  # demo data, as an install from before companies
+    from payroll.companies import load_registry
+    companies = load_registry(inst)
+    ts = next(c for c in companies if c["code"] == "TS")
+    from payroll.db import connect
+    conn = connect(ts["path"])
+    assert conn.execute("SELECT name FROM company").fetchone()[0] == "MFI Technology Solutions Ltd."
+    assert conn.execute("SELECT COUNT(*) FROM employees").fetchone()[0] > 0
+    ds = connect(companies[0]["path"])
+    assert ds.execute("SELECT COUNT(*) FROM employees").fetchone()[0] == 0
+    assert ds.execute("SELECT COUNT(*) FROM users").fetchone()[0] == conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+    assert not (inst / "payroll.sqlite").exists()

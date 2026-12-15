@@ -1,42 +1,70 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<h1>{{ company.name }}</h1>
-<p class="sub">Payroll month: <strong>{{ period|month_name }}</strong>
-  {% if run.n %}<span class="badge ok">processed for {{ run.n }} staff</span>{% else %}<span class="badge warn">not processed yet</span>{% endif %}</p>
-<div class="grid">
-  <div class="stat"><div class="k">Active staff</div><div class="v">{{ stats.active }}</div></div>
-  <div class="stat"><div class="k">Entries this month</div><div class="v">{{ stats.entries }}</div></div>
-  <div class="stat"><div class="k">Gross pay</div><div class="v">{{ (run.gross or 0)|money }}</div></div>
-  <div class="stat"><div class="k">P.A.Y.E.</div><div class="v">{{ (run.paye or 0)|money }}</div></div>
-  <div class="stat"><div class="k">N.S.S.F. + S.H.I.F. + levy</div><div class="v">{{ ((run.nssf or 0) + (run.nhif or 0) + (run.levy or 0))|money }}</div></div>
-  <div class="stat"><div class="k">Net pay</div><div class="v">{{ (run.net or 0)|money }}</div></div>
-</div>
-<div class="actions">
-  {% if 'constant_entries' in perms %}<a class="btn secondary" href="{{ url_for('entries.entries', kind='constant') }}">Enter pay</a>{% endif %}
-  {% if 'process_payroll' in perms %}<a class="btn" href="{{ url_for('routines.run') }}">Run payroll</a>{% endif %}
-  {% if 'reports' in perms %}<a class="btn secondary" href="{{ url_for('reports.show', key='payslips') }}">Payslips</a>{% endif %}
-</div>
-<div class="two">
+<div class="page-head">
   <div>
-    <h2>Payroll history</h2>
-    <div class="table-wrap"><table>
-      <tr><th>Month</th><th class="n">Staff</th><th class="n">Gross</th><th class="n">P.A.Y.E.</th><th class="n">Net</th></tr>
-      {% for h in history %}<tr><td>{{ h.period|month_name }}</td><td class="n">{{ h.n }}</td><td class="n">{{ h.gross|money }}</td><td class="n">{{ h.paye|money }}</td><td class="n">{{ h.net|money }}</td></tr>
-      {% else %}<tr><td colspan="5" class="muted">No payroll processed yet.</td></tr>{% endfor %}
-    </table></div>
+    <div class="eyebrow">{{ current_company.code if companies|length > 1 else 'Dashboard' }}</div>
+    <h1>{{ company.name }}</h1>
+    <p class="sub">Payroll month <strong>{{ period|month_name }}</strong> ·
+      {% if run.n %}<span class="badge ok">Processed for {{ run.n }} staff</span>{% else %}<span class="badge warn">Not processed yet</span>{% endif %}</p>
+  </div>
+  <div class="head-actions">
+    {% if 'constant_entries' in perms %}<a class="btn secondary" href="{{ url_for('entries.entries', kind='constant') }}">{{ icon('pen', 'sm') }} Enter pay</a>{% endif %}
+    {% if 'reports' in perms %}<a class="btn secondary" href="{{ url_for('reports.show', key='payslips') }}">{{ icon('receipt', 'sm') }} Payslips</a>{% endif %}
+    {% if 'process_payroll' in perms %}<a class="btn" href="{{ url_for('routines.run') }}">{{ icon('play', 'sm') }} Run payroll</a>{% endif %}
+  </div>
+</div>
+<div class="grid">
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon">{{ icon('users') }}</span>Active staff</div>
+    <div class="kpi-value">{{ stats.active }}</div><div class="kpi-note">{{ stats.terminated }} inactive or left</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon teal">{{ icon('wallet') }}</span>On the payroll</div>
+    <div class="kpi-value">{{ stats.on_payroll }}</div><div class="kpi-note">{{ stats.entries }} pay entries this month</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon blue">{{ icon('coins') }}</span>Gross pay</div>
+    <div class="kpi-value">{{ (run.gross or 0)|money }}</div><div class="kpi-note">Net {{ (run.net or 0)|money }}</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon violet">{{ icon('percent') }}</span>P.A.Y.E.</div>
+    <div class="kpi-value">{{ (run.paye or 0)|money }}</div><div class="kpi-note">N.S.S.F. + S.H.I.F. + levy {{ ((run.nssf or 0) + (run.nhif or 0) + (run.levy or 0))|money }}</div></div>
+</div>
+<div class="grid-2-1">
+  <div>
+    <div class="card">
+      <div class="card-head"><h2>Payroll history</h2>{% if 'reports' in perms %}<a href="{{ url_for('reports.index') }}">All reports</a>{% endif %}</div>
+      <div class="table-wrap" style="margin:0"><table>
+        <tr><th>Month</th><th class="n">Staff</th><th class="n">Gross</th><th class="n">P.A.Y.E.</th><th class="n">Net</th></tr>
+        {% for h in history %}<tr><td>{{ h.period|month_name }}</td><td class="n">{{ h.n }}</td><td class="n">{{ h.gross|money }}</td><td class="n">{{ h.paye|money }}</td><td class="n">{{ h.net|money }}</td></tr>
+        {% else %}<tr><td colspan="5" class="muted">No payroll processed yet.</td></tr>{% endfor %}
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Contracts ending in the next 60 days</h2></div>
+      <div class="table-wrap" style="margin:0"><table>
+        <tr><th>Staff</th><th>Designation</th><th>Contract ends</th></tr>
+        {% for c in contracts %}<tr><td><a href="{{ url_for('personnel.edit', emp_no=c.emp_no) }}">{{ c.first_name }} {{ c.surname }}</a> <span class="muted">{{ c.emp_no }}</span></td><td>{{ c.designation or '' }}</td>
+          <td>{% if c.contract_end < today %}<span class="badge error">Ended {{ c.contract_end }}</span>{% else %}<span class="badge warn">{{ c.contract_end }}</span>{% endif %}</td></tr>
+        {% else %}<tr><td colspan="3" class="muted">No active contracts end in the next 60 days.</td></tr>{% endfor %}
+      </table></div>
+    </div>
   </div>
   <div>
-    <h2>Staff by department</h2>
-    <div class="table-wrap"><table>
-      <tr><th>Department</th><th class="n">Staff</th></tr>
-      {% for d in by_dept %}<tr><td>{{ d.dept }}</td><td class="n">{{ d.n }}</td></tr>{% endfor %}
-    </table></div>
-    <h2>Recent activity</h2>
-    <div class="table-wrap"><table>
-      {% for a in recent %}<tr><td class="muted">{{ a.at }}</td><td>{{ a.user or '' }}</td><td>{{ a.action }} {{ a.emp_no or '' }}</td></tr>
-      {% else %}<tr><td class="muted">Nothing yet.</td></tr>{% endfor %}
-    </table></div>
+    <div class="card">
+      <div class="card-head"><h2>Staff by division</h2></div>
+      {% set top = (by_dept|map(attribute='n')|max) if by_dept else 1 %}
+      <div class="bars">{% for d in by_dept %}<div class="bar-row"><span class="name" title="{{ d.dept }}">{{ d.dept }}</span><span class="bar-track"><span class="bar-fill" style="display:block;width:{{ (d.n / top * 100)|round(1) }}%"></span></span><span class="n">{{ d.n }}</span></div>
+      {% else %}<p class="muted">No active staff.</p>{% endfor %}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Staff by location</h2></div>
+      {% set topl = (by_location|map(attribute='n')|max) if by_location else 1 %}
+      <div class="bars">{% for d in by_location %}<div class="bar-row"><span class="name">{{ d.loc }}</span><span class="bar-track"><span class="bar-fill" style="display:block;width:{{ (d.n / topl * 100)|round(1) }}%;background:var(--text-3)"></span></span><span class="n">{{ d.n }}</span></div>
+      {% else %}<p class="muted">No active staff.</p>{% endfor %}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Recent activity</h2></div>
+      <div class="table-wrap" style="margin:0"><table>
+        {% for a in recent %}<tr><td class="muted small">{{ a.at }}</td><td class="wrap">{{ a.user or '' }} · {{ a.action }} {{ a.emp_no or '' }}</td></tr>
+        {% else %}<tr><td class="muted">Nothing yet.</td></tr>{% endfor %}
+      </table></div>
+    </div>
   </div>
 </div>
 {% endblock %}
