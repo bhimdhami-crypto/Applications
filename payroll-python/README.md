@@ -32,6 +32,7 @@ Options:
 | `python run.py --host 0.0.0.0` | Let other computers on your network open it at `http://<this-pc>:5000` |
 | `python run.py --import "C:\Program Files\Payroll Plus\Payroll.mdb"` | Replace the database with the data in an original Payroll Plus database |
 | `python run.py --reset` | Start again from the demo data |
+| `python run.py --create-admin` (or `create_admin_windows.bat`) | Add an administrator login, or reset one's password; you type the password |
 
 The database is `instance/payroll.sqlite`. Back it up by copying that file. Set `PAYROLL_DB` to keep it somewhere else.
 
