@@ -39,6 +39,7 @@ TABS = [
         ("next_of_kin", "Next of kin", "text", None, False)]),
     ("Payment details", "employee_payroll", [
         ("payment_type", "Payment mode", "select", "pay_types", True),
+        ("currency", "Pay currency (entries made in)", "select", "currencies", True),
         ("bank_ref", "Bank and branch", "select", "banks", False), ("bank_account", "Account number", "text", None, False),
         ("monthly_hours", "Hours a month (0 = standard)", "number", None, False),
         ("daily_rate", "Daily rate (casuals)", "number", None, False)]),
@@ -70,6 +71,7 @@ def _options():
         "marital": [(x, x) for x in ("Single", "Married", "Divorced", "Widowed")],
         "stat_types": [(x, x) for x in STAT_TYPES],
         "pay_types": [(x, x) for x in ("Bank", "Cash", "Cheque")],
+        "currencies": [("KES", "KES"), ("USD", "USD")],
         "housing_relief": [("HOSP", "Home ownership savings plan"), ("OOI", "Owner-occupier interest")],
         "departments": _code_opts("departments"), "sections": _code_opts("sections"),
         "subsections": _code_opts("subsections"), "positions": _code_opts("positions"),
@@ -150,7 +152,7 @@ def new():
             flash("That staff number is already in use.", "error")
         except ValueError as e:
             flash(str(e), "error")
-    defaults = dict(category="Permanent", payment_type="Bank", pays_paye=1, pays_nssf=1, pays_nhif=1, pays_housing_levy=1, gets_mpr=1)
+    defaults = dict(category="Permanent", payment_type="Bank", currency="KES", pays_paye=1, pays_nssf=1, pays_nhif=1, pays_housing_levy=1, gets_mpr=1)
     defaults.update(request.form.to_dict())
     return render_template("personnel/form.html", emp=defaults, tabs=TABS, options=_options(), is_new=True)
 

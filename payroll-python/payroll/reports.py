@@ -71,12 +71,17 @@ def _table(title, columns, rows, totals=(), subtitle=""):
 
 
 def _period_rows(period, extra_where="", args=()):
-    return [dict(r) for r in all_(
+    rows = [dict(r) for r in all_(
         f"SELECT r.*, {NAME} name, e.pin_no, e.nssf_no, e.nhif_no, e.id_no, e.department, e.bank_ref, "
         f"e.bank_account, e.payment_type, d.description dept, b.name bank, b.branch "
         f"FROM payroll_results r JOIN employees e ON e.emp_no = r.emp_no "
         f"LEFT JOIN departments d ON d.code = e.department LEFT JOIN bank_codes b ON b.bank_ref = e.bank_ref "
         f"WHERE r.period = ? {extra_where} ORDER BY r.emp_no", (period, *args))]
+    for r in rows:
+        r["currency"] = r.get("currency") or "KES"
+        if r.get("net_pay_fx") is None:
+            r["net_pay_fx"] = r["net_pay"]
+    return rows
 
 
 def build(key: str, period: str, year: str, ed_no: int | None):
@@ -84,13 +89,16 @@ def build(key: str, period: str, year: str, ed_no: int | None):
     if key == "net_pay":
         rows = _period_rows(period)
         return _table("Net pay list", [("emp_no", "Staff no", T), ("name", "Name", T), ("dept", "Department", T),
-                                       ("payment_type", "Mode", T), ("net_pay", "Net pay", M)], rows, ["net_pay"])
+                                       ("payment_type", "Mode", T), ("net_pay", "Net pay (KES)", M),
+                                       ("currency", "Paid in", T), ("net_pay_fx", "Amount paid", M)],
+                      rows, ["net_pay"])
     if key == "bank_payments":
         rows = _period_rows(period, "AND e.payment_type = 'Bank'")
         return _table("Bank payment list", [("emp_no", "Staff no", T), ("name", "Name", T), ("bank_ref", "Bank code", T),
                                             ("bank", "Bank", T), ("branch", "Branch", T),
-                                            ("bank_account", "Account", T), ("net_pay", "Amount", M)],
-                      rows, ["net_pay"])
+                                            ("bank_account", "Account", T), ("currency", "Currency", T),
+                                            ("net_pay_fx", "Amount", M)],
+                      rows, [], subtitle="Each amount is in the employee's pay currency.")
     if key == "paymaster":
         rows = _period_rows(period)
         return _table("Paymaster", [("emp_no", "Staff no", T), ("name", "Name", T), ("basic", "Basic", M),

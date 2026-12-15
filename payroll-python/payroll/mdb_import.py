@@ -131,6 +131,16 @@ def convert(src: dict[str, list[dict]]) -> dict[str, list[dict]]:
         "nssf_tier1_limit": 0, "nssf_tier2_limit": 0, "shif_rate": 0, "shif_min": 0,
         "housing_levy_rate": 0, "round_down": 1,
     }]
+    # Later releases of the program (2024 onwards) hold NSSF tier limits and a SHIF switch;
+    # their SHIF and Housing Levy rates were fixed in the program at 2.75% (minimum 300) and 1.5%.
+    st = out["settings"][0]
+    if _f(mc.get("upperNSSF")) > 0:
+        st.update(nssf_tier1_limit=_f(mc.get("lowerNSSF")), nssf_tier2_limit=_f(mc.get("upperNSSF")),
+                  nssf_rate=6.0, max_nssf=_f(mc.get("upperNSSF")) * 0.06, round_down=0)
+    if _f(mc.get("USD")) > 0:
+        st["usd_rate"] = _f(mc.get("USD"))
+    if _b(mc.get("DeductSHIF")):
+        st.update(shif_rate=2.75, shif_min=300.0, housing_levy_rate=1.5, round_down=0)
     out["paye_rates"] = [{"band_from": _f(r.get("FROM")), "band_to": _f(r.get("TO")), "rate": _f(r.get("RATE"))}
                          for r in t("PAYE Rates")]
     out["paye_rates_history"] = [
@@ -164,7 +174,8 @@ def convert(src: dict[str, list[dict]]) -> dict[str, list[dict]]:
                             category=(_s(r.get("Category")) or "E").upper(),
                             input_type=(_s(r.get("EDType")) or "K").upper(),
                             taxable=_b(r.get("Taxable")), constant=_b(r.get("Constant")),
-                            ratio=_f(r.get("Ratio")), gl_code=_s(r.get("GLCode")))
+                            ratio=_f(r.get("Ratio")), gl_code=_s(r.get("GLCode")),
+                            no_levy=_b(r.get("NoHousingLevy")), no_shif=_b(r.get("NoSHA")))
                        for r in t("ED Setup") if _s(r.get("EDNo"))]
     out["benefit_types"] = [dict(code=_s(r["Code"]), description=_s(r.get("Description")) or "",
                                  default_amount=_f(r.get("Rate")), gl_code=_s(r.get("GLAccount")),
@@ -204,6 +215,8 @@ def convert(src: dict[str, list[dict]]) -> dict[str, list[dict]]:
             terminated=_b(r.get("Terminated")), termination_date=term_date if _b(r.get("Terminated")) else None,
             pin_no=_s(r.get("PINNo")), nssf_no=_s(r.get("NSSFNo")), nhif_no=_s(r.get("NHIFNo")),
             pension_no=_s(r.get("PensionNo")),
+            # Later releases keep the pay currency in the OffDay column ("USD" or blank).
+            currency="USD" if (_s(r.get("OffDay")) or "").upper() == "USD" else "KES",
             payment_type=pay_types.get(_s(r.get("PaymentType")) or "", _s(r.get("PaymentType")) or "Bank"),
             bank_ref=_s(r.get("BankRef")), bank_account=_s(r.get("BankAccount")),
             pays_paye=_b(r.get("PAYE")), pays_nssf=_b(r.get("NSSF")), pays_nhif=_b(r.get("NHIF")),

@@ -83,6 +83,23 @@ def test_current_rates_low_pay_tiers_and_shif_minimum():
     assert t["paye"] == 0                        # tax under the 2,400 relief
 
 
+def test_usd_staff_and_rounding_like_the_2025_program():
+    # June 2025 rules as held by the later Payroll Plus: NSSF tiers 8,000 / 72,000, SHIF rounded up.
+    june = dict(CURRENT, nssf_tier1_limit=8000, nssf_tier2_limit=72000, usd_rate=130)
+    r = calc.compute(dict(EMP_NOW, currency="USD"), [tx(1, 5000)], EDS, [], june, CURRENT_BANDS, [])
+    t = r.totals
+    assert t["gross"] == 650000                              # 5,000 USD at 130
+    assert (t["nssf_tier1"], t["nssf_tier2"]) == (480, 3840)
+    assert t["nhif"] == 17875                                # 2.75% of 650,000
+    assert t["housing_levy"] == 9750
+    assert t["taxable"] == 618055
+    assert t["paye"] == pytest.approx(2083.25 + 140300.1 + 38367.875 + 2400 - 2400)
+    assert t["net_pay_fx"] == (650000 - t["total_deductions"]) // 130   # whole dollars
+    r = calc.compute(EMP_NOW, [tx(1, 24990)], EDS, [], june, CURRENT_BANDS, [])
+    assert (r.totals["nssf_tier2"], r.totals["nhif"]) == (1019, 688)    # 1,019.40 to nearest; 687.23 up
+    assert r.totals["taxable"] == 22428                                 # 22,428.15
+
+
 def test_coinage():
     assert calc.coinage(1786) == {1000: 1, 500: 1, 200: 1, 100: 0, 50: 1, 20: 1, 10: 1, 5: 1, 1: 1}
 
@@ -118,12 +135,12 @@ def test_full_month(client):
     assert "processed for 2" in client.post("/routines/run", data={"_csrf": t},
                                             follow_redirects=True).get_data(as_text=True)
     slip = client.get("/reports/payslips?emp_from=001&emp_to=001").get_data(as_text=True)
-    assert "28,980.15" in slip and "11,849.85" in slip and "Housing levy" in slip
+    assert "28,980.25" in slip and "11,849.75" in slip and "Housing levy" in slip
     from payroll.reports import CATALOGUE
     for key in CATALOGUE:
         assert client.get(f"/reports/{key}?ed_no=1").status_code == 200, key
     csv = client.get("/reports/paye?format=csv").get_data(as_text=True)
-    assert "11849.85" in csv
+    assert "11849.75" in csv
 
     # Close December: loans fall by the instalment, the company loan clears, savings grow, May opens.
     t = token(client, "/routines/close")

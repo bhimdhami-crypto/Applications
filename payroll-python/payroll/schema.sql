@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS settings (
     housing_levy_rate REAL NOT NULL DEFAULT 0,     -- Affordable Housing Levy % of gross (employee; employer matches)
     round_down       INTEGER NOT NULL DEFAULT 0,   -- 1 = round taxable pay and tax down to the shilling (old method)
     levy_gl          TEXT,
+    usd_rate         REAL NOT NULL DEFAULT 0,      -- KES per USD, for staff paid in US dollars
     paye_gl TEXT, nssf_gl TEXT, nhif_gl TEXT, pension_gl TEXT, net_gl TEXT,
     gross_gl TEXT, house_gl TEXT, overdrawn_gl TEXT
 );
@@ -78,7 +79,9 @@ CREATE TABLE IF NOT EXISTS ed_types (
     taxable     INTEGER NOT NULL DEFAULT 1,
     constant    INTEGER NOT NULL DEFAULT 1,
     ratio       REAL NOT NULL DEFAULT 0,   -- hours multiplier, loan interest % p.a., or default rate
-    gl_code     TEXT
+    gl_code     TEXT,
+    no_levy     INTEGER NOT NULL DEFAULT 0, -- 1 = left out of the Housing Levy base
+    no_shif     INTEGER NOT NULL DEFAULT 0  -- 1 = left out of the SHIF base
 );
 
 CREATE TABLE IF NOT EXISTS benefit_types (
@@ -114,6 +117,7 @@ CREATE TABLE IF NOT EXISTS employees (
     termination_date TEXT,
     pin_no TEXT, nssf_no TEXT, nhif_no TEXT, pension_no TEXT,
     payment_type     TEXT NOT NULL DEFAULT 'Bank',        -- Cash | Bank | Cheque
+    currency         TEXT NOT NULL DEFAULT 'KES',         -- KES | USD: the currency pay entries are made in
     bank_ref TEXT, bank_account TEXT,
     pays_paye        INTEGER NOT NULL DEFAULT 1,
     pays_nssf        INTEGER NOT NULL DEFAULT 1,
@@ -178,6 +182,7 @@ CREATE TABLE IF NOT EXISTS payroll_results (
     nhif REAL, housing_levy REAL DEFAULT 0, nssf_tier1 REAL DEFAULT 0, nssf_tier2 REAL DEFAULT 0,
     other_deductions REAL, total_deductions REAL, net_pay REAL,
     overdrawn_cfwd REAL DEFAULT 0, hours REAL,
+    currency TEXT DEFAULT 'KES', fx_rate REAL DEFAULT 1, net_pay_fx REAL,
     closed INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (period, emp_no)
 );

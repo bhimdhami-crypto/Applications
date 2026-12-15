@@ -77,12 +77,24 @@ def compute(emp: dict, txs: list[dict], ed_types: dict[int, dict], benefits: lis
     """
     s = settings
     r = Result(emp["emp_no"])
+    # Staff paid in US dollars: entries are in USD; work everything out in KES at the month's rate.
+    currency = (emp.get("currency") or "KES").upper()
+    fx = (s.get("usd_rate") or 0) if currency == "USD" else 1.0
+    if currency == "USD" and not fx:
+        raise ValueError(f"{emp['emp_no']} is paid in USD: set the USD rate in Monthly constants")
+    if fx != 1.0:
+        txs = [dict(t, amount=t["amount"] * fx, balance=t["balance"] * fx) for t in txs]
+    modern = not s.get("round_down", 0)
+
+    def shilling(v):     # nearest shilling, halves to even (Visual Basic's Round, as the original program)
+        return float(round(v)) if modern else v
     monthly_hours = emp.get("monthly_hours") or s["monthly_hrs"] or 195
     basic = sum(t["amount"] for t in txs if t["ed_no"] == 1)
     house = sum(t["amount"] for t in txs if t["ed_no"] == 2)
     hourly = basic / monthly_hours if monthly_hours else 0
 
     gross = taxable_cash = 0.0
+    no_levy_amt = no_shif_amt = 0.0   # earnings left out of the levy / SHIF base
     other_ded = 0.0
     loan_benefit = 0.0
     ded_lines: list[Line] = []
@@ -101,6 +113,10 @@ def compute(emp: dict, txs: list[dict], ed_types: dict[int, dict], benefits: lis
 
         if cat in ("E", "M"):
             gross += value
+            if ed.get("no_levy"):
+                no_levy_amt += value
+            if ed.get("no_shif"):
+                no_shif_amt += value
             if ed["taxable"] and cat == "E":
                 taxable_cash += value
             r.lines.append(Line("Earnings", ed["description"], value, ed["ed_no"], gl_code=ed["gl_code"]))
@@ -148,8 +164,8 @@ def compute(emp: dict, txs: list[dict], ed_types: dict[int, dict], benefits: lis
         t1, t2 = s.get("nssf_tier1_limit") or 0, s.get("nssf_tier2_limit") or 0
         rate = s["nssf_rate"] / 100.0
         if t2:
-            nssf_t1 = round(min(gross, t1) * rate, 2)
-            nssf_t2 = round(max(0.0, min(gross, t2) - t1) * rate, 2)
+            nssf_t1 = shilling(round(min(gross, t1) * rate, 2))
+            nssf_t2 = shilling(round(max(0.0, min(gross, t2) - t1) * rate, 2))
             nssf = round(nssf_t1 + nssf_t2, 2)
         else:
             nssf = nssf_t1 = round(min(gross * rate, s["max_nssf"]), 2)
@@ -159,13 +175,16 @@ def compute(emp: dict, txs: list[dict], ed_types: dict[int, dict], benefits: lis
     health = 0.0
     if emp.get("pays_nhif"):
         if shif_mode:
-            health = round(max(gross * s["shif_rate"] / 100.0, s.get("shif_min") or 0), 2) if gross > 0 else 0.0
+            base = gross - no_shif_amt
+            health = max(base * s["shif_rate"] / 100.0, s.get("shif_min") or 0) if base > 0 else 0.0
+            # SHIF is rounded up to the next shilling (as the SHA and the original program do).
+            health = float(math.ceil(round(health, 2))) if modern else round(health, 2)
         else:
             health = band_lookup(gross, nhif_bands)
     # Affordable Housing Levy: employee share; the employer pays the same again.
     levy = 0.0
     if s.get("housing_levy_rate") and emp.get("pays_housing_levy", 1):
-        levy = round(gross * s["housing_levy_rate"] / 100.0, 2)
+        levy = round(max(0.0, gross - no_levy_amt) * s["housing_levy_rate"] / 100.0, 4)
 
     # Pension
     emp_pension = co_pension = 0.0
@@ -198,7 +217,7 @@ def compute(emp: dict, txs: list[dict], ed_types: dict[int, dict], benefits: lis
     health_relief = health if shif_mode else 0.0
     taxable = taxable_cash + ben_total + loan_benefit + housing - pension_relief - housing_relief - health_relief - levy
     legacy_round = bool(s.get("round_down", 0))
-    taxable = float(max(0, math.floor(taxable))) if legacy_round else round(max(0.0, taxable), 2)
+    taxable = float(max(0, math.floor(taxable))) if legacy_round else shilling(max(0.0, taxable))
 
     tax_charged = mpr = ins_relief = paye = 0.0
     if emp.get("pays_paye"):
@@ -257,6 +276,9 @@ def compute(emp: dict, txs: list[dict], ed_types: dict[int, dict], benefits: lis
         r.lines.append(Line("Summary", "Overdrawn c/f", od_cfwd))
     r.lines.append(Line("Summary", "Total deductions", total_ded))
     r.lines.append(Line("Summary", "Net pay", net, gl_code=s.get("net_gl")))
+    net_fx = float(math.floor(net / fx)) if fx != 1.0 else net   # USD net pay in whole dollars
+    if fx != 1.0:
+        r.lines.append(Line("Summary", f"Net pay in USD at {fx:,.4f}", net_fx))
     if co_pension:
         r.lines.append(Line("Summary", "Company pension contribution", co_pension))
     if nssf and t2_mode(s):
@@ -270,7 +292,7 @@ def compute(emp: dict, txs: list[dict], ed_types: dict[int, dict], benefits: lis
         nssf=nssf, pension=emp_pension, company_pension=co_pension, pension_relief=round(pension_relief, 2),
         housing_relief=housing_relief, taxable=taxable, tax_charged=tax_charged, mpr=mpr,
         insurance_relief=ins_relief, paye=paye, nhif=nhif, housing_levy=levy, nssf_tier1=nssf_t1,
-        nssf_tier2=nssf_t2, other_deductions=round(other_ded, 2),
+        nssf_tier2=nssf_t2, currency=currency, fx_rate=fx, net_pay_fx=net_fx, other_deductions=round(other_ded, 2),
         total_deductions=total_ded, net_pay=net, overdrawn_cfwd=od_cfwd, hours=monthly_hours,
     )
     return r

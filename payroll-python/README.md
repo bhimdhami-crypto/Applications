@@ -35,12 +35,16 @@ Options:
 
 The database is `instance/payroll.sqlite`. Back it up by copying that file. Set `PAYROLL_DB` to keep it somewhere else.
 
+### Using your own data instead of the demo
+
+Run `python run.py --import "path\to\Payroll.mdb"` once (or `start_windows.bat --import "path\to\Payroll.mdb"`). It replaces the demo database with your data; from then on just start the portal as usual. A database built elsewhere can also be copied in as `instance/payroll.sqlite`. Keep real payroll data out of git: `instance/` is ignored.
+
 ### Importing an existing Payroll.mdb
 
 * **Windows:** `pip install pyodbc`. The Microsoft Access Database Engine must be installed (it comes with Office; otherwise install the free *Microsoft Access Database Engine 2016 Redistributable* matching your Python's 32/64-bit).
 * **macOS / Linux:** install `mdbtools` (`brew install mdbtools` or `apt install mdbtools`).
 
-The import brings over company details, monthly constants, P.A.Y.E./N.H.I.F. tables and the five past years' rates, the whole company structure, ED setup, benefits, pension schemes, bank codes, employees, the current month's entries, archived entries, past months' tax details (for P9A/P10), tax payments, users and permissions. Old plain-text passwords are stored hashed.
+The import reads both the 2009 release and the later release with SHIF, Housing Levy, NSSF tiers and USD pay (its NSSF limits, SHIF switch and USD rate come across). It brings over company details, monthly constants, P.A.Y.E./N.H.I.F. tables and the five past years' rates, the whole company structure, ED setup, benefits, pension schemes, bank codes, employees, the current month's entries, archived entries, past months' tax details (for P9A/P10), tax payments, users and permissions. Old plain-text passwords are stored hashed.
 
 ## What's in it
 
@@ -68,6 +72,8 @@ The engine is in [`payroll/calc.py`](payroll/calc.py), with no database code, so
 * **Pension:** scheme rates on basic, gross or basic + house allowance, with employee and company caps; relief limited by the constants.
 * **Housing:** for housed staff, the higher of 15 % (10 % agricultural) of income or the rent the company pays, less rent recovered.
 * **P.A.Y.E.:** band tax on taxable pay, less monthly personal relief and insurance relief; HOSP and mortgage (owner-occupier) interest reduce taxable pay up to their caps. Kept to the cent, or rounded down to the shilling like the old program when "Round down" is 1.
+* **Rounding (current rules):** NSSF and taxable pay to the nearest shilling (halves to even, like Visual Basic), SHIF up to the next shilling, Housing Levy and P.A.Y.E. to the cent, as the 2025 release of the original program did.
+* **Staff paid in US dollars:** set the employee's pay currency to USD and the USD rate in Monthly constants. Their entries are in USD; tax and contributions are worked out in KES at that rate, and net pay is paid in whole dollars.
 * **Overdrawn:** if deductions exceed pay, net pay is 0 and the shortfall is carried to next month.
 * **Gratuity:** spread over up to five past years and taxed at those years' rates and reliefs.
 * **Close month:** archives entries, carries constant entries forward, takes loan instalments off balances (cleared loans drop off), adds savings, carries flagged benefits, moves to the next month.
