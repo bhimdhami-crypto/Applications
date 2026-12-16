@@ -84,6 +84,9 @@ def test_p9a_card_follows_the_2025_kra_layout():
     assert m["j"] == 12855 and m["k"] == 137145 and m["d"] - m["j"] == m["k"]
     assert m["l"] - m["m"] - m["n"] == pytest.approx(m["o"]) == pytest.approx(33526.85)
     assert p9a_row(dict(t, period="2024-06"))["e3"] == 20000
+    # a month imported from Payroll Plus has the levy deducted but not stored
+    old = p9a_row(dict(t, period="2025-01", housing_levy=0))
+    assert old["f"] == 2250 and old["j"] == 12855
 
 
 def test_current_rates_low_pay_tiers_and_shif_minimum():

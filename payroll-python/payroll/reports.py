@@ -264,6 +264,10 @@ def p9a_row(r: dict) -> dict:
     # when the gap between gross and chargeable pay shows it was deducted.
     g = v("nhif") if v("nhif") and d - k - e - f - i >= v("nhif") - 1 else 0.0
     h = 0.0                                                # H Post Retirement Medical Fund: not used here
+    # Months imported from Payroll Plus carry no levy figure, although the old program deducted 1.5% before
+    # tax. Show it when the card's gap between gross and chargeable pay is exactly that levy.
+    if not f and d > 0 and abs((d - k - e - g - i) - 0.015 * d) <= 1:
+        f = round(0.015 * d, 2)
     return dict(period=r["period"], a=a, b=b, c=c, d=d, e1=round(a * 0.3, 2), e2=v("nssf") + v("pension"),
                 e3=30_000.0 if r["period"] >= "2024-12" else 20_000.0, e=e, f=f, g=g, h=h, i=i,
                 j=e + f + g + h + i, k=k, l=v("tax_charged"), m=v("mpr"), n=v("insurance_relief"), o=v("paye"))
