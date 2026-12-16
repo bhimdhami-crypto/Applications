@@ -34,8 +34,13 @@ def dashboard():
                      "WHERE terminated = 0 AND contract_end IS NOT NULL AND contract_end <= date('now', '+60 days') "
                      "ORDER BY contract_end LIMIT 8")
     recent = all_("SELECT * FROM audit_log ORDER BY id DESC LIMIT 8")
+    away = all_("SELECT r.end_date, k.name kind_name, e.first_name, e.surname FROM leave_requests r "
+                "JOIN leave_kinds k ON k.code = r.kind JOIN employees e ON e.emp_no = r.emp_no "
+                "WHERE r.status = 'APPROVED' AND r.start_date <= date('now', 'localtime') "
+                "AND r.end_date >= date('now', 'localtime') ORDER BY e.first_name LIMIT 12")
+    waiting = one("SELECT COUNT(*) n FROM leave_requests WHERE status IN ('PENDING_MANAGER','PENDING_HR')")["n"]
     return render_template("dashboard.html", stats=stats, run=run, history=history, by_dept=by_dept, recent=recent,
-                           by_location=by_location, contracts=contracts, today=__import__("datetime").date.today().isoformat())
+                           by_location=by_location, contracts=contracts, away=away, waiting=waiting, today=__import__("datetime").date.today().isoformat())
 
 
 def company_summary(c: dict) -> dict:

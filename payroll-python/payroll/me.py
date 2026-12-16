@@ -38,7 +38,16 @@ def home():
     kin = one("SELECT COUNT(*) n FROM next_of_kin WHERE emp_no = ?", (me["emp_no"],))["n"]
     team = all_(f"SELECT e.emp_no, {NAME} name, e.designation FROM employees e "
                 f"WHERE e.manager_no = ? AND e.terminated = 0 ORDER BY e.first_name LIMIT 6", (me["emp_no"],))
-    return render_template("me/home.html", emp=emp, last=last, kin=kin, team=team)
+    from datetime import date
+    from .leave_rules import balances
+    leave = [b for b in balances(get_db(), me, date.today().year) if b["kind"]["annual"] or b["kind"]["code"] == "SICK"]
+    waiting = one("SELECT COUNT(*) n FROM leave_requests WHERE status = 'PENDING_MANAGER' AND approver_no = ?",
+                  (me["emp_no"],))["n"]
+    upcoming = all_("SELECT r.*, k.name kind_name FROM leave_requests r JOIN leave_kinds k ON k.code = r.kind "
+                    "WHERE r.emp_no = ? AND r.status IN ('PENDING_MANAGER','PENDING_HR','APPROVED') AND r.end_date >= ? "
+                    "ORDER BY r.start_date LIMIT 3", (me["emp_no"], date.today().isoformat()))
+    return render_template("me/home.html", emp=emp, last=last, kin=kin, team=team, leave=leave, waiting=waiting,
+                           upcoming=upcoming)
 
 
 @bp.route("/profile", methods=["GET", "POST"])

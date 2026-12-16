@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "leave/_macros.html" import status_badge, dates %}
+{% block title %}Leave approvals{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Leave</div><h1>Leave approvals</h1>
+  <p class="sub">{% if admin %}Requests waiting for a manager or for HR. As HR you can decide at either stage.{% else %}Requests from the staff who report to you.{% endif %}</p></div></div>
+{% for x in rows %}{% set r = x.r %}
+<div class="card approval">
+  <div class="card-head"><h2>{{ r.name|title }} <span class="muted">{{ r.emp_no }}{% if r.designation %} · {{ r.designation }}{% endif %}</span></h2>{{ status_badge(r.status) }}</div>
+  <dl class="kv">
+    <dt>Leave</dt><dd>{{ r.kind_name }}: <strong>{{ r.days|days }} days</strong>, {{ dates(r) }}</dd>
+    <dt>Balance</dt><dd>{{ x.left|days }} days before this request{% if x.left < r.days %} <span class="badge error">over the balance</span>{% endif %}</dd>
+    {% if r.reason %}<dt>Reason</dt><dd>{{ r.reason }}</dd>{% endif %}
+    {% if r.document %}<dt>Document</dt><dd><a href="{{ url_for('leave.document', req_id=r.id) }}">Open</a></dd>{% endif %}
+    {% if r.status == 'PENDING_MANAGER' and r.approver_name %}<dt>Manager</dt><dd>{{ r.approver_name|title }}</dd>{% endif %}
+    {% if r.manager_by %}<dt>Manager approved</dt><dd>{{ r.manager_by }}, {{ r.manager_at }}{% if r.manager_note %}: {{ r.manager_note }}{% endif %}</dd>{% endif %}
+  </dl>
+  <form method="post" class="decide">{{ csrf() }}<input type="hidden" name="id" value="{{ r.id }}">
+    <input type="text" name="note" placeholder="Note (needed to decline)">
+    <button name="action" value="approve">Approve</button>
+    <button name="action" value="decline" class="secondary danger">Decline</button>
+  </form>
+</div>
+{% else %}
+<div class="card"><p class="muted" style="margin:0">Nothing is waiting for you.</p></div>
+{% endfor %}
+{% endblock %}

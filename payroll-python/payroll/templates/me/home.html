@@ -7,13 +7,22 @@
     <div><div class="eyebrow">{{ company.name }}</div><h1>Hello, {{ emp.first_name|title }}</h1>
       <p class="sub">{% for x in [emp.designation or emp.pos, emp.location, 'Staff no ' ~ emp.emp_no] if x %}{{ x }}{{ ' · ' if not loop.last }}{% endfor %}</p></div></div>
 </div>
+{% if waiting %}<div class="note"><a href="{{ url_for('leave.approvals') }}"><strong>{{ waiting }} leave request{{ 's' if waiting > 1 }}</strong> waiting for your approval.</a></div>{% endif %}
 <div class="quick">
+  <a href="{{ url_for('leave.mine') }}#apply">{{ icon('plane') }} Apply for leave</a>
   <a href="{{ url_for('me.payslips') }}">{{ icon('receipt') }} My payslips</a>
   <a href="{{ url_for('me.p9a') }}">{{ icon('report') }} My tax card (P9A)</a>
   <a href="{{ url_for('me.profile') }}">{{ icon('user') }} My profile</a>
   {% if team %}<a href="{{ url_for('me.team') }}">{{ icon('users') }} My team</a>{% endif %}
 </div>
 <div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2>My leave</h2><a href="{{ url_for('leave.mine') }}">Open</a></div>
+    <dl class="kv">
+      {% for b in leave %}<dt>{{ b.kind.name }}</dt><dd><strong>{{ b.available|days }}</strong> days left{% if b.pending %} · {{ b.pending|days }} waiting{% endif %}</dd>{% endfor %}
+      {% for r in upcoming %}<dt>{{ 'Coming up' if loop.first }}</dt><dd>{{ r.kind_name }}, {{ r.start_date }}{% if r.end_date != r.start_date %} to {{ r.end_date }}{% endif %} · {{ r.status|leave_status }}</dd>{% endfor %}
+    </dl>
+  </div>
   <div class="card">
     <div class="card-head"><h2>Latest payslip</h2>{% if last %}<a href="{{ url_for('me.payslip', period=last.period) }}">Open</a>{% endif %}</div>
     {% if last %}

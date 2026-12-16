@@ -46,6 +46,11 @@
     </div>
   </div>
   <div>
+    {% if 'leave_admin' in perms %}<div class="card">
+      <div class="card-head"><h2>On leave today</h2><a href="{{ url_for('leave.requests') }}">{% if waiting %}{{ waiting }} waiting{% else %}Leave{% endif %}</a></div>
+      {% for r in away %}<div class="row-line"><span>{{ r.first_name|title }} {{ r.surname|title }}</span><span class="muted">{{ r.kind_name }} to {{ r.end_date }}</span></div>
+      {% else %}<p class="muted" style="margin:0">No one is on leave today.</p>{% endfor %}
+    </div>{% endif %}
     <div class="card">
       <div class="card-head"><h2>Staff by division</h2></div>
       {% set top = (by_dept|map(attribute='n')|max) if by_dept else 1 %}

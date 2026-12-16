@@ -45,7 +45,7 @@ def create_app(config: dict | None = None) -> Flask:
         app.config["COMPANIES"] = companies.load_registry(instance, app.config.get("COMPANY_DIR"))
     app.teardown_appcontext(dbmod.close_db)
 
-    from . import auth, entries, main, me, personnel, reports, routines, security, setup
+    from . import auth, entries, leave, main, me, personnel, reports, routines, security, setup
     app.before_request(auth.load_user)
 
     @app.before_request
@@ -93,7 +93,7 @@ def create_app(config: dict | None = None) -> Flask:
 
     app.jinja_env.globals["csrf_token"] = csrf_token
     app.jinja_env.globals["csrf"] = lambda: Markup(f'<input type="hidden" name="_csrf" value="{csrf_token()}">')
-    for mod in (auth, main, me, setup, personnel, entries, routines, security, reports):
+    for mod in (auth, main, me, leave, setup, personnel, entries, routines, security, reports):
         app.register_blueprint(mod.bp)
 
     @app.context_processor

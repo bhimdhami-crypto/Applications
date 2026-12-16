@@ -107,6 +107,8 @@ def create_schema(conn: sqlite3.Connection):
         if col not in cols:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {definition}")
     _ensure_security(conn)
+    from .leave_rules import ensure_leave
+    ensure_leave(conn)
     conn.commit()
 
 

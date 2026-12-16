@@ -224,3 +224,43 @@ CREATE TABLE IF NOT EXISTS next_of_kin (
     created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 CREATE INDEX IF NOT EXISTS ix_nok ON next_of_kin(emp_no);
+
+-- Leave (added with the HR modules). leave_types above stays the annual-leave scheme an employee is on.
+CREATE TABLE IF NOT EXISTS leave_kinds (
+    code TEXT PRIMARY KEY, name TEXT NOT NULL,
+    days_per_year REAL NOT NULL DEFAULT 0,       -- full-pay days a year (annual: unless the staff member's scheme says otherwise)
+    half_pay_days REAL NOT NULL DEFAULT 0,       -- further days a year on half pay (sick leave)
+    count_mode TEXT NOT NULL DEFAULT 'working',  -- working | calendar
+    gender TEXT,                                 -- F | M | blank for everyone
+    carry_over_max REAL NOT NULL DEFAULT 0,      -- days that may move to next year
+    max_per_request REAL NOT NULL DEFAULT 0,     -- 0 = no limit
+    needs_hr INTEGER NOT NULL DEFAULT 0,         -- HR approves after the manager
+    document_after REAL NOT NULL DEFAULT 0,      -- a document is needed for requests longer than this (0 = never)
+    paid INTEGER NOT NULL DEFAULT 1,             -- 0 = unpaid: the days are deducted in the payroll
+    annual INTEGER NOT NULL DEFAULT 0,           -- 1 = annual leave: pro-rated in the year someone joins
+    active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS public_holidays (holiday_date TEXT PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS leave_requests (
+    id INTEGER PRIMARY KEY, emp_no TEXT NOT NULL, kind TEXT NOT NULL,
+    start_date TEXT NOT NULL, end_date TEXT NOT NULL, days REAL NOT NULL,
+    reason TEXT, relief_emp TEXT, document TEXT,
+    status TEXT NOT NULL,                        -- PENDING_MANAGER | PENDING_HR | APPROVED | DECLINED | CANCELLED
+    approver_no TEXT,                            -- the manager asked to approve
+    manager_by TEXT, manager_at TEXT, manager_note TEXT,
+    hr_by TEXT, hr_at TEXT, hr_note TEXT,
+    created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE INDEX IF NOT EXISTS ix_leave_emp ON leave_requests(emp_no, start_date);
+CREATE TABLE IF NOT EXISTS leave_adjustments (
+    id INTEGER PRIMARY KEY, emp_no TEXT NOT NULL, kind TEXT NOT NULL, year INTEGER NOT NULL,
+    days REAL NOT NULL, reason TEXT NOT NULL, by_user TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS leave_payroll (
+    id INTEGER PRIMARY KEY, period TEXT NOT NULL, emp_no TEXT NOT NULL, request_id INTEGER,
+    days REAL NOT NULL, pay_factor REAL NOT NULL, amount REAL NOT NULL, ed_no INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS leave_settings (
+    id INTEGER PRIMARY KEY CHECK (id = 1), deduction_ed INTEGER, days_divisor REAL NOT NULL DEFAULT 22
+);

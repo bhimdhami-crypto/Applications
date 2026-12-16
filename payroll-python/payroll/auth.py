@@ -30,6 +30,7 @@ PERMISSIONS = {
     "close_month": "Close month",
     "security": "Security categories, users and permissions",
     "reports": "Reports",
+    "leave_admin": "Leave: all staff leave, balances, leave types, holidays and leave into payroll",
 }
 ALL_PERMISSIONS = list(PERMISSIONS)
 

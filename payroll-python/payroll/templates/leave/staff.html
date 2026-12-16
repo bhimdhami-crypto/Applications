@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "leave/_macros.html" import status_badge, balance_cards, dates %}
+{% block title %}Leave: {{ emp.name }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Leave</div><h1>{{ emp.name|title }}</h1><p class="sub">Staff no {{ emp.emp_no }} · balances for {{ year }}{% if emp.employment_date %} · employed {{ emp.employment_date }}{% endif %}</p></div>
+  <div class="head-actions"><a class="btn secondary" href="{{ url_for('leave.staff', emp_no=emp.emp_no, year=year - 1) }}">{{ year - 1 }}</a><a class="btn secondary" href="{{ url_for('leave.staff', emp_no=emp.emp_no, year=year + 1) }}">{{ year + 1 }}</a></div></div>
+{{ balance_cards(balances) }}
+<div class="card"><div class="card-head"><h2>Requests</h2></div>
+<div class="table-wrap" style="margin:0"><table>
+  <tr><th>Leave</th><th>Dates</th><th class="n">Days</th><th>Status</th><th>Manager</th><th>HR</th></tr>
+  {% for r in reqs %}<tr><td>{{ r.kind_name }}</td><td>{{ dates(r) }}</td><td class="n">{{ r.days|days }}</td><td>{{ status_badge(r.status) }}</td>
+    <td class="muted">{{ r.manager_by or '' }} {{ r.manager_note or '' }}</td><td class="muted">{{ r.hr_by or '' }} {{ r.hr_note or '' }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No leave yet.</td></tr>{% endfor %}
+</table></div></div>
+<div class="card"><div class="card-head"><h2>Adjustments</h2></div>
+  {% for a in adj %}<div class="row-line"><span>{{ a.year }} · {{ a.kind_name or a.kind }}</span><span><strong>{{ '%+g'|format(a.days) }}</strong> <span class="muted">{{ a.reason }} ({{ a.by_user }})</span></span></div>
+  {% else %}<p class="muted" style="margin:0">None.</p>{% endfor %}</div>
+{% endblock %}

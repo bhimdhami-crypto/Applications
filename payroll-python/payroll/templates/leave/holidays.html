@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Public holidays{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Leave</div><h1>Public holidays {{ year }}</h1>
+  <p class="sub">Working-day leave does not count these days. A holiday on a Sunday moves to the Monday. Idd-ul-Fitr is an estimate: correct it when the Gazette notice is out, and add any special holidays.</p></div>
+  <div class="head-actions">{% for y in years %}<a class="btn {{ '' if y == year else 'secondary' }} small" href="{{ url_for('leave.holidays', year=y) }}">{{ y }}</a>{% endfor %}</div></div>
+<div class="grid-2-1">
+  <div class="table-wrap" style="margin:0"><table>
+    <tr><th>Date</th><th>Day</th><th>Holiday</th><th></th></tr>
+    {% for h in rows %}<tr><td>{{ h.holiday_date }}</td><td>{{ dow(h.holiday_date) }}</td><td>{{ h.name }}</td>
+      <td><form class="inline" method="post">{{ csrf() }}<input type="hidden" name="action" value="delete"><input type="hidden" name="holiday_date" value="{{ h.holiday_date }}"><button class="small danger">Remove</button></form></td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No holidays for {{ year }} yet.</td></tr>{% endfor %}
+  </table></div>
+  <div>
+    <form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="add">
+      <div class="card-head"><h2>Add a holiday</h2></div>
+      <div class="form-stack"><div><label class="req">Date</label><input type="date" name="holiday_date" required></div>
+        <div><label class="req">Name</label><input type="text" name="name" required></div></div>
+      <div class="actions"><button>Add</button></div>
+    </form>
+    <form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="generate">
+      <div class="card-head"><h2>Add Kenya's holidays for a year</h2></div>
+      <div class="form-stack"><div><label>Year</label><input type="number" name="year" value="{{ year + 1 if rows else year }}"></div></div>
+      <div class="actions"><button class="secondary">Add</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

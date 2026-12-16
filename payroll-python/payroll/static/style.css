@@ -353,3 +353,29 @@ td.wrap { white-space: normal; }
 .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
 .quick a { display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); color: var(--text); text-decoration: none; font-weight: 500; box-shadow: var(--shadow-1); }
 .quick a:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Leave */
+.leave-bal { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.lb { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 0.85rem 1rem; box-shadow: var(--shadow-1); }
+.lb-name { font-weight: 600; font-size: 0.85rem; color: var(--text-2); }
+.lb-num { font-size: 1.6rem; font-weight: 650; margin: 0.15rem 0 0.4rem; }
+.lb-num small { font-size: 0.8rem; font-weight: 500; color: var(--text-3); }
+.lb-track { display: flex; height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.lb-taken { background: var(--accent); }
+.lb-pend { background: repeating-linear-gradient(45deg, var(--warn) 0 3px, transparent 3px 6px); }
+.lb-note { font-size: 0.75rem; color: var(--text-3); margin-top: 0.45rem; line-height: 1.35; }
+.form-stack { display: grid; gap: 0.7rem; }
+.form-stack input:not([type=checkbox]), .form-stack select { width: 100%; }
+.count-out { font-size: 0.85rem; min-height: 1.1em; }
+.row-line { display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.45rem 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+.row-line:last-child { border-bottom: 0; }
+.decide { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+.decide input { flex: 1; min-width: 200px; }
+.lcal { font-size: 0.75rem; }
+.lcal th, .lcal td { padding: 0.3rem 0.15rem; text-align: center; min-width: 24px; }
+.lcal .who { text-align: left; white-space: nowrap; padding-right: 0.6rem; min-width: 160px; position: sticky; left: 0; background: var(--surface); }
+.lcal .we { background: var(--surface-3); }
+.lcal .hol { background: var(--info-soft); }
+.lday { display: inline-block; width: 20px; height: 20px; line-height: 20px; border-radius: 5px; background: var(--accent); color: #fff; font-weight: 650; }
+.lday.pend { background: repeating-linear-gradient(45deg, var(--warn) 0 4px, color-mix(in srgb, var(--warn) 60%, transparent) 4px 8px); }
+.approval .kv { grid-template-columns: 150px 1fr; }
