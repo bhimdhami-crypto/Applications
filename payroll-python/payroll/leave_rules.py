@@ -77,6 +77,16 @@ def ensure_leave(conn: sqlite3.Connection):
     if not conn.execute("SELECT 1 FROM leave_kinds LIMIT 1").fetchone():
         conn.executemany(f"INSERT INTO leave_kinds ({KIND_COLS}) VALUES ({','.join('?' * 13)})", DEFAULT_KINDS)
     conn.execute("INSERT OR IGNORE INTO leave_settings (id, days_divisor) VALUES (1, 22)")
+    if not conn.execute("SELECT 1 FROM loan_products LIMIT 1").fetchone():
+        conn.executemany("INSERT INTO loan_products (code, name, kind, max_months, max_times_gross, max_share_net, "
+                         "every_months, note, sort) VALUES (?,?,?,?,?,?,?,?,?)", [
+            ("ADVANCE", "Salary advance", "ADVANCE", 1, 0, 0.5, 3,
+             "Up to half of net pay, once in 3 months, taken off the next salary.", 1),
+            ("PERSONAL", "Personal loan", "LOAN", 36, 3, 0, 0, "Up to 3 times monthly gross pay over up to 36 months.", 2),
+            ("EMERGENCY", "Emergency loan", "LOAN", 12, 1, 0, 0, "Up to one month's gross pay over up to 12 months.", 3),
+            ("EDUCATION", "Education loan", "LOAN", 24, 2, 0, 0, "Up to twice monthly gross pay over up to 24 months.", 4),
+            ("IOU", "IOU (cash for work expenses)", "IOU", 1, 0, 0, 0,
+             "Settle with receipts within 14 days; anything not accounted for comes off pay.", 5)])
     if not conn.execute("SELECT 1 FROM public_holidays LIMIT 1").fetchone():
         this = date.today().year
         for y in range(this - 2, this + 2):

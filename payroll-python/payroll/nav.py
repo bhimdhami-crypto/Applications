@@ -18,6 +18,7 @@ def nav_groups(perms: set[str]) -> list[dict]:
             link("Approvals inbox", "hr.inbox", "inbox", bool(me) or has("leave_admin", "evaluation_admin", "documents_admin")),
             link("My profile", "me.profile", "user", bool(me)),
             link("My documents", "hr.my_documents", "file", bool(me)),
+            link("Advances and loans", "loans.mine", "hand-coins", bool(me)),
             link("My payslips", "me.payslips", "receipt", bool(me)),
             link("My tax card (P9A)", "me.p9a", "report", bool(me)),
             link("My leave", "leave.mine", "plane", bool(me)),
@@ -60,6 +61,8 @@ def nav_groups(perms: set[str]) -> list[dict]:
         {"id": "payroll", "label": "Payroll", "links": [
             link("Run payroll", "routines.run", "play", has("process_payroll")),
             link("Close month", "routines.close", "lock", has("close_month")),
+            link("Advances, loans and IOUs", "loans.requests", "hand-coins", has("loans_admin")),
+            link("Loan types", "setup.table", "settings", has("loans_admin"), key="loan_products"),
             link("Payslips", "reports.show", "receipt", has("reports"), key="payslips"),
             link("Reports", "reports.index", "report", has("reports")),
         ]},

@@ -319,3 +319,27 @@ CREATE TABLE IF NOT EXISTS profile_changes (
     decided_by TEXT, decided_at TEXT, note TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
+
+-- Salary advances, staff loans and IOUs
+CREATE TABLE IF NOT EXISTS loan_products (
+    code TEXT PRIMARY KEY, name TEXT NOT NULL,
+    kind TEXT NOT NULL,                      -- ADVANCE | LOAN | IOU
+    ed_no INTEGER,                           -- the payroll ED it is recovered through (loans: an L ED, its ratio is the interest)
+    max_months INTEGER NOT NULL DEFAULT 1,
+    max_times_gross REAL NOT NULL DEFAULT 0, -- loans: most it can be, as times monthly gross pay (0 = no limit)
+    max_share_net REAL NOT NULL DEFAULT 0,   -- advances: most it can be, as a share of net pay (0 = no limit)
+    every_months INTEGER NOT NULL DEFAULT 0, -- advances: at most once in this many months (0 = no limit)
+    note TEXT, active INTEGER NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS loan_requests (
+    id INTEGER PRIMARY KEY, emp_no TEXT NOT NULL, product TEXT NOT NULL,
+    amount REAL NOT NULL, months INTEGER NOT NULL DEFAULT 1, instalment REAL NOT NULL,
+    purpose TEXT, guarantor TEXT, needed_on TEXT, settle_by TEXT,
+    status TEXT NOT NULL,                    -- PENDING_MANAGER | PENDING_HR | APPROVED | RUNNING | SETTLING | CLOSED | DECLINED | CANCELLED
+    approver_no TEXT, manager_by TEXT, manager_at TEXT, manager_note TEXT,
+    hr_by TEXT, hr_at TEXT, hr_note TEXT,
+    posted_period TEXT, posted_ed INTEGER,
+    spent REAL, returned REAL, settled_at TEXT, recovered REAL,
+    created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE INDEX IF NOT EXISTS ix_loans_emp ON loan_requests(emp_no);

@@ -33,6 +33,7 @@ PERMISSIONS = {
     "leave_admin": "Leave: all staff leave, balances, leave types, holidays and leave into payroll",
     "evaluation_admin": "Evaluation: review cycles and every staff member's review",
     "documents_admin": "Staff documents, staff files and profile change requests",
+    "loans_admin": "Salary advances, staff loans and IOUs: approve, post to payroll, settle",
 }
 ALL_PERMISSIONS = list(PERMISSIONS)
 

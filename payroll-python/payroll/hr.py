@@ -306,6 +306,19 @@ def inbox_items() -> list[dict]:
             items.append({"kind": "Review", "icon": "star", "who": r["name"], "at": r["self_submitted_at"] or "",
                           "what": f"{r['cycle_name']}: no manager, HR rates", "stage": "HR",
                           "href": url_for("evaluation.review", rid=r["id"])})
+    loan_sql = (f"SELECT l.id, l.amount, l.status, l.created_at, p.name product_name, {NAME} name FROM loan_requests l "
+                f"JOIN loan_products p ON p.code = l.product JOIN employees e ON e.emp_no = l.emp_no ")
+    loans = []
+    if "loans_admin" in perms:
+        loans = all_(loan_sql + "WHERE l.status IN ('PENDING_MANAGER','PENDING_HR','SETTLING')")
+    elif me:
+        loans = all_(loan_sql + "WHERE l.status = 'PENDING_MANAGER' AND l.approver_no = ?", (me["emp_no"],))
+    for r in loans:
+        items.append({"kind": r["product_name"], "icon": "hand-coins", "who": r["name"], "at": r["created_at"],
+                      "what": f"{r['amount']:,.2f}" + (": receipts to check" if r["status"] == "SETTLING" else ""),
+                      "stage": "Manager" if r["status"] == "PENDING_MANAGER" else "HR",
+                      "href": url_for("loans.requests", status="SETTLING") if r["status"] == "SETTLING"
+                      else url_for("loans.approvals")})
     if "documents_admin" in perms:
         for c in all_(f"SELECT c.*, {NAME} name FROM profile_changes c JOIN employees e ON e.emp_no = c.emp_no "
                       f"WHERE c.status = 'PENDING'"):

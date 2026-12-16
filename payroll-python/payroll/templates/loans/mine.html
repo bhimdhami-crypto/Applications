@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "loans/_m.html" import badge %}
+{% block title %}My advances and loans{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">My space</div><h1>Advances, loans and IOUs</h1>
+  <p class="sub">Ask for a salary advance, a staff loan or an IOU for work spending. Your manager approves, then HR; repayments come off your pay.{% if pay.gross %} Your last gross pay was {{ pay.gross|money }} and net pay {{ pay.net|money }}.{% endif %}</p></div></div>
+<div class="grid-2-1">
+  <div class="card"><div class="card-head"><h2>My requests</h2></div>
+    <div class="table-wrap" style="margin:0"><table>
+      <tr><th>Type</th><th class="n">Amount</th><th>Repayment</th><th>Status</th><th></th></tr>
+      {% for r in rows %}<tr><td>{{ r.product_name }}<div class="muted">{{ r.purpose or '' }} · {{ r.created_at[:10] }}</div></td><td class="n">{{ r.amount|money }}</td>
+        <td>{% if r.kind == 'LOAN' %}{{ r.instalment|money }} a month × {{ r.months }}{% if r.status == 'RUNNING' and r.posted_ed in balances %}<div class="muted">Balance {{ balances[r.posted_ed]|money }}</div>{% endif %}{% elif r.kind == 'ADVANCE' %}Next salary{% else %}Settle by {{ r.settle_by }}{% endif %}</td>
+        <td>{{ badge(r.status) }}{% if r.hr_note or r.manager_note %}<div class="muted">{{ r.hr_note or r.manager_note }}</div>{% endif %}</td>
+        <td>{% if r.status in ('PENDING_MANAGER','PENDING_HR') %}<form class="inline" method="post">{{ csrf() }}<input type="hidden" name="action" value="cancel"><input type="hidden" name="id" value="{{ r.id }}"><button class="small danger">Cancel</button></form>
+          {% elif r.kind == 'IOU' and r.status == 'APPROVED' %}<details><summary class="btn small secondary">Settle</summary>
+            <form method="post" enctype="multipart/form-data" class="form-stack" style="margin-top:.5rem">{{ csrf() }}<input type="hidden" name="action" value="settle"><input type="hidden" name="id" value="{{ r.id }}">
+              <div><label>Spent</label><input type="number" step="0.01" name="spent" required></div><div><label>Cash returned</label><input type="number" step="0.01" name="returned" value="0"></div>
+              <div><label>Receipts</label><input type="file" name="file"></div><button class="small">Send</button></form></details>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="5" class="muted">No requests yet.</td></tr>{% endfor %}
+    </table></div>
+  </div>
+  <form class="card" method="post" id="ask">{{ csrf() }}<input type="hidden" name="action" value="apply">
+    <div class="card-head"><h2>Ask for money</h2></div>
+    <div class="form-stack">
+      <div><label class="req">Type</label><select name="product">{% for p in products %}<option value="{{ p.code }}" data-kind="{{ p.kind }}" data-note="{{ p.note or '' }}" data-max="{{ p.max_months }}">{{ p.name }}</option>{% endfor %}</select><p class="muted" id="p-note" style="margin:.3rem 0 0"></p></div>
+      <div><label class="req">Amount</label><input type="number" step="0.01" min="1" name="amount" required></div>
+      <div id="f-months"><label>Months to repay</label><input type="number" name="months" min="1" value="12"></div>
+      <div id="f-needed" hidden><label>Needed on</label><input type="date" name="needed_on" value="{{ today }}"></div>
+      <div id="f-settle" hidden><label>Settle by (within {{ iou_days }} days)</label><input type="date" name="settle_by"></div>
+      <div><label class="req">What it is for</label><input type="text" name="purpose" required></div>
+      <div id="f-guar"><label>Guarantor</label><input type="text" name="guarantor" placeholder="A colleague, for loans"></div>
+      <div class="count-out muted" id="quote" aria-live="polite"></div>
+    </div>
+    <div class="actions"><button>Send request</button></div>
+  </form>
+</div>
+<script>
+(function () {
+  var f = document.getElementById('ask'), p = f.product, out = document.getElementById('quote');
+  function show() {
+    var o = p.options[p.selectedIndex], k = o.dataset.kind;
+    document.getElementById('p-note').textContent = o.dataset.note;
+    document.getElementById('f-months').hidden = k !== 'LOAN'; document.getElementById('f-guar').hidden = k !== 'LOAN';
+    document.getElementById('f-needed').hidden = k !== 'IOU'; document.getElementById('f-settle').hidden = k !== 'IOU';
+    f.months.max = o.dataset.max; quote();
+  }
+  function quote() {
+    if (!f.amount.value || p.options[p.selectedIndex].dataset.kind === 'IOU') { out.textContent = ''; return; }
+    fetch('{{ url_for("loans.quote") }}?' + new URLSearchParams({product: p.value, amount: f.amount.value, months: f.months.value}))
+      .then(function (r) { return r.json(); }).then(function (d) {
+        out.textContent = d.ok ? ('About ' + d.instalment.toLocaleString(undefined, {minimumFractionDigits: 2}) + (d.months > 1 ? ' a month for ' + d.months + ' months, plus interest on the balance if the loan has any' : ' off your next salary')) : d.problems.join(' ');
+      });
+  }
+  p.addEventListener('change', show); f.amount.addEventListener('change', quote); f.months.addEventListener('change', quote); show();
+})();
+</script>
+{% endblock %}
