@@ -12,8 +12,10 @@ def _rows(rows):
 
 
 def active_employees(emp_from: str | None = None, emp_to: str | None = None):
-    sql = "SELECT * FROM employees WHERE terminated = 0 AND on_payroll = 1"
-    args: list = []
+    # Someone hired to start after this month (from recruitment, say) is left out until their first month.
+    sql = ("SELECT * FROM employees WHERE terminated = 0 AND on_payroll = 1 AND (employment_date IS NULL "
+           "OR employment_date NOT GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-*' OR employment_date <= ?)")
+    args: list = [current_period() + "-31"]
     if emp_from:
         sql += " AND emp_no >= ?"
         args.append(emp_from)

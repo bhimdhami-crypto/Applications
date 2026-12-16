@@ -110,3 +110,20 @@ def test_post_to_hire(app):
     for url in ("/recruitment/", f"/recruitment/vacancy/{v['id']}", f"/recruitment/candidate/{jane['id']}",
                 "/recruitment/jobs", "/recruitment/request"):
         assert a.get(url).status_code == 200, url
+
+
+def test_hire_starting_later_is_left_out_of_this_months_payroll(app):
+    from payroll.service import run_payroll
+    conn = connect(app.config["DATABASE"])
+    with app.test_request_context():
+        from payroll.db import current_period
+        period = current_period()
+        before = run_payroll()
+    y, m = map(int, period.split("-"))
+    later = f"{y + (m == 12)}-{m % 12 + 1:02d}-01"
+    conn.execute("INSERT INTO employees (emp_no, first_name, surname, employment_date) VALUES ('N901', 'A', 'B', ?)", (later,))
+    conn.execute("INSERT INTO employees (emp_no, first_name, surname, employment_date) VALUES ('N902', 'C', 'D', ?)",
+                 (f"{period}-15",))
+    conn.commit()
+    with app.test_request_context():
+        assert run_payroll() == before + 1          # N902 starts this month; N901 next month
