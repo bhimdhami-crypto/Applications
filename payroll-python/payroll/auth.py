@@ -36,6 +36,8 @@ PERMISSIONS = {
     "loans_admin": "Salary advances, staff loans and IOUs: approve, post to payroll, settle",
     "attendance_admin": "Attendance: the register for all staff, corrections and working hours",
     "policies_admin": "Policies: publish company policies and see who has read them",
+    "community_admin": "Community: post announcements and remove comments",
+    "analytics": "HR analytics: headcount, turnover, leave and pay trends",
     "recruitment_admin": "Recruitment: vacancies, candidates, interviews, offers, hiring and onboarding",
 }
 ALL_PERMISSIONS = list(PERMISSIONS)

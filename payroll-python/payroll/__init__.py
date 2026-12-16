@@ -53,7 +53,7 @@ def create_app(config: dict | None = None) -> Flask:
             app.config["UPLOAD_DIR"] = str(instance / "uploads")
     app.teardown_appcontext(dbmod.close_db)
 
-    from . import (attendance, auth, entries, evaluation, hr, leave, loans, main, me, personnel, policies, recruitment, reports, routines,
+    from . import (analytics, attendance, auth, community, entries, evaluation, hr, leave, loans, main, me, personnel, policies, recruitment, reports, routines,
                    security, setup)
     app.before_request(auth.load_user)
 
@@ -102,7 +102,7 @@ def create_app(config: dict | None = None) -> Flask:
 
     app.jinja_env.globals["csrf_token"] = csrf_token
     app.jinja_env.globals["csrf"] = lambda: Markup(f'<input type="hidden" name="_csrf" value="{csrf_token()}">')
-    for mod in (auth, main, me, hr, leave, loans, evaluation, recruitment, attendance, policies, setup, personnel, entries, routines, security, reports):
+    for mod in (auth, main, me, hr, leave, loans, evaluation, recruitment, attendance, policies, community, analytics, setup, personnel, entries, routines, security, reports):
         app.register_blueprint(mod.bp)
 
     @app.context_processor

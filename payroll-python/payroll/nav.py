@@ -16,6 +16,8 @@ def nav_groups(perms: set[str]) -> list[dict]:
         {"id": "me", "label": "My space", "links": [
             link("My home", "me.home", "home", bool(me)),
             link("Approvals inbox", "hr.inbox", "inbox", bool(me) or has("leave_admin", "evaluation_admin", "documents_admin", "loans_admin", "recruitment_admin")),
+            link("Chat", "community.chat", "chat", bool(me)),
+            link("Community", "community.index", "megaphone", True),
             link("My profile", "me.profile", "user", bool(me)),
             link("My documents", "hr.my_documents", "file", bool(me)),
             link("Advances and loans", "loans.mine", "hand-coins", bool(me)),
@@ -55,6 +57,7 @@ def nav_groups(perms: set[str]) -> list[dict]:
             link("Dashboard", "main.dashboard", "dashboard", not staff_only),
             link("Switch company", "main.choose_company", "swap", not staff_only),
             link("Group companies", "main.group", "building", has("reports")),
+            link("HR analytics", "analytics.index", "chart", has("analytics")),
         ]},
         {"id": "people", "label": "People", "links": [
             link("Staff directory", "personnel.index", "users", has("employees", "employee_payroll")),
@@ -114,6 +117,9 @@ def nav_groups(perms: set[str]) -> list[dict]:
     for g in groups:
         g["links"] = [lk for lk in g["links"] if lk["show"]]
         for lk in g["links"]:
+            if lk["label"] == "Chat" and me:
+                from .community import unread_messages
+                lk["count"] = unread_messages(me["emp_no"])
             if lk["label"] == "Approvals inbox":
                 from .hr import inbox_items
                 lk["count"] = len(inbox_items())

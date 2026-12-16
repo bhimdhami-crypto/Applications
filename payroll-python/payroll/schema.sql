@@ -412,3 +412,25 @@ CREATE TABLE IF NOT EXISTS policy_acks (
     policy_id INTEGER NOT NULL REFERENCES policies(id) ON DELETE CASCADE, emp_no TEXT NOT NULL,
     acked_at TEXT NOT NULL, PRIMARY KEY (policy_id, emp_no)
 );
+
+-- Community: announcements with likes and comments; birthdays and work anniversaries come from the staff records.
+CREATE TABLE IF NOT EXISTS posts (
+    id INTEGER PRIMARY KEY, title TEXT, body TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'News',           -- News | Event | Notice | Welcome
+    pinned INTEGER NOT NULL DEFAULT 0, event_on TEXT,
+    author TEXT, author_no TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS post_likes (post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+    who TEXT NOT NULL, PRIMARY KEY (post_id, who));
+CREATE TABLE IF NOT EXISTS post_comments (
+    id INTEGER PRIMARY KEY, post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+    who TEXT NOT NULL, who_name TEXT, body TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+
+-- Chat: one-to-one messages between staff.
+CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY, sender TEXT NOT NULL, recipient TEXT NOT NULL, body TEXT NOT NULL,
+    sent_at TEXT NOT NULL DEFAULT (datetime('now','localtime')), read_at TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_msg_pair ON messages(recipient, sender);
