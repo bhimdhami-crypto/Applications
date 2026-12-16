@@ -300,3 +300,22 @@ CREATE TABLE IF NOT EXISTS goals (
     progress INTEGER NOT NULL DEFAULT 0, self_score INTEGER, manager_score INTEGER, self_note TEXT, manager_note TEXT,
     created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
+
+-- Staff documents and profile change requests
+CREATE TABLE IF NOT EXISTS staff_documents (
+    id INTEGER PRIMARY KEY, emp_no TEXT NOT NULL, doc_type TEXT NOT NULL, title TEXT,
+    file_name TEXT NOT NULL, stored TEXT NOT NULL, size_bytes INTEGER,
+    issued_on TEXT, expires_on TEXT,
+    status TEXT NOT NULL DEFAULT 'PENDING',      -- PENDING | VERIFIED | REJECTED
+    hr_only INTEGER NOT NULL DEFAULT 0,          -- hidden from the staff member
+    note TEXT, uploaded_by TEXT, verified_by TEXT, verified_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE INDEX IF NOT EXISTS ix_docs_emp ON staff_documents(emp_no);
+CREATE TABLE IF NOT EXISTS profile_changes (
+    id INTEGER PRIMARY KEY, emp_no TEXT NOT NULL, field TEXT NOT NULL, old_value TEXT, new_value TEXT,
+    reason TEXT, document_id INTEGER,
+    status TEXT NOT NULL DEFAULT 'PENDING',      -- PENDING | APPROVED | DECLINED | CANCELLED
+    decided_by TEXT, decided_at TEXT, note TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);

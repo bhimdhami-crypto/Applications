@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "hr/_doc.html" import change_badge %}
+{% block title %}Details change requests{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">People</div><h1>Details change requests</h1><p class="sub">Staff ask to change details only HR can change. Approving saves the new value to the staff record and the audit trail.</p></div></div>
+{% for c in pending %}<div class="card approval">
+  <div class="card-head"><h2><a href="{{ url_for('hr.staff_file', emp_no=c.emp_no) }}">{{ c.name|title }}</a> <span class="muted">{{ c.emp_no }}</span></h2>{{ change_badge(c.status) }}</div>
+  <dl class="kv"><dt>Detail</dt><dd>{{ fields.get(c.field, c.field) }}</dd><dt>Now</dt><dd>{{ display(c.field, c.old_value) or '(blank)' }}</dd>
+    <dt>Change to</dt><dd><strong>{{ display(c.field, c.new_value) }}</strong></dd>{% if c.reason %}<dt>Reason</dt><dd>{{ c.reason }}</dd>{% endif %}
+    {% if c.document_id %}<dt>Document</dt><dd><a href="{{ url_for('hr.document_file', doc_id=c.document_id) }}">{{ c.doc_name }}</a></dd>{% endif %}
+    <dt>Asked</dt><dd>{{ c.created_at }}</dd></dl>
+  <form method="post" class="decide">{{ csrf() }}<input type="hidden" name="id" value="{{ c.id }}"><input type="text" name="note" placeholder="Note (needed to decline)">
+    <button name="action" value="approve">Approve and save</button><button name="action" value="decline" class="secondary danger">Decline</button></form>
+</div>{% else %}<div class="card"><p class="muted" style="margin:0">No requests are waiting.</p></div>{% endfor %}
+<h2>Decided</h2>
+<div class="table-wrap"><table><tr><th>Staff</th><th>Detail</th><th>From</th><th>To</th><th>Status</th><th>By</th></tr>
+  {% for c in done %}<tr><td>{{ c.name|title }}</td><td>{{ fields.get(c.field, c.field) }}</td><td>{{ display(c.field, c.old_value) }}</td><td>{{ display(c.field, c.new_value) }}</td><td>{{ change_badge(c.status) }}</td><td class="muted">{{ c.decided_by or '' }} {{ c.decided_at or '' }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">None yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

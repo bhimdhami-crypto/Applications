@@ -24,6 +24,7 @@
   </div></div>
   {% endif %}{% endfor %}
   <div class="actions"><button>Save</button><a class="btn secondary" href="{{ url_for('personnel.index') }}">Back to the list</a>
+    {% if not is_new and 'documents_admin' in perms %}<a class="btn secondary" href="{{ url_for('hr.staff_file', emp_no=emp.emp_no) }}">Staff file</a>{% endif %}
     {% if not is_new and 'constant_entries' in perms %}<a class="btn secondary" href="{{ url_for('entries.entries', kind='constant', emp_no=emp.emp_no) }}">Pay entries</a>{% endif %}</div>
 </form>
 {% if not is_new %}

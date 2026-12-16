@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "hr/_doc.html" import doc_badge, change_badge %}
+{% from "leave/_macros.html" import status_badge, dates %}
+{% block title %}Staff file: {{ e.name|title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="person"><span class="avatar-lg">{{ e.name|initials }}</span>
+    <div><div class="eyebrow">Staff file</div><h1>{{ e.name|title }}</h1>
+      <p class="sub">{% for x in [e.designation, e.division or e.dept, e.location, 'Staff no ' ~ e.emp_no] if x %}{{ x }}{{ ' · ' if not loop.last }}{% endfor %}
+      {% if e.terminated %} <span class="badge error">Left {{ e.termination_date or '' }}</span>{% endif %}</p></div></div>
+  <div class="head-actions">{% if can('employees', 'employee_payroll') %}<a class="btn secondary" href="{{ url_for('personnel.edit', emp_no=e.emp_no) }}">Edit record</a>{% endif %}
+    {% if 'leave_admin' in perms %}<a class="btn secondary" href="{{ url_for('leave.staff', emp_no=e.emp_no) }}">Leave</a>{% endif %}</div>
+</div>
+<div class="grid-2">
+  <div class="card"><div class="card-head"><h2>Job</h2></div><dl class="kv">
+    <dt>Reports to</dt><dd>{{ e.manager_name|title if e.manager_name else 'Not set' }}</dd>
+    <dt>Employment type</dt><dd>{{ e.employment_type or e.category or '' }}</dd>
+    <dt>Date employed</dt><dd>{{ e.employment_date or '' }}</dd>
+    {% if e.confirmation_date %}<dt>Confirmed</dt><dd>{{ e.confirmation_date }}</dd>{% endif %}
+    {% if e.contract_end %}<dt>Contract ends</dt><dd>{{ e.contract_end }}{% if e.contract_end < today %} <span class="badge error">ended</span>{% endif %}</dd>{% endif %}
+    <dt>Work email</dt><dd>{{ e.official_email or '' }}</dd><dt>Mobile</dt><dd>{{ e.mobile or '' }}</dd>
+    <dt>Portal login</dt><dd>{% if login %}{{ login.code }} {% if login.active %}<span class="badge ok">On</span>{% else %}<span class="badge">Off</span>{% endif %}{% else %}None{% endif %}</dd>
+    {% if team %}<dt>Team</dt><dd>{% for t in team %}{{ t.name|title }}{{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
+  </dl></div>
+  <div class="card"><div class="card-head"><h2>Personal</h2></div><dl class="kv">
+    <dt>ID / passport</dt><dd>{{ e.id_no or '' }}{% if e.passport_no %} / {{ e.passport_no }}{% endif %}</dd>
+    <dt>KRA PIN</dt><dd>{{ e.pin_no or '' }}</dd><dt>NSSF / SHA</dt><dd>{{ e.nssf_no or '' }} / {{ e.nhif_no or '' }}</dd>
+    <dt>Date of birth</dt><dd>{{ e.date_of_birth or '' }}</dd><dt>Marital status</dt><dd>{{ e.marital_status or '' }}</dd>
+    <dt>Next of kin</dt><dd>{% for k in kin %}{{ k.name }} ({{ k.relationship }}{% if k.phone %}, {{ k.phone }}{% endif %}){% if k.is_beneficiary %} · beneficiary{% endif %}{{ '; ' if not loop.last }}{% else %}<span class="muted">None on file</span>{% endfor %}</dd>
+    {% for b in bal %}<dt>{{ b.kind.name }} {{ today[:4] }}</dt><dd>{{ b.available|days }} days left</dd>{% endfor %}
+  </dl></div>
+</div>
+<div class="grid-2-1">
+  <div class="card"><div class="card-head"><h2>Documents</h2></div>
+    <div class="table-wrap" style="margin:0"><table>
+      <tr><th>Document</th><th>File</th><th>Expires</th><th>Status</th><th></th></tr>
+      {% for d in docs %}<tr><td>{{ d.doc_type }}{% if d.title %}<div class="muted">{{ d.title }}</div>{% endif %}{% if d.hr_only %} <span class="badge">HR only</span>{% endif %}</td>
+        <td><a href="{{ url_for('hr.document_file', doc_id=d.id) }}">{{ d.file_name }}</a><div class="muted">{{ d.uploaded_by or '' }} {{ d.created_at[:10] }}</div></td><td>{{ d.expires_on or '' }}</td><td>{{ doc_badge(d, today) }}</td>
+        <td><form class="inline" method="post" onsubmit="return confirm('Delete this document for good?')">{{ csrf() }}<input type="hidden" name="action" value="delete_doc"><input type="hidden" name="id" value="{{ d.id }}"><button class="small danger">Delete</button></form></td></tr>
+      {% else %}<tr><td colspan="5" class="muted">No documents yet.</td></tr>{% endfor %}
+    </table></div>
+  </div>
+  <form class="card" method="post" enctype="multipart/form-data">{{ csrf() }}<input type="hidden" name="action" value="upload">
+    <div class="card-head"><h2>Add a document</h2></div>
+    <div class="form-stack">
+      <div><label class="req">Document</label><select name="doc_type">{% for t in doc_types %}<option>{{ t }}</option>{% endfor %}</select></div>
+      <div><label>Description</label><input type="text" name="title"></div>
+      <div class="form-grid" style="margin:0"><div><label>Issued</label><input type="date" name="issued_on"></div><div><label>Expires</label><input type="date" name="expires_on"></div></div>
+      <div><label class="req">File</label><input type="file" name="file" required></div>
+      <label class="check"><input type="checkbox" name="hr_only" value="1"> HR only (the staff member does not see it)</label>
+    </div>
+    <div class="actions"><button>Upload</button></div>
+  </form>
+</div>
+<div class="grid-2">
+  <div class="card"><div class="card-head"><h2>Recent leave</h2></div>
+    {% for r in leave %}<div class="row-line"><span>{{ r.kind_name }}, {{ dates(r) }} ({{ r.days|days }})</span>{{ status_badge(r.status) }}</div>
+    {% else %}<p class="muted" style="margin:0">None.</p>{% endfor %}</div>
+  <div class="card"><div class="card-head"><h2>Evaluations</h2></div>
+    {% for r in reviews %}<div class="row-line"><a href="{{ url_for('evaluation.review', rid=r.id) }}">{{ r.cycle_name }}</a><span>{% if r.final_score is not none %}<strong>{{ '%.2f'|format(r.final_score) }}</strong> {{ r.rating }}{% else %}{{ r.status|review_status }}{% endif %}</span></div>
+    {% else %}<p class="muted" style="margin:0">None.</p>{% endfor %}</div>
+</div>
+<div class="grid-2">
+  <div class="card"><div class="card-head"><h2>Details change requests</h2></div>
+    {% for c in changes %}<div class="row-line"><span>{{ fields.get(c.field, c.field) }}: {{ c.new_value }}</span>{{ change_badge(c.status) }}</div>
+    {% else %}<p class="muted" style="margin:0">None.</p>{% endfor %}</div>
+  <div class="card"><div class="card-head"><h2>History</h2></div>
+    {% for h in history %}<div class="row-line"><span>{{ h.action }}{% if h.detail %} <span class="muted">{{ h.detail[:60] }}</span>{% endif %}</span><span class="muted">{{ h.user or '' }} {{ h.at[:10] }}</span></div>
+    {% else %}<p class="muted" style="margin:0">Nothing recorded.</p>{% endfor %}</div>
+</div>
+{% endblock %}

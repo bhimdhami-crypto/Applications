@@ -44,7 +44,7 @@
         <button type="button" class="nav-group-head" aria-expanded="true"><span>{{ g.label }}</span>{{ icon('chevron-down', 'sm') }}</button>
         <div class="nav-items">
           {% for l in g.links %}
-          <a href="{{ l.href }}" class="nav-item{{ ' active' if l.active }}" title="{{ l.label }}" {% if l.active %}aria-current="page"{% endif %}>{{ icon(l.icon) }}<span class="label">{{ l.label }}</span></a>
+          <a href="{{ l.href }}" class="nav-item{{ ' active' if l.active }}" title="{{ l.label }}" {% if l.active %}aria-current="page"{% endif %}>{{ icon(l.icon) }}<span class="label">{{ l.label }}</span>{% if l.count %}<span class="nav-count">{{ l.count }}</span>{% endif %}</a>
           {% endfor %}
         </div>
       </div>

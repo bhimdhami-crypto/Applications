@@ -15,7 +15,9 @@ def nav_groups(perms: set[str]) -> list[dict]:
     groups = [
         {"id": "me", "label": "My space", "links": [
             link("My home", "me.home", "home", bool(me)),
+            link("Approvals inbox", "hr.inbox", "inbox", bool(me) or has("leave_admin", "evaluation_admin", "documents_admin")),
             link("My profile", "me.profile", "user", bool(me)),
+            link("My documents", "hr.my_documents", "file", bool(me)),
             link("My payslips", "me.payslips", "receipt", bool(me)),
             link("My tax card (P9A)", "me.p9a", "report", bool(me)),
             link("My leave", "leave.mine", "plane", bool(me)),
@@ -44,6 +46,8 @@ def nav_groups(perms: set[str]) -> list[dict]:
             link("Staff directory", "personnel.index", "users", has("employees", "employee_payroll")),
             link("Add staff member", "personnel.new", "user-plus", has("employees")),
             link("Reporting lines", "personnel.reporting", "network", has("employees")),
+            link("Staff documents", "hr.documents", "file", has("documents_admin")),
+            link("Details change requests", "hr.changes", "pen", has("documents_admin")),
             link("Import staff details", "personnel.import_staff", "upload", has("employees")),
         ]},
         {"id": "entries", "label": "Pay entries", "links": [
@@ -93,6 +97,10 @@ def nav_groups(perms: set[str]) -> list[dict]:
     ]
     for g in groups:
         g["links"] = [lk for lk in g["links"] if lk["show"]]
+        for lk in g["links"]:
+            if lk["label"] == "Approvals inbox":
+                from .hr import inbox_items
+                lk["count"] = len(inbox_items())
     groups = [g for g in groups if g["links"]]
 
     # The link that best matches this page is the active one (longest match wins)

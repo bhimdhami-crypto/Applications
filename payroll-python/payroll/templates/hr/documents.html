@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "hr/_doc.html" import doc_badge %}
+{% block title %}Staff documents{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">People</div><h1>Staff documents</h1><p class="sub">Check documents staff upload, and follow up documents that expire. Upload documents for a person from their staff file.</p></div></div>
+<div class="toolbar">
+  <a class="btn {{ '' if view == 'pending' else 'secondary' }}" href="{{ url_for('hr.documents', view='pending') }}">To check ({{ counts.pending }})</a>
+  <a class="btn {{ '' if view == 'expiring' else 'secondary' }}" href="{{ url_for('hr.documents', view='expiring') }}">Expired or expiring in 60 days ({{ counts.expiring }})</a>
+  <a class="btn {{ '' if view == 'all' else 'secondary' }}" href="{{ url_for('hr.documents', view='all') }}">All</a>
+  {% if view == 'all' %}<form method="get" style="display:flex;gap:.5rem"><input type="hidden" name="view" value="all"><input type="search" name="q" value="{{ q }}" placeholder="Name, staff no or type"><button class="secondary">Search</button></form>{% endif %}
+</div>
+<div class="table-wrap"><table>
+  <tr><th>Staff</th><th>Document</th><th>File</th><th>Issued</th><th>Expires</th><th>Status</th><th>{% if view == 'pending' %}Decide{% endif %}</th></tr>
+  {% for d in rows %}<tr><td><a href="{{ url_for('hr.staff_file', emp_no=d.emp_no) }}">{{ d.name|title }}</a> <span class="muted">{{ d.emp_no }}</span></td>
+    <td>{{ d.doc_type }}{% if d.title %}<div class="muted">{{ d.title }}</div>{% endif %}{% if d.hr_only %} <span class="badge">HR only</span>{% endif %}</td>
+    <td><a href="{{ url_for('hr.document_file', doc_id=d.id) }}">{{ d.file_name }}</a></td><td>{{ d.issued_on or '' }}</td><td>{{ d.expires_on or '' }}</td><td>{{ doc_badge(d, today) }}</td>
+    <td>{% if d.status == 'PENDING' %}<form class="decide" method="post" style="margin:0">{{ csrf() }}<input type="hidden" name="id" value="{{ d.id }}"><input type="text" name="note" placeholder="Note"><button name="action" value="verify" class="small">Checked</button><button name="action" value="reject" class="small secondary danger">Reject</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">Nothing here.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Approvals inbox{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Inbox</div><h1>Approvals inbox</h1><p class="sub">Everything waiting for you to decide, oldest first.</p></div></div>
+<div class="card" style="padding:0">
+  {% for it in items %}<a class="inbox-row" href="{{ it.href }}"><span class="kpi-icon">{{ icon(it.icon) }}</span>
+    <span class="inbox-main"><span><strong>{{ it.who|title }}</strong> · {{ it.kind }}</span><span class="muted">{{ it.what }}</span></span>
+    <span class="badge {{ 'info' if it.stage == 'HR' else 'warn' }}">{{ it.stage }}</span><span class="muted inbox-at">{{ (it.at or '')[:10] }}</span></a>
+  {% else %}<p class="muted" style="padding:1.25rem;margin:0">Nothing is waiting for you.</p>{% endfor %}
+</div>
+{% endblock %}
