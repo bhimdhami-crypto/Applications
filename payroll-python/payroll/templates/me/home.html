@@ -10,7 +10,9 @@
 {% if waiting %}<div class="note"><a href="{{ url_for('leave.approvals') }}"><strong>{{ waiting }} leave request{{ 's' if waiting > 1 }}</strong> waiting for your approval.</a></div>{% endif %}
 {% if review and (review.status == 'SELF_REVIEW' or (review.status == 'COMPLETED' and not review.ack_at)) %}<div class="note"><a href="{{ url_for('evaluation.review', rid=review.id) }}"><strong>{{ review.name }}</strong>: {% if review.status == 'SELF_REVIEW' %}set your goals and send your self review{% if review.self_due %} by {{ review.self_due }}{% endif %}{% else %}your review is complete; read and acknowledge it{% endif %}.</a></div>{% endif %}
 {% if to_rate %}<div class="note"><a href="{{ url_for('evaluation.team') }}"><strong>{{ to_rate }} team review{{ 's' if to_rate > 1 }}</strong> waiting for your rating.</a></div>{% endif %}
+{% if unread_policies %}<div class="note"><a href="{{ url_for('policies.index') }}"><strong>{{ unread_policies }} polic{{ 'ies' if unread_policies > 1 else 'y' }}</strong> to read and acknowledge.</a></div>{% endif %}
 <div class="quick">
+  <a href="{{ url_for('attendance.mine') }}">{{ icon('clock') }} {% if att and att.time_in %}Clocked in {{ att.time_in }}{% if att.time_out %}, out {{ att.time_out }}{% endif %}{% else %}Clock in{% endif %}</a>
   <a href="{{ url_for('leave.mine') }}#apply">{{ icon('plane') }} Apply for leave</a>
   <a href="{{ url_for('evaluation.mine') }}">{{ icon('star') }} My evaluation</a>
   <a href="{{ url_for('me.payslips') }}">{{ icon('receipt') }} My payslips</a>

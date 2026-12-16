@@ -425,3 +425,11 @@ textarea { width: 100%; }
 .form-grid .btn-cell { align-self: end; }
 .interview-head { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
 .interview-head .badge { margin-left: auto; }
+
+/* Attendance */
+tr.muted-row td { color: var(--text-3); background: var(--surface-2); }
+button.big { width: 100%; min-height: 52px; font-size: 1.05rem; }
+.clock p { margin: 0 0 1rem; }
+.neg { color: var(--danger-ink); font-weight: 600; }
+table.att input { min-height: 32px; padding: 0.25rem 0.5rem; margin: 0; }
+table.att input[type=time] { width: 120px; }

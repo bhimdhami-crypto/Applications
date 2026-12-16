@@ -77,6 +77,7 @@ def ensure_leave(conn: sqlite3.Connection):
     if not conn.execute("SELECT 1 FROM leave_kinds LIMIT 1").fetchone():
         conn.executemany(f"INSERT INTO leave_kinds ({KIND_COLS}) VALUES ({','.join('?' * 13)})", DEFAULT_KINDS)
     conn.execute("INSERT OR IGNORE INTO leave_settings (id, days_divisor) VALUES (1, 22)")
+    conn.execute("INSERT OR IGNORE INTO attendance_settings (id) VALUES (1)")
     if not conn.execute("SELECT 1 FROM loan_products LIMIT 1").fetchone():
         conn.executemany("INSERT INTO loan_products (code, name, kind, max_months, max_times_gross, max_share_net, "
                          "every_months, note, sort) VALUES (?,?,?,?,?,?,?,?,?)", [

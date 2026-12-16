@@ -386,3 +386,29 @@ CREATE TABLE IF NOT EXISTS onboarding_tasks (
     due_on TEXT, done_at TEXT, done_by TEXT, sort INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS ix_onb_emp ON onboarding_tasks(emp_no);
+
+-- Attendance: staff clock in and out; HR keeps the register and corrects it.
+CREATE TABLE IF NOT EXISTS attendance (
+    id INTEGER PRIMARY KEY, emp_no TEXT NOT NULL, day TEXT NOT NULL,
+    time_in TEXT, time_out TEXT,                 -- HH:MM
+    source TEXT NOT NULL DEFAULT 'Self',         -- Self | HR
+    note TEXT, edited_by TEXT, edited_at TEXT,
+    UNIQUE (emp_no, day)
+);
+CREATE TABLE IF NOT EXISTS attendance_settings (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    start_time TEXT NOT NULL DEFAULT '08:00', end_time TEXT NOT NULL DEFAULT '17:00',
+    grace_minutes INTEGER NOT NULL DEFAULT 15, saturday INTEGER NOT NULL DEFAULT 0
+);
+
+-- Policies: HR publishes, staff read and acknowledge.
+CREATE TABLE IF NOT EXISTS policies (
+    id INTEGER PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL DEFAULT 'General',
+    version TEXT, summary TEXT, file_name TEXT, stored TEXT,
+    needs_ack INTEGER NOT NULL DEFAULT 1, active INTEGER NOT NULL DEFAULT 1,
+    published_by TEXT, published_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS policy_acks (
+    policy_id INTEGER NOT NULL REFERENCES policies(id) ON DELETE CASCADE, emp_no TEXT NOT NULL,
+    acked_at TEXT NOT NULL, PRIMARY KEY (policy_id, emp_no)
+);

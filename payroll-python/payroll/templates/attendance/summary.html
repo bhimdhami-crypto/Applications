@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Attendance summary{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Attendance</div><h1>Attendance summary, {{ first.strftime('%B %Y') }}</h1>
+  <p class="sub">{{ working }} working days so far this month, after weekends and public holidays.</p></div>
+  <div class="head-actions"><a class="btn secondary" href="{{ url_for('attendance.summary', month=prev) }}">Previous</a><a class="btn secondary" href="{{ url_for('attendance.summary', month=next) }}">Next</a>
+    <a class="btn" href="{{ url_for('attendance.summary', month=first.strftime('%Y-%m'), format='csv') }}">Download CSV</a></div></div>
+<div class="table-wrap"><table>
+  <tr><th>Staff</th><th>Department</th><th class="n">Present</th><th class="n">Of which late</th><th class="n">Absent</th><th class="n">On leave</th><th class="n">Hours</th></tr>
+  {% for r in rows %}<tr><td>{{ r.e.name|title }} <span class="muted">{{ r.e.emp_no }}</span></td><td>{{ r.e.dept or '' }}</td><td class="n">{{ r.Present + r.Late }}</td>
+    <td class="n">{{ r.Late or '' }}</td><td class="n">{% if r.Absent %}<span class="neg">{{ r.Absent }}</span>{% endif %}</td><td class="n">{{ r.Leave or '' }}</td><td class="n">{{ r.hours or '' }}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">No staff.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

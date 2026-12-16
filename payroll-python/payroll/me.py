@@ -50,7 +50,9 @@ def home():
                  "WHERE r.emp_no = ? AND c.status = 'OPEN' ORDER BY c.id DESC LIMIT 1", (me["emp_no"],))
     to_rate = one("SELECT COUNT(*) n FROM reviews r JOIN review_cycles c ON c.id = r.cycle_id WHERE c.status = 'OPEN' "
                   "AND r.reviewer_no = ? AND r.status = 'MANAGER_REVIEW'", (me["emp_no"],))["n"]
-    return render_template("me/home.html", emp=emp, last=last, kin=kin, team=team, leave=leave, waiting=waiting,
+    from .policies import unread_count
+    att = one("SELECT * FROM attendance WHERE emp_no = ? AND day = ?", (me["emp_no"], date.today().isoformat()))
+    return render_template("me/home.html", unread_policies=unread_count(me["emp_no"]), att=att, emp=emp, last=last, kin=kin, team=team, leave=leave, waiting=waiting,
                            upcoming=upcoming, review=review, to_rate=to_rate)
 
 
