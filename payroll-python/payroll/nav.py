@@ -22,6 +22,11 @@ def nav_groups(perms: set[str]) -> list[dict]:
             link("My team", "me.team", "users", has_team),
             link("Leave approvals", "leave.approvals", "check", has_team or has("leave_admin")),
             link("Team calendar", "leave.team_calendar", "calendar", bool(me) or has("leave_admin")),
+            link("My evaluation", "evaluation.mine", "star", bool(me)),
+            link("Team reviews", "evaluation.team", "target", has_team),
+        ]},
+        {"id": "evaluation", "label": "Evaluation", "links": [
+            link("Review cycles", "evaluation.cycles", "star", has("evaluation_admin")),
         ]},
         {"id": "leave", "label": "Leave", "links": [
             link("Leave requests", "leave.requests", "plane", has("leave_admin")),

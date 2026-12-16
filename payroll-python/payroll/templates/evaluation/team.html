@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "evaluation/_macros.html" import status_badge, score %}
+{% block title %}Team reviews{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Evaluation</div><h1>Team reviews</h1><p class="sub">Reviews of the staff who report to you in open review cycles. Rate them once they send their self review, or skip it for staff without a login.</p></div></div>
+<div class="table-wrap"><table>
+  <tr><th>Staff</th><th>Review</th><th>Status</th><th class="n">Score</th><th>Due</th><th></th></tr>
+  {% for r in rows %}<tr><td>{{ r.name|title }} <span class="muted">{{ r.emp_no }}{% if r.designation %} · {{ r.designation }}{% endif %}</span></td><td>{{ r.cycle_name }}</td><td>{{ status_badge(r) }}</td>
+    <td class="n">{{ score(r.final_score) }}</td><td>{{ r.manager_due or '' }}</td>
+    <td><a class="btn small {{ '' if r.status == 'MANAGER_REVIEW' else 'secondary' }}" href="{{ url_for('evaluation.review', rid=r.id) }}">{{ 'Review now' if r.status == 'MANAGER_REVIEW' else 'Open' }}</a></td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No reviews for your team right now.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

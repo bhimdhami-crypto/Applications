@@ -264,3 +264,39 @@ CREATE TABLE IF NOT EXISTS leave_payroll (
 CREATE TABLE IF NOT EXISTS leave_settings (
     id INTEGER PRIMARY KEY CHECK (id = 1), deduction_ed INTEGER, days_divisor REAL NOT NULL DEFAULT 22
 );
+
+-- Evaluation (performance reviews)
+CREATE TABLE IF NOT EXISTS review_cycles (
+    id INTEGER PRIMARY KEY, name TEXT NOT NULL, period_start TEXT NOT NULL, period_end TEXT NOT NULL,
+    self_due TEXT, manager_due TEXT,
+    goals_weight REAL NOT NULL DEFAULT 50,          -- % of the final score from goals; the rest from the competencies
+    status TEXT NOT NULL DEFAULT 'OPEN',            -- OPEN | CLOSED
+    created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')), closed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS review_criteria (
+    id INTEGER PRIMARY KEY, cycle_id INTEGER NOT NULL REFERENCES review_cycles(id) ON DELETE CASCADE,
+    title TEXT NOT NULL, description TEXT, weight REAL NOT NULL DEFAULT 1, sort INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS reviews (
+    id INTEGER PRIMARY KEY, cycle_id INTEGER NOT NULL REFERENCES review_cycles(id) ON DELETE CASCADE,
+    emp_no TEXT NOT NULL, reviewer_no TEXT,
+    status TEXT NOT NULL DEFAULT 'SELF_REVIEW',     -- SELF_REVIEW | MANAGER_REVIEW | COMPLETED
+    self_comments TEXT, self_submitted_at TEXT, self_skipped_by TEXT,
+    strengths TEXT, improvements TEXT, development_plan TEXT, recommendation TEXT, manager_comments TEXT,
+    manager_by TEXT, completed_at TEXT,
+    competency_score REAL, goals_score REAL, final_score REAL, rating TEXT,
+    ack_at TEXT, ack_comments TEXT, hr_comments TEXT,
+    UNIQUE (cycle_id, emp_no)
+);
+CREATE TABLE IF NOT EXISTS review_scores (
+    review_id INTEGER NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
+    criterion_id INTEGER NOT NULL REFERENCES review_criteria(id) ON DELETE CASCADE,
+    self_score INTEGER, manager_score INTEGER, self_note TEXT, manager_note TEXT,
+    PRIMARY KEY (review_id, criterion_id)
+);
+CREATE TABLE IF NOT EXISTS goals (
+    id INTEGER PRIMARY KEY, review_id INTEGER NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
+    title TEXT NOT NULL, measure TEXT, weight REAL NOT NULL DEFAULT 0, due_on TEXT,
+    progress INTEGER NOT NULL DEFAULT 0, self_score INTEGER, manager_score INTEGER, self_note TEXT, manager_note TEXT,
+    created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);

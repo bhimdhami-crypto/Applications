@@ -46,8 +46,12 @@ def home():
     upcoming = all_("SELECT r.*, k.name kind_name FROM leave_requests r JOIN leave_kinds k ON k.code = r.kind "
                     "WHERE r.emp_no = ? AND r.status IN ('PENDING_MANAGER','PENDING_HR','APPROVED') AND r.end_date >= ? "
                     "ORDER BY r.start_date LIMIT 3", (me["emp_no"], date.today().isoformat()))
+    review = one("SELECT r.id, r.status, r.ack_at, c.name, c.self_due FROM reviews r JOIN review_cycles c ON c.id = r.cycle_id "
+                 "WHERE r.emp_no = ? AND c.status = 'OPEN' ORDER BY c.id DESC LIMIT 1", (me["emp_no"],))
+    to_rate = one("SELECT COUNT(*) n FROM reviews r JOIN review_cycles c ON c.id = r.cycle_id WHERE c.status = 'OPEN' "
+                  "AND r.reviewer_no = ? AND r.status = 'MANAGER_REVIEW'", (me["emp_no"],))["n"]
     return render_template("me/home.html", emp=emp, last=last, kin=kin, team=team, leave=leave, waiting=waiting,
-                           upcoming=upcoming)
+                           upcoming=upcoming, review=review, to_rate=to_rate)
 
 
 @bp.route("/profile", methods=["GET", "POST"])

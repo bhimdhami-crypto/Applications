@@ -379,3 +379,10 @@ td.wrap { white-space: normal; }
 .lday { display: inline-block; width: 20px; height: 20px; line-height: 20px; border-radius: 5px; background: var(--accent); color: #fff; font-weight: 650; }
 .lday.pend { background: repeating-linear-gradient(45deg, var(--warn) 0 4px, color-mix(in srgb, var(--warn) 60%, transparent) 4px 8px); }
 .approval .kv { grid-template-columns: 150px 1fr; }
+
+/* Evaluation */
+.review-table td { vertical-align: top; }
+.review-table .score-pick { min-width: 200px; margin-bottom: 0.3rem; display: block; }
+.review-table input[type=text] { width: 100%; min-width: 180px; }
+.sticky-actions { position: sticky; bottom: 0; background: var(--bg); padding: 0.75rem 0; z-index: 2; }
+textarea { width: 100%; }

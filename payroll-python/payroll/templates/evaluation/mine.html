@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "evaluation/_macros.html" import status_badge, score %}
+{% block title %}My evaluation{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">My space</div><h1>My evaluation</h1><p class="sub">Your performance reviews. When HR opens a review, set your goals, rate yourself and send it to your manager.</p></div></div>
+<div class="table-wrap"><table>
+  <tr><th>Review</th><th>Period</th><th>Status</th><th class="n">Score</th><th>Rating</th><th></th></tr>
+  {% for r in rows %}<tr><td>{{ r.cycle_name }}</td><td>{{ r.period_start }} to {{ r.period_end }}</td><td>{{ status_badge(r) }}</td>
+    <td class="n">{{ score(r.final_score) if r.status == 'COMPLETED' else '' }}</td><td>{{ r.rating if r.status == 'COMPLETED' else '' }}</td>
+    <td><a href="{{ url_for('evaluation.review', rid=r.id) }}">Open</a></td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No reviews yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

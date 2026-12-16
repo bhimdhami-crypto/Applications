@@ -8,8 +8,11 @@
       <p class="sub">{% for x in [emp.designation or emp.pos, emp.location, 'Staff no ' ~ emp.emp_no] if x %}{{ x }}{{ ' · ' if not loop.last }}{% endfor %}</p></div></div>
 </div>
 {% if waiting %}<div class="note"><a href="{{ url_for('leave.approvals') }}"><strong>{{ waiting }} leave request{{ 's' if waiting > 1 }}</strong> waiting for your approval.</a></div>{% endif %}
+{% if review and (review.status == 'SELF_REVIEW' or (review.status == 'COMPLETED' and not review.ack_at)) %}<div class="note"><a href="{{ url_for('evaluation.review', rid=review.id) }}"><strong>{{ review.name }}</strong>: {% if review.status == 'SELF_REVIEW' %}set your goals and send your self review{% if review.self_due %} by {{ review.self_due }}{% endif %}{% else %}your review is complete; read and acknowledge it{% endif %}.</a></div>{% endif %}
+{% if to_rate %}<div class="note"><a href="{{ url_for('evaluation.team') }}"><strong>{{ to_rate }} team review{{ 's' if to_rate > 1 }}</strong> waiting for your rating.</a></div>{% endif %}
 <div class="quick">
   <a href="{{ url_for('leave.mine') }}#apply">{{ icon('plane') }} Apply for leave</a>
+  <a href="{{ url_for('evaluation.mine') }}">{{ icon('star') }} My evaluation</a>
   <a href="{{ url_for('me.payslips') }}">{{ icon('receipt') }} My payslips</a>
   <a href="{{ url_for('me.p9a') }}">{{ icon('report') }} My tax card (P9A)</a>
   <a href="{{ url_for('me.profile') }}">{{ icon('user') }} My profile</a>
