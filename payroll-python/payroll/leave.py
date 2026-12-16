@@ -77,7 +77,7 @@ def _save_document(req_id: int, f) -> str | None:
     if size > DOC_MAX:
         flash("The document is larger than 5 MB.", "error")
         return None
-    folder = Path(current_app.instance_path) / "uploads" / "leave" / current_company()["code"]
+    folder = Path(current_app.config["UPLOAD_DIR"]) / "leave" / current_company()["code"]
     folder.mkdir(parents=True, exist_ok=True)
     name = f"{req_id}_{secure_filename(f.filename) or 'document' + ext}"
     f.save(folder / name)
@@ -200,7 +200,7 @@ def document(req_id):
     r = _request(req_id)
     if not _can_see(r) or not r["document"]:
         abort(404)
-    path = Path(current_app.instance_path) / "uploads" / "leave" / current_company()["code"] / r["document"]
+    path = Path(current_app.config["UPLOAD_DIR"]) / "leave" / current_company()["code"] / r["document"]
     if not path.is_file():
         abort(404)
     return send_file(path, download_name=r["document"].split("_", 1)[-1])

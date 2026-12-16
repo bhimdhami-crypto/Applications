@@ -43,6 +43,14 @@ def create_app(config: dict | None = None) -> Flask:
         app.config["COMPANIES"] = [{"code": "MAIN", "name": "", "db": single, "path": single}]
     else:
         app.config["COMPANIES"] = companies.load_registry(instance, app.config.get("COMPANY_DIR"))
+    # Uploaded files sit next to the data they belong to: the test copy and tests never write into the real folder.
+    if not app.config.get("UPLOAD_DIR"):
+        if single:
+            app.config["UPLOAD_DIR"] = str(Path(single).resolve().parent / "uploads")
+        elif app.config.get("COMPANY_DIR"):
+            app.config["UPLOAD_DIR"] = str(Path(app.config["COMPANY_DIR"]) / "uploads")
+        else:
+            app.config["UPLOAD_DIR"] = str(instance / "uploads")
     app.teardown_appcontext(dbmod.close_db)
 
     from . import auth, entries, evaluation, hr, leave, main, me, personnel, reports, routines, security, setup

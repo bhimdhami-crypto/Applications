@@ -72,3 +72,10 @@ def test_documents_changes_inbox(app):
     m = app.test_client()
     first_sign_in(m, "001")
     assert "Annual leave, 2 days" in m.get("/hr/inbox").get_data(as_text=True)
+
+
+def test_uploads_stay_with_their_data(tmp_path):
+    app = create_app({"DATABASE": str(tmp_path / "t.sqlite"), "TESTING": True})
+    assert app.config["UPLOAD_DIR"] == str((tmp_path / "uploads").resolve())
+    test_copy = create_app({"COMPANY_DIR": str(tmp_path / "test-data"), "TESTING": True})
+    assert test_copy.config["UPLOAD_DIR"] == str(tmp_path / "test-data" / "uploads")

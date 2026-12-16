@@ -44,7 +44,7 @@ def _now() -> str:
 
 
 def _folder() -> Path:
-    p = Path(current_app.instance_path) / "uploads" / "documents" / current_company()["code"]
+    p = Path(current_app.config["UPLOAD_DIR"]) / "documents" / current_company()["code"]
     p.mkdir(parents=True, exist_ok=True)
     return p
 
