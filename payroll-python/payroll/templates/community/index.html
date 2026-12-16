@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Community{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Company</div><h1>Community</h1>
+  <p class="sub">News and events from HR, birthdays, work anniversaries and new colleagues.</p></div></div>
+<div class="grid-2-1">
+  <div>
+    {% if admin %}<form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="post">
+      <div class="card-head"><h2>Post an announcement</h2></div>
+      <div class="form-grid">
+        <div><label>Title</label><input type="text" name="title"></div>
+        <div><label>Kind</label><select name="kind">{% for k in kinds %}<option>{{ k }}</option>{% endfor %}</select></div>
+        <div><label>Event date</label><input type="date" name="event_on"></div>
+        <label class="check"><input type="checkbox" name="pinned" value="1"> Pin to the top</label>
+        <div class="wide"><label class="req">Message</label><textarea name="body" rows="3" required></textarea></div>
+      </div><div class="actions"><button>Post</button></div></form>{% endif %}
+    {% for p in posts %}<article class="card post" id="p{{ p.id }}">
+      <div class="post-head"><span class="avatar">{{ p.author|initials }}</span><div><strong>{{ p.author }}</strong><div class="muted">{{ p.created_at[:16] }} · {{ p.kind }}{% if p.event_on %} on {{ p.event_on }}{% endif %}</div></div>
+        {% if p.pinned %}<span class="badge info">Pinned</span>{% endif %}
+        {% if admin %}<form class="inline post-admin" method="post">{{ csrf() }}<input type="hidden" name="id" value="{{ p.id }}"><button class="small secondary" name="action" value="pin">{{ 'Unpin' if p.pinned else 'Pin' }}</button><button class="small danger" name="action" value="delete_post" onclick="return confirm('Delete this post?')">Delete</button></form>{% endif %}</div>
+      {% if p.title %}<h2 class="post-title">{{ p.title }}</h2>{% endif %}
+      <div class="pre">{{ p.body }}</div>
+      <div class="post-actions"><form class="inline" method="post">{{ csrf() }}<input type="hidden" name="action" value="like"><input type="hidden" name="id" value="{{ p.id }}"><button class="small {{ '' if p.liked else 'secondary' }}">{{ icon('star', 'sm') }} {{ 'Liked' if p.liked else 'Like' }}{% if p.likes %} · {{ p.likes }}{% endif %}</button></form>
+        <span class="muted">{{ comments.get(p.id, [])|length }} comment{{ 's' if comments.get(p.id, [])|length != 1 }}</span></div>
+      <div class="comments">{% for cm in comments.get(p.id, []) %}<div class="comment"><strong>{{ cm.who_name }}</strong> <span class="muted">{{ cm.created_at[:16] }}</span>
+          {% if cm.who == who or admin %}<form class="inline" method="post">{{ csrf() }}<input type="hidden" name="action" value="delete_comment"><input type="hidden" name="id" value="{{ cm.id }}"><button class="link-btn">Remove</button></form>{% endif %}<div class="pre">{{ cm.body }}</div></div>{% endfor %}
+        <form method="post" class="decide">{{ csrf() }}<input type="hidden" name="action" value="comment"><input type="hidden" name="id" value="{{ p.id }}"><input type="text" name="body" placeholder="Write a comment" required><button class="small secondary">Send</button></form></div>
+    </article>{% else %}<div class="card"><p class="muted" style="margin:0">No announcements yet.</p></div>{% endfor %}
+  </div>
+  <div>
+    <div class="card"><div class="card-head"><h2>Birthdays in {{ c.today.strftime('%B') }}</h2></div>
+      {% for b in c.births %}<div class="person-row{{ ' today' if b.day == c.today.day }}"><span class="avatar">{{ b.name|initials }}</span><span>{{ b.name|title }}<span class="muted">{{ b.designation or '' }}</span></span><span class="muted">{{ 'Today' if b.day == c.today.day else b.day ~ ' ' ~ c.today.strftime('%b') }}</span></div>
+      {% else %}<p class="muted">None this month.</p>{% endfor %}</div>
+    <div class="card"><div class="card-head"><h2>Work anniversaries</h2></div>
+      {% for b in c.years %}<div class="person-row{{ ' today' if b.day == c.today.day }}"><span class="avatar">{{ b.name|initials }}</span><span>{{ b.name|title }}<span class="muted">{{ b.n }} year{{ 's' if b.n > 1 }}</span></span><span class="muted">{{ b.day }} {{ c.today.strftime('%b') }}</span></div>
+      {% else %}<p class="muted">None this month.</p>{% endfor %}</div>
+    <div class="card"><div class="card-head"><h2>New colleagues</h2></div>
+      {% for b in c.new %}<div class="person-row"><span class="avatar">{{ b.name|initials }}</span><span>{{ b.name|title }}<span class="muted">{{ b.designation or '' }}</span></span><span class="muted">{{ b.d }}</span></div>
+      {% else %}<p class="muted">No one joined in the last two months.</p>{% endfor %}</div>
+    {% if events %}<div class="card"><div class="card-head"><h2>Coming up</h2></div>
+      {% for e in events %}<div class="person-row"><span class="avatar">{{ icon('calendar', 'sm') }}</span><span>{{ e.title or e.body|truncate(40) }}</span><span class="muted">{{ e.event_on }}</span></div>{% endfor %}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

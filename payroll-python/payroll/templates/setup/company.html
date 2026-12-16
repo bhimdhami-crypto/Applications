@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Company details{% endblock %}
+{% block content %}
+<h1>Company details</h1>
+<p class="sub">Shown on payslips and statutory returns.</p>
+<form class="card" method="post">{{ csrf() }}
+  <div class="form-grid">
+  {% for k, label in fields %}<div><label {% if k == 'name' %}class="req"{% endif %}>{{ label }}</label><input type="text" name="{{ k }}" value="{{ row[k] or '' }}"></div>{% endfor %}
+  </div>
+  <div class="actions"><button>Save</button></div>
+</form>
+{% endblock %}

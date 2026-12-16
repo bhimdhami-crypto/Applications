@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "evaluation/_macros.html" import status_badge, score, pick, shown %}
+{% block title %}Review: {{ r.name|title }}{% endblock %}
+{% set show_self = role.mine or r.status != 'SELF_REVIEW' %}
+{% set show_mgr = not role.mine or r.status == 'COMPLETED' %}
+{% set editing = role.self_edit or role.manager_edit %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">{{ r.cycle_name }}</div><h1>{{ r.name|title }}</h1>
+  <p class="sub">{% for x in [r.designation, r.division, 'Staff no ' ~ r.emp_no] if x %}{{ x }}{{ ' · ' if not loop.last }}{% endfor %}<br>
+    Period {{ r.period_start }} to {{ r.period_end }} · reviewer {{ r.reviewer_name|title if r.reviewer_name else 'HR' }} · {{ status_badge(r) }}
+    {% if r.cycle_status != 'OPEN' %}<span class="badge">Cycle closed</span>{% endif %}</p></div>
+  <div class="head-actions">{% if role.mine %}<a class="btn secondary" href="{{ url_for('evaluation.mine', list=1) }}">All my reviews</a>{% endif %}<button type="button" class="secondary" onclick="window.print()">Print</button></div></div>
+
+{% if role.self_edit %}<div class="note">Set your goals for the period (weights adding up to 100%), rate yourself on each goal and competency from 1 to 5, then <strong>Send to {{ 'my manager' if r.reviewer_no else 'HR' }}</strong>.{% if r.self_due %} Due {{ r.self_due }}.{% endif %}</div>{% endif %}
+{% if role.skip_self %}<div class="note">Waiting for {{ r.name.split()[0]|title }}'s self review. If they have no login, you can
+  <form class="inline" method="post">{{ csrf() }}<input type="hidden" name="action" value="skip_self"><button class="small secondary">skip the self review and rate now</button></form></div>{% endif %}
+{% if role.manager_edit %}<div class="note">Rate each goal and competency from 1 to 5, write your comments and recommendation, then <strong>Complete review</strong>.{% if r.manager_due %} Due {{ r.manager_due }}.{% endif %}</div>{% endif %}
+
+{% if show_mgr and r.final_score is not none %}
+<div class="grid">
+  <div class="kpi"><div class="kpi-top">Final score</div><div class="kpi-value">{{ score(r.final_score) }}<small>/ 5</small></div><div class="kpi-note">{{ r.rating }}</div></div>
+  <div class="kpi"><div class="kpi-top">Goals</div><div class="kpi-value">{{ score(r.goals_score) }}</div><div class="kpi-note">{{ '%g'|format(r.goals_weight) }}% of the score{% if r.goals_score is none %} (no goals rated){% endif %}</div></div>
+  <div class="kpi"><div class="kpi-top">Competencies</div><div class="kpi-value">{{ score(r.competency_score) }}</div><div class="kpi-note">{{ '%g'|format(100 - r.goals_weight) }}% of the score</div></div>
+  {% if r.recommendation %}<div class="kpi"><div class="kpi-top">Recommendation</div><div class="kpi-value" style="font-size:1.1rem">{{ r.recommendation }}</div></div>{% endif %}
+</div>{% endif %}
+
+<form method="post" id="rv">{{ csrf() }}
+<div class="card">
+  <div class="card-head"><h2>Goals</h2>{% if goals %}<span class="{{ 'badge ok' if (goal_total - 100)|abs < 0.01 else 'badge warn' }}">Weights {{ '%g'|format(goal_total) }}%</span>{% endif %}</div>
+  <div class="table-wrap" style="margin:0"><table class="review-table">
+    <tr><th>Goal and measure</th><th class="n">Weight</th><th>Due</th><th>Progress</th>{% if show_self %}<th>Self rating</th>{% endif %}{% if show_mgr %}<th>Manager rating</th>{% endif %}<th></th></tr>
+    {% for gl in goals %}<tr>
+      <td><strong>{{ gl.title }}</strong>{% if gl.measure %}<div class="muted">{{ gl.measure }}</div>{% endif %}</td>
+      <td class="n">{{ '%g'|format(gl.weight) }}%</td><td>{{ gl.due_on or '' }}</td>
+      <td>{% if role.self_edit %}<span style="white-space:nowrap"><input type="number" name="gp{{ gl.id }}" value="{{ gl.progress }}" min="0" max="100" style="width:80px;display:inline-block"> %</span>{% else %}{{ gl.progress }}%{% endif %}</td>
+      {% if show_self %}<td>{% if role.self_edit %}{{ pick('g' ~ gl.id, gl.self_score, scale) }}<input type="text" name="gn{{ gl.id }}" value="{{ gl.self_note or '' }}" placeholder="What you achieved">{% else %}{{ shown(gl.self_score, scale) }}{% if gl.self_note %}<div class="muted">{{ gl.self_note }}</div>{% endif %}{% endif %}</td>{% endif %}
+      {% if show_mgr %}<td>{% if role.manager_edit %}{{ pick('mg' ~ gl.id, gl.manager_score, scale) }}<input type="text" name="mgn{{ gl.id }}" value="{{ gl.manager_note or '' }}" placeholder="Comment">{% else %}{{ shown(gl.manager_score, scale) }}{% if gl.manager_note %}<div class="muted">{{ gl.manager_note }}</div>{% endif %}{% endif %}</td>{% endif %}
+      <td>{% if role.goals_edit %}<button class="small danger" form="dg{{ gl.id }}">Remove</button>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="7" class="muted">No goals yet{% if role.goals_edit %}: add them below{% endif %}.</td></tr>{% endfor %}
+  </table></div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Competencies</h2></div>
+  <div class="table-wrap" style="margin:0"><table class="review-table">
+    <tr><th>Competency</th>{% if show_self %}<th>Self rating</th>{% endif %}{% if show_mgr %}<th>Manager rating</th>{% endif %}</tr>
+    {% for c in criteria %}<tr>
+      <td><strong>{{ c.title }}</strong>{% if c.weight != 1 %} <span class="muted">× {{ '%g'|format(c.weight) }}</span>{% endif %}<div class="muted">{{ c.description or '' }}</div></td>
+      {% if show_self %}<td>{% if role.self_edit %}{{ pick('c' ~ c.id, c.self_score, scale) }}<input type="text" name="cn{{ c.id }}" value="{{ c.self_note or '' }}" placeholder="Example (optional)">{% else %}{{ shown(c.self_score, scale) }}{% if c.self_note %}<div class="muted">{{ c.self_note }}</div>{% endif %}{% endif %}</td>{% endif %}
+      {% if show_mgr %}<td>{% if role.manager_edit %}{{ pick('m' ~ c.id, c.manager_score, scale) }}<input type="text" name="mn{{ c.id }}" value="{{ c.manager_note or '' }}" placeholder="Comment (optional)">{% else %}{{ shown(c.manager_score, scale) }}{% if c.manager_note %}<div class="muted">{{ c.manager_note }}</div>{% endif %}{% endif %}</td>{% endif %}
+    </tr>{% endfor %}
+  </table></div>
+</div>
+
+<div class="grid-2">
+  {% if show_self %}<div class="card"><div class="card-head"><h2>Self review comments</h2>{% if r.self_submitted_at %}<span class="muted">Sent {{ r.self_submitted_at }}</span>{% elif r.self_skipped_by %}<span class="muted">Skipped by {{ r.self_skipped_by }}</span>{% endif %}</div>
+    {% if role.self_edit %}<textarea name="self_comments" rows="6" placeholder="Your main achievements, challenges and the support you need">{{ r.self_comments or '' }}</textarea>
+    {% else %}<p style="white-space:pre-line;margin:0">{{ r.self_comments or '–' }}</p>{% endif %}</div>{% endif %}
+  {% if show_mgr %}<div class="card"><div class="card-head"><h2>Manager's assessment</h2>{% if r.completed_at %}<span class="muted">{{ r.manager_by }}, {{ r.completed_at }}</span>{% endif %}</div>
+    {% if role.manager_edit %}<div class="form-stack">
+      <div><label>Strengths</label><textarea name="strengths" rows="3">{{ r.strengths or '' }}</textarea></div>
+      <div><label>Areas to improve</label><textarea name="improvements" rows="3">{{ r.improvements or '' }}</textarea></div>
+      <div><label>Development plan and training</label><textarea name="development_plan" rows="3">{{ r.development_plan or '' }}</textarea></div>
+      <div><label>Recommendation</label><select name="recommendation"><option value=""></option>{% for x in recommendations %}<option {% if x == r.recommendation %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></div>
+      <div><label>Overall comments</label><textarea name="manager_comments" rows="3">{{ r.manager_comments or '' }}</textarea></div></div>
+    {% else %}<dl class="kv"><dt>Strengths</dt><dd style="white-space:pre-line">{{ r.strengths or '–' }}</dd><dt>Areas to improve</dt><dd style="white-space:pre-line">{{ r.improvements or '–' }}</dd>
+      <dt>Development plan</dt><dd style="white-space:pre-line">{{ r.development_plan or '–' }}</dd><dt>Recommendation</dt><dd>{{ r.recommendation or '–' }}</dd><dt>Overall comments</dt><dd style="white-space:pre-line">{{ r.manager_comments or '–' }}</dd></dl>{% endif %}
+  </div>{% endif %}
+</div>
+{% if editing %}<div class="actions sticky-actions">
+  {% if role.self_edit %}<button name="action" value="save_self" class="secondary">Save draft</button><button name="action" value="submit_self" onclick="return confirm('Send your self review? You cannot change it afterwards.')">Send to {{ 'my manager' if r.reviewer_no else 'HR' }}</button>{% endif %}
+  {% if role.manager_edit %}<button name="action" value="save_manager" class="secondary">Save draft</button><button name="action" value="submit_manager" onclick="return confirm('Complete this review? The staff member will see it.')">Complete review</button>{% endif %}
+</div>{% endif %}
+</form>
+
+{% if role.goals_edit %}<form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="add_goal">
+  <div class="card-head"><h2>Add a goal</h2></div>
+  <div class="form-grid">
+    <div style="grid-column: span 2"><label class="req">Goal</label><input type="text" name="title" required placeholder="Reduce month-end closing to 3 days"></div>
+    <div style="grid-column: span 2"><label>How it is measured</label><input type="text" name="measure" placeholder="Close done by the 3rd working day, 10 of 12 months"></div>
+    <div><label>Weight (%)</label><input type="number" name="weight" min="0" max="100" value="{{ [100 - goal_total, 0]|max|int }}"></div>
+    <div><label>Due</label><input type="date" name="due_on" value="{{ r.period_end }}"></div>
+  </div>
+  <div class="actions"><button class="secondary">Add goal</button></div>
+</form>
+{% for gl in goals %}<form id="dg{{ gl.id }}" method="post" onsubmit="return confirm('Remove this goal?')">{{ csrf() }}<input type="hidden" name="action" value="delete_goal"><input type="hidden" name="goal_id" value="{{ gl.id }}"></form>{% endfor %}{% endif %}
+
+{% if r.status == 'COMPLETED' %}<div class="card"><div class="card-head"><h2>Staff acknowledgement</h2></div>
+  {% if r.ack_at %}<p style="margin:0">Acknowledged {{ r.ack_at }}{% if r.ack_comments %}: <em>{{ r.ack_comments }}</em>{% endif %}</p>
+  {% elif role.ack %}<form method="post">{{ csrf() }}<input type="hidden" name="action" value="ack">
+    <p class="muted" style="margin-top:0">Acknowledging means you have read the review. You may add your own comments.</p>
+    <textarea name="ack_comments" rows="3" placeholder="Your comments (optional)"></textarea>
+    <div class="actions"><button>I have read this review</button></div></form>
+  {% else %}<p class="muted" style="margin:0">Not acknowledged yet.</p>{% endif %}
+</div>{% endif %}
+
+{% if role.hr_note %}<form class="card no-print" method="post">{{ csrf() }}<input type="hidden" name="action" value="hr_note">
+  <div class="card-head"><h2>HR notes</h2><span class="muted">Not shown to the staff member</span></div>
+  <textarea name="hr_comments" rows="3">{{ r.hr_comments or '' }}</textarea>
+  <div class="actions"><button class="secondary">Save note</button>
+  {% if r.status == 'COMPLETED' and r.cycle_status == 'OPEN' %}<button class="secondary" name="action" value="reopen" onclick="return confirm('Reopen for the manager to change?')">Reopen for the manager</button>{% endif %}</div>
+</form>{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Onboarding{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Recruitment</div><h1>Onboarding</h1>
+  <p class="sub">The checklist for each new starter, made when they are hired. Tick each step as it is done.</p></div>
+  <div class="head-actions"><a class="btn secondary" href="{{ url_for('recruitment.onboarding', show='' if show_all else 'all') }}">{{ 'Only unfinished' if show_all else 'Show finished too' }}</a></div></div>
+{% for p in people %}{% set ts = tasks[p.emp_no] %}<div class="card">
+  <div class="card-head"><h2><a href="{{ url_for('personnel.edit', emp_no=p.emp_no) }}">{{ p.name|title }}</a> <span class="muted">{{ p.emp_no }}{% if p.designation %} · {{ p.designation }}{% endif %} · starts {{ p.employment_date or '' }}</span></h2>
+    <span class="badge {{ 'ok' if p.done == p.tasks else 'info' }}">{{ p.done }} of {{ p.tasks }} done</span></div>
+  <div class="checklist">{% for t in ts %}<form method="post" class="check-row {{ 'done' if t.done_at }} {{ 'late' if not t.done_at and t.due_on and t.due_on < today }}">{{ csrf() }}<input type="hidden" name="action" value="toggle"><input type="hidden" name="id" value="{{ t.id }}">
+    <button class="tick" title="{{ 'Mark not done' if t.done_at else 'Mark done' }}">{{ '✓' if t.done_at else '' }}</button>
+    <span class="task">{{ t.task }}</span><span class="badge">{{ t.owner }}</span><span class="muted">{% if t.done_at %}{{ t.done_by }}, {{ t.done_at[:10] }}{% elif t.due_on %}Due {{ t.due_on }}{% endif %}</span></form>{% endfor %}</div>
+  <form method="post" class="decide" style="margin-top:.6rem">{{ csrf() }}<input type="hidden" name="action" value="add"><input type="hidden" name="emp_no" value="{{ p.emp_no }}">
+    <input type="text" name="task" placeholder="Add a step"><input type="text" name="owner" value="HR" style="max-width:110px"><input type="date" name="due_on" style="max-width:170px"><button class="small secondary">Add</button></form>
+</div>{% else %}<div class="card"><p class="muted" style="margin:0">No one is being onboarded.</p></div>{% endfor %}
+{% if recent %}<form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="start">
+  <div class="card-head"><h2>Start a checklist</h2><span class="muted">For staff added in the last 120 days without recruitment</span></div>
+  <div class="decide"><select name="emp_no">{% for e in recent %}<option value="{{ e.emp_no }}">{{ e.name|title }} ({{ e.emp_no }})</option>{% endfor %}</select><button class="small">Start</button></div></form>{% endif %}
+{% endblock %}

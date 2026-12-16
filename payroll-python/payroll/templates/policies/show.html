@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ p.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow"><a href="{{ url_for('policies.index') }}">Policies</a></div><h1>{{ p.title }}{% if p.version %} <span class="muted">v{{ p.version }}</span>{% endif %}</h1>
+  <p class="sub">{{ p.category }} · published {{ p.published_at[:10] }}{% if p.published_by %} by {{ p.published_by }}{% endif %}{% if not p.active %} · withdrawn{% endif %}</p></div>
+  {% if p.stored %}<div class="head-actions"><a class="btn secondary" href="{{ url_for('policies.file', pid=p.id) }}" target="_blank">Open the document</a></div>{% endif %}</div>
+{% if p.summary %}<div class="card"><div class="pre">{{ p.summary }}</div></div>{% endif %}
+{% if me and p.needs_ack and p.active %}<div class="card">{% if acked %}<p style="margin:0"><span class="badge ok">Acknowledged {{ acked.acked_at }}</span></p>
+  {% else %}<form method="post" action="{{ url_for('policies.index') }}">{{ csrf() }}<input type="hidden" name="action" value="ack"><input type="hidden" name="id" value="{{ p.id }}">
+    <label class="check" style="padding-top:0"><input type="checkbox" required> I have read and understood this policy</label><div class="actions"><button>Acknowledge</button></div></form>{% endif %}</div>{% endif %}
+{% if admin and p.needs_ack %}<div class="grid-2">
+  <div class="card"><div class="card-head"><h2>Not yet read</h2><span class="muted">{{ pending|length }}</span></div>
+    <div class="table-wrap" style="margin:0;max-height:420px;overflow:auto"><table>{% for e in pending %}<tr><td>{{ e.name|title }} <span class="muted">{{ e.emp_no }}</span></td><td class="muted">{{ e.dept or '' }}</td></tr>{% else %}<tr><td class="muted">Everyone has read it.</td></tr>{% endfor %}</table></div></div>
+  <div class="card"><div class="card-head"><h2>Read</h2><span class="muted">{{ readers|length }}</span></div>
+    <div class="table-wrap" style="margin:0;max-height:420px;overflow:auto"><table>{% for e in readers %}<tr><td>{{ e.name|title }} <span class="muted">{{ e.emp_no }}</span></td><td class="muted">{{ e.acked_at }}</td></tr>{% else %}<tr><td class="muted">No one yet.</td></tr>{% endfor %}</table></div></div>
+</div>{% endif %}
+{% endblock %}

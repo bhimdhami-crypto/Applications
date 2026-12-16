@@ -1,0 +1,19 @@
+{% macro status_badge(s) -%}
+<span class="badge {{ {'APPROVED':'ok','PENDING_MANAGER':'warn','PENDING_HR':'info','DECLINED':'error'}.get(s, '') }}">{{ s|leave_status }}</span>
+{%- endmacro %}
+{% macro balance_cards(balances) %}
+<div class="leave-bal">
+  {% for b in balances %}
+  <div class="lb">
+    <div class="lb-name">{{ b.kind.name }}</div>
+    <div class="lb-num">{{ b.available|days }}<small> days left</small></div>
+    {% set total = b.entitled + b.carried + b.adjusted %}
+    <div class="lb-track"><span class="lb-taken" style="width:{{ ((b.taken / total * 100) if total > 0 else 0)|round(1) }}%"></span><span class="lb-pend" style="width:{{ ((b.pending / total * 100) if total > 0 else 0)|round(1) }}%"></span></div>
+    <div class="lb-note">{{ b.entitled|days }} for the year{% if b.carried %} + {{ b.carried|days }} carried{% endif %}{% if b.adjusted %} {{ '%+g'|format(b.adjusted) }} adjusted{% endif %} · {{ b.taken|days }} taken{% if b.pending %} · {{ b.pending|days }} waiting{% endif %}{% if b.kind.half_pay_days %} · first {{ b.kind.days_per_year|days }} on full pay, next {{ b.kind.half_pay_days|days }} on half pay{% endif %}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+{% macro dates(r) -%}
+{% if r.start_date == r.end_date %}{{ r.start_date }}{% else %}{{ r.start_date }} to {{ r.end_date }}{% endif %}
+{%- endmacro %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ t.title }}{% endblock %}
+{% macro field(f, row) %}
+  {% set col, label, typ = f[0], f[1], f[2] %}
+  {% set v = row[col] if row and row[col] is not none else '' %}
+  {% if typ == 'bool' %}
+    <label class="check"><input type="checkbox" name="{{ col }}" value="1" {% if v %}checked{% endif %}> {{ label }}</label>
+  {% else %}
+    <div><label>{{ label }}</label>
+    {% if typ == 'select' %}
+      <select name="{{ col }}"><option value=""></option>
+      {% for k, lbl in options[col] %}<option value="{{ k }}" {% if k|string == v|string %}selected{% endif %}>{{ lbl }}</option>{% endfor %}
+      </select>
+    {% elif typ == 'number' %}<input type="number" step="any" name="{{ col }}" value="{{ v }}">
+    {% elif typ == 'date' %}<input type="date" name="{{ col }}" value="{{ v }}">
+    {% else %}<input type="text" name="{{ col }}" value="{{ v }}" {% if col == t.pk and edit %}readonly{% endif %}>{% endif %}
+    </div>
+  {% endif %}
+{% endmacro %}
+{% block content %}
+<h1>{{ t.title }}</h1>
+{% if t.note %}<div class="note">{{ t.note }}</div>{% endif %}
+<div class="card">
+  <h2 style="margin-top:0">{{ 'Edit' if edit else 'Add' }}</h2>
+  <form method="post" action="{{ url_for('setup.edit', key=key, pk=edit[t.pk]) if edit else url_for('setup.table', key=key) }}">
+    {{ csrf() }}
+    <div class="form-grid">{% for f in t.fields %}{{ field(f, edit) }}{% endfor %}</div>
+    <div class="actions"><button type="submit">Save</button>
+      {% if edit %}<a class="btn secondary" href="{{ url_for('setup.table', key=key) }}">Cancel</a>{% endif %}</div>
+  </form>
+</div>
+{% if not edit %}
+{% if t.searchable %}
+<form class="toolbar" method="get"><div><input type="search" name="q" value="{{ q }}" placeholder="Search"></div><button class="secondary">Search</button></form>
+{% endif %}
+<div class="table-wrap"><table>
+  {% set cols = t.fields|selectattr(0, 'in', t.list)|list if t.list else t.fields %}
+  <tr>{% for f in cols %}<th>{{ f[1] }}</th>{% endfor %}<th></th></tr>
+  {% for r in rows %}
+  <tr>{% for f in cols %}
+    <td class="{{ 'n' if f[2] == 'number' }}">{% if f[2] == 'bool' %}{{ 'Yes' if r[f[0]] else 'No' }}{% elif f[2] == 'number' %}{{ '{:,.2f}'.format(r[f[0]] or 0) if f[0] not in ('ed_no','years_back') else r[f[0]] }}{% else %}{{ r[f[0]] or '' }}{% endif %}</td>
+  {% endfor %}
+    <td style="white-space:nowrap"><a class="btn small secondary" href="{{ url_for('setup.edit', key=key, pk=r[t.pk]) }}">Edit</a>
+      <form class="inline" method="post" action="{{ url_for('setup.delete', key=key, pk=r[t.pk]) }}" onsubmit="return confirm('Delete this row?')">{{ csrf() }}<button class="small danger">Delete</button></form></td>
+  </tr>
+  {% else %}<tr><td colspan="{{ cols|length + 1 }}" class="muted">Nothing here yet.</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

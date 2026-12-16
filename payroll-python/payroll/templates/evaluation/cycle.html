@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "evaluation/_macros.html" import status_badge, score %}
+{% block title %}{{ c.name }}{% for cr in criteria %}<form id="del{{ cr.id }}" method="post" onsubmit="return confirm('Remove {{ cr.title }}?')">{{ csrf() }}<input type="hidden" name="action" value="delete_criterion"><input type="hidden" name="id" value="{{ cr.id }}"></form>{% endfor %}
+{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Evaluation</div><h1>{{ c.name }}</h1>
+  <p class="sub">{{ c.period_start }} to {{ c.period_end }} · {% if c.status == 'OPEN' %}<span class="badge ok">Open</span>{% else %}<span class="badge">Closed {{ c.closed_at }}</span>{% endif %}</p></div>
+  <div class="head-actions">
+    <a class="btn secondary" href="{{ url_for('evaluation.cycle', cid=c.id, format='csv') }}">Download CSV</a>
+    <form class="inline" method="post">{{ csrf() }}{% if c.status == 'OPEN' %}<input type="hidden" name="action" value="close"><button onclick="return confirm('Close this cycle? Reviews become read-only.')">Close cycle</button>{% else %}<input type="hidden" name="action" value="reopen"><button class="secondary">Reopen</button>{% endif %}</form>
+  </div></div>
+<div class="grid">
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon amber">{{ counts.SELF_REVIEW }}</span>Self review</div><div class="kpi-note">Waiting for the staff member</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon blue">{{ counts.MANAGER_REVIEW }}</span>Manager review</div><div class="kpi-note">Waiting for the manager or HR</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon teal">{{ counts.COMPLETED }}</span>Completed</div><div class="kpi-note">{% for n, label in scale %}{{ label }} {{ dist.get(label, 0) }}{{ ' · ' if not loop.last }}{% endfor %}</div></div>
+</div>
+<form class="toolbar" method="get"><div><label>Status</label><select name="status" onchange="this.form.submit()"><option value="">All</option>{% for k in ('SELF_REVIEW','MANAGER_REVIEW','COMPLETED') %}<option value="{{ k }}" {% if k == status %}selected{% endif %}>{{ k|review_status }}</option>{% endfor %}</select></div>
+</form>
+{% if c.status == 'OPEN' %}<form method="post" style="margin:-0.5rem 0 1rem">{{ csrf() }}<input type="hidden" name="action" value="sync"><button class="secondary small">Add new staff and follow today's reporting lines</button></form>{% endif %}
+<div class="table-wrap"><table>
+  <tr><th>Staff</th><th>Division</th><th>Reviewer</th><th>Status</th><th class="n">Competencies</th><th class="n">Goals</th><th class="n">Final</th><th>Rating</th><th>Recommendation</th><th>Acknowledged</th><th></th></tr>
+  {% for r in rows %}<tr><td><a href="{{ url_for('evaluation.review', rid=r.id) }}">{{ r.name|title }}</a> <span class="muted">{{ r.emp_no }}</span></td><td>{{ r.division or '' }}</td>
+    <td>{{ r.reviewer_name|title if r.reviewer_name else 'HR' }}</td><td>{{ status_badge(r) }}</td>
+    <td class="n">{{ score(r.competency_score) }}</td><td class="n">{{ score(r.goals_score) }}</td><td class="n"><strong>{{ score(r.final_score) }}</strong></td>
+    <td>{{ r.rating or '' }}</td><td>{{ r.recommendation or '' }}</td><td>{{ r.ack_at[:10] if r.ack_at else '' }}</td>
+    <td>{% if r.status == 'SELF_REVIEW' and c.status == 'OPEN' %}<form class="inline" method="post" onsubmit="return confirm('Take this person out of the cycle?')">{{ csrf() }}<input type="hidden" name="action" value="remove_review"><input type="hidden" name="id" value="{{ r.id }}"><button class="small danger">Remove</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="11" class="muted">No reviews.</td></tr>{% endfor %}
+</table></div>
+<div class="grid-2-1">
+  <form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="weights">
+    <div class="card-head"><h2>Competencies and weights</h2></div>
+    <div class="table-wrap" style="margin:0"><table>
+      <tr><th>Competency</th><th style="width:110px">Weight</th><th style="width:90px"></th></tr>
+      {% for cr in criteria %}<tr><td>{{ cr.title }}<div class="muted" style="font-size:0.8rem">{{ cr.description or '' }}</div></td>
+        <td><input type="number" step="0.5" min="0.5" name="w{{ cr.id }}" value="{{ '%g'|format(cr.weight) }}" style="width:90px;min-width:90px"></td>
+        <td><button class="small danger" form="del{{ cr.id }}">Remove</button></td></tr>{% endfor %}
+    </table></div>
+    <div class="form-grid">
+      <div><label>Self reviews due</label><input type="date" name="self_due" value="{{ c.self_due or '' }}"></div>
+      <div><label>Manager reviews due</label><input type="date" name="manager_due" value="{{ c.manager_due or '' }}"></div>
+      <div><label>Share of the score from goals (%)</label><input type="number" name="goals_weight" value="{{ '%g'|format(c.goals_weight) }}"></div>
+    </div>
+    <div class="actions"><button>Save</button></div>
+  </form>
+  <form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="add_criterion">
+    <div class="card-head"><h2>Add a competency</h2></div>
+    <div class="form-stack"><div><label class="req">Competency</label><input type="text" name="title" required></div>
+      <div><label>What good looks like</label><input type="text" name="description"></div>
+      <div><label>Weight</label><input type="number" step="0.5" name="weight" value="1"></div></div>
+    <div class="actions"><button class="secondary">Add</button></div>
+  </form>
+</div>
+{% for cr in criteria %}<form id="del{{ cr.id }}" method="post" onsubmit="return confirm('Remove {{ cr.title }}?')">{{ csrf() }}<input type="hidden" name="action" value="delete_criterion"><input type="hidden" name="id" value="{{ cr.id }}"></form>{% endfor %}
+{% endblock %}

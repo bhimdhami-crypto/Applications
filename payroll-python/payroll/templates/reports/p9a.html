@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}P9A {{ year }}{% endblock %}
+{% block content %}
+{% from "reports/_picker.html" import picker with context %}
+{% from "reports/_p9a_card.html" import p9a_style, p9a_card with context %}
+{% set extra %}<div><label>Employee</label><select name="emp_no"><option value="">All</option>{% for e in employees %}<option value="{{ e.emp_no }}" {% if e.emp_no == request.args.emp_no %}selected{% endif %}>{{ e.emp_no }} - {{ e.first_name }} {{ e.surname }}</option>{% endfor %}</select></div>{% endset %}
+{{ picker('year', periods, period, years, year, true, extra) }}
+{{ p9a_style() }}
+{% for c in cards %}
+{{ p9a_card(c, year, p9_keys) }}
+{% else %}<div class="card muted">{{ company.name }} has no payroll processed for {{ year }}{% if request.args.emp_no %} for this employee{% endif %}.{% if not config.TEST_DATA %} The TEST copy (port 5001) has sample pay for every company.{% endif %}</div>{% endfor %}
+{% endblock %}

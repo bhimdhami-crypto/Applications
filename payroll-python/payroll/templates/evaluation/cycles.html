@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "evaluation/_macros.html" import score %}
+{% block title %}Review cycles{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Evaluation</div><h1>Review cycles</h1><p class="sub">Open a cycle to review every active staff member: each sets goals and rates themself, then their manager rates them. Staff with no manager are reviewed by HR.</p></div></div>
+<div class="grid-2-1">
+  <div class="table-wrap" style="margin:0"><table>
+    <tr><th>Cycle</th><th>Period</th><th>Status</th><th class="n">Staff</th><th class="n">With manager</th><th class="n">Completed</th><th class="n">Average</th></tr>
+    {% for c in rows %}<tr><td><a href="{{ url_for('evaluation.cycle', cid=c.id) }}">{{ c.name }}</a></td><td>{{ c.period_start }} to {{ c.period_end }}</td>
+      <td>{% if c.status == 'OPEN' %}<span class="badge ok">Open</span>{% else %}<span class="badge">Closed</span>{% endif %}</td>
+      <td class="n">{{ c.n }}</td><td class="n">{{ c.mgr or 0 }}</td><td class="n">{{ c.done or 0 }}</td><td class="n">{{ score(c.avg) }}</td></tr>
+    {% else %}<tr><td colspan="7" class="muted">No review cycles yet.</td></tr>{% endfor %}
+  </table></div>
+  <form class="card" method="post">{{ csrf() }}
+    <div class="card-head"><h2>Open a review cycle</h2></div>
+    <div class="form-stack">
+      <div><label class="req">Name</label><input type="text" name="name" value="Annual review {{ year }}" required></div>
+      <div class="form-grid" style="margin:0">
+        <div><label class="req">Period from</label><input type="date" name="period_start" value="{{ year }}-01-01" required></div>
+        <div><label class="req">Period to</label><input type="date" name="period_end" value="{{ year }}-12-31" required></div>
+        <div><label>Self reviews due</label><input type="date" name="self_due"></div>
+        <div><label>Manager reviews due</label><input type="date" name="manager_due"></div>
+      </div>
+      <div><label>Share of the score from goals (%)</label><input type="number" name="goals_weight" value="50" min="0" max="100"></div>
+      <p class="muted" style="margin:0">The rest comes from 8 standard competencies, which you can change after opening.</p>
+    </div>
+    <div class="actions"><button>Open cycle</button></div>
+  </form>
+</div>
+{% endblock %}

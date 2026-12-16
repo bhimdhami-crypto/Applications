@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Leave balances{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Leave</div><h1>Leave balances {{ year }}</h1>
+  <p class="sub">Days left after approved and waiting requests. Click a name for the full history. Use an adjustment for opening balances from before this portal, or for days given or taken away.</p></div></div>
+<form class="toolbar" method="get">
+  <div><label>Search</label><input type="search" name="q" value="{{ q }}" placeholder="Name, staff no or division"></div>
+  <div style="min-width:90px"><label>Year</label><input type="number" name="year" value="{{ year }}"></div>
+  <button class="secondary">Show</button>
+</form>
+<div class="grid-2-1">
+  <div class="table-wrap" style="margin:0"><table>
+    <tr><th>Staff</th>{% for k in kinds %}<th class="n">{{ k.name }}<br><span class="muted">left / year</span></th>{% endfor %}</tr>
+    {% for row in rows %}<tr><td><a href="{{ url_for('leave.staff', emp_no=row.emp.emp_no, year=year) }}">{{ row.emp.name|title }}</a> <span class="muted">{{ row.emp.emp_no }}</span></td>
+      {% for k in kinds %}{% set b = row.b[k.code] %}<td class="n"><strong>{{ b.available|days }}</strong> <span class="muted">/ {{ (b.entitled + b.carried + b.adjusted)|days }}</span></td>{% endfor %}</tr>
+    {% else %}<tr><td colspan="{{ kinds|length + 1 }}" class="muted">No staff match.</td></tr>{% endfor %}
+  </table></div>
+  <div>
+    <form class="card" method="post">{{ csrf() }}
+      <div class="card-head"><h2>Adjust a balance</h2></div>
+      <div class="form-stack">
+        <div><label class="req">Staff member</label><select name="emp_no" required><option value=""></option>{% for s in staff %}<option value="{{ s.emp_no }}">{{ s.name|title }} ({{ s.emp_no }})</option>{% endfor %}</select></div>
+        <div><label class="req">Leave type</label><select name="kind">{% for k in all_kinds %}<option value="{{ k.code }}">{{ k.name }}</option>{% endfor %}</select></div>
+        <div><label class="req">Year</label><input type="number" name="year" value="{{ year }}"></div>
+        <div><label class="req">Days (minus to take away)</label><input type="number" step="0.5" name="days" required></div>
+        <div><label class="req">Reason</label><input type="text" name="reason" placeholder="Opening balance from Mindspace" required></div>
+      </div>
+      <div class="actions"><button>Save</button></div>
+    </form>
+    <div class="card"><div class="card-head"><h2>Adjustments in {{ year }}</h2></div>
+      {% for a in adjustments %}<div class="row-line"><span>{{ a.name|title }} · {{ a.kind_name or a.kind }}</span><span><strong>{{ '%+g'|format(a.days) }}</strong> <span class="muted">{{ a.reason }}</span></span></div>
+      {% else %}<p class="muted" style="margin:0">None.</p>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

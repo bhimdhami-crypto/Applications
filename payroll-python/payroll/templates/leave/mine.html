@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "leave/_macros.html" import status_badge, balance_cards, dates %}
+{% block title %}My leave{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">My space</div><h1>My leave</h1>
+  <p class="sub">Your balances for {{ year }}. Requests go to {% if approver %}{{ approver.first_name|title }} {{ approver.surname|title }}{% else %}HR{% endif %} to approve.</p></div>
+  <div class="head-actions"><a class="btn secondary" href="{{ url_for('leave.team_calendar') }}">Team calendar</a></div></div>
+{{ balance_cards(balances) }}
+<div class="grid-2-1">
+  <div class="card">
+    <div class="card-head"><h2>My requests</h2></div>
+    <div class="table-wrap" style="margin:0"><table>
+      <tr><th>Leave</th><th>Dates</th><th class="n">Days</th><th>Status</th><th>Notes</th><th></th></tr>
+      {% for r in reqs %}<tr>
+        <td>{{ r.kind_name }}</td><td>{{ dates(r) }}</td><td class="n">{{ r.days|days }}</td><td>{{ status_badge(r.status) }}</td>
+        <td class="muted">{{ r.hr_note or r.manager_note or r.reason or '' }}{% if r.document %} · <a href="{{ url_for('leave.document', req_id=r.id) }}">document</a>{% endif %}</td>
+        <td>{% if r.status in ('PENDING_MANAGER','PENDING_HR') or (r.status == 'APPROVED' and r.start_date > today) %}
+          <form class="inline" method="post" onsubmit="return confirm('Cancel this leave request?')">{{ csrf() }}<input type="hidden" name="action" value="cancel"><input type="hidden" name="id" value="{{ r.id }}"><button class="small danger">Cancel</button></form>{% endif %}</td>
+      </tr>{% else %}<tr><td colspan="6" class="muted">You have not asked for leave yet.</td></tr>{% endfor %}
+    </table></div>
+  </div>
+  <form class="card" method="post" enctype="multipart/form-data" id="apply">{{ csrf() }}<input type="hidden" name="action" value="apply">
+    <div class="card-head"><h2>Apply for leave</h2></div>
+    <div class="form-stack">
+      <div><label class="req">Leave type</label><select name="kind" required>{% for k in kinds %}<option value="{{ k.code }}" data-doc="{{ k.document_after }}">{{ k.name }}</option>{% endfor %}</select></div>
+      <div><label class="req">First day</label><input type="date" name="start_date" required min="{{ today[:4]|int - 1 }}-01-01"></div>
+      <div><label class="req">Last day</label><input type="date" name="end_date" required></div>
+      <label class="check"><input type="checkbox" name="half_day" value="1"> Half day (first and last day the same)</label>
+      <div class="count-out muted" aria-live="polite"></div>
+      <div><label>Reason</label><input type="text" name="reason"></div>
+      <div><label>Who covers for you</label><select name="relief_emp"><option value=""></option>{% for c in colleagues %}<option value="{{ c.emp_no }}">{{ c.name|title }}</option>{% endfor %}</select></div>
+      <div><label>Document (PDF, JPG or PNG, up to 5 MB)</label><input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png"></div>
+    </div>
+    <div class="actions"><button>Send request</button></div>
+  </form>
+</div>
+{% include "leave/_count.html" %}
+{% endblock %}

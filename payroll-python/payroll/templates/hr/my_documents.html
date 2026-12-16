@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "hr/_doc.html" import doc_badge, change_badge %}
+{% block title %}My documents{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">My space</div><h1>My documents and details</h1>
+  <p class="sub">Upload your certificates and ID documents for your staff file, and ask HR to change details only HR can change, such as your bank account or KRA PIN.</p></div></div>
+<div class="grid-2-1">
+  <div class="card"><div class="card-head"><h2>My documents</h2></div>
+    <div class="table-wrap" style="margin:0"><table>
+      <tr><th>Document</th><th>File</th><th>Expires</th><th>Status</th><th></th></tr>
+      {% for d in docs %}<tr><td>{{ d.doc_type }}{% if d.title %}<div class="muted">{{ d.title }}</div>{% endif %}</td>
+        <td><a href="{{ url_for('hr.document_file', doc_id=d.id) }}">{{ d.file_name }}</a></td><td>{{ d.expires_on or '' }}</td>
+        <td>{{ doc_badge(d, today) }}{% if d.note %}<div class="muted">{{ d.note }}</div>{% endif %}</td>
+        <td>{% if d.status == 'PENDING' %}<form class="inline" method="post">{{ csrf() }}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ d.id }}"><button class="small danger">Remove</button></form>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="5" class="muted">No documents yet.</td></tr>{% endfor %}
+    </table></div>
+  </div>
+  <form class="card" method="post" enctype="multipart/form-data">{{ csrf() }}<input type="hidden" name="action" value="upload">
+    <div class="card-head"><h2>Upload a document</h2></div>
+    <div class="form-stack">
+      <div><label class="req">Document</label><select name="doc_type">{% for t in doc_types %}<option>{{ t }}</option>{% endfor %}</select></div>
+      <div><label>Description</label><input type="text" name="title" placeholder="BCom, University of Nairobi"></div>
+      <div class="form-grid" style="margin:0"><div><label>Issued</label><input type="date" name="issued_on"></div><div><label>Expires</label><input type="date" name="expires_on"></div></div>
+      <div><label class="req">File (PDF, picture, Word or Excel, up to 10 MB)</label><input type="file" name="file" required></div>
+    </div>
+    <div class="actions"><button>Upload</button></div>
+  </form>
+</div>
+<div class="grid-2-1">
+  <div class="card"><div class="card-head"><h2>My change requests</h2></div>
+    <div class="table-wrap" style="margin:0"><table>
+      <tr><th>Detail</th><th>Now</th><th>Change to</th><th>Status</th><th></th></tr>
+      {% for c in changes %}<tr><td>{{ fields.get(c.field, c.field) }}</td><td>{{ display(c.field, c.old_value) }}</td><td>{{ display(c.field, c.new_value) }}</td>
+        <td>{{ change_badge(c.status) }}{% if c.note %}<div class="muted">{{ c.note }}</div>{% endif %}</td>
+        <td>{% if c.status == 'PENDING' %}<form class="inline" method="post">{{ csrf() }}<input type="hidden" name="action" value="cancel_change"><input type="hidden" name="id" value="{{ c.id }}"><button class="small danger">Cancel</button></form>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="5" class="muted">None.</td></tr>{% endfor %}
+    </table></div>
+  </div>
+  <form class="card" method="post" enctype="multipart/form-data">{{ csrf() }}<input type="hidden" name="action" value="change">
+    <div class="card-head"><h2>Ask HR to change a detail</h2></div>
+    <div class="form-stack">
+      <div><label class="req">Detail</label><select name="field" id="chg-field">{% for k, v in fields.items() %}<option value="{{ k }}" data-now="{{ display(k, me[k]) }}">{{ v }}</option>{% endfor %}</select></div>
+      <p class="muted" style="margin:0">Now: <span id="chg-now"></span></p>
+      <div id="chg-text"><label class="req">New value</label><input type="text" name="new_value" id="chg-input"></div>
+      <div id="chg-bank" hidden><label class="req">New bank and branch</label><select id="chg-bank-sel"><option value=""></option>{% for k, v in banks %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+      <div><label>Reason</label><input type="text" name="reason" placeholder="Changed banks"></div>
+      <div><label>Supporting document</label><input type="file" name="file"></div>
+    </div>
+    <div class="actions"><button>Send to HR</button></div>
+  </form>
+</div>
+<script>
+(function () {
+  var f = document.getElementById('chg-field'), now = document.getElementById('chg-now'), txt = document.getElementById('chg-text'),
+      inp = document.getElementById('chg-input'), bank = document.getElementById('chg-bank'), sel = document.getElementById('chg-bank-sel');
+  function show() {
+    var o = f.options[f.selectedIndex]; now.textContent = o.dataset.now || '(blank)';
+    var isBank = f.value === 'bank_ref'; bank.hidden = !isBank; txt.hidden = isBank;
+    inp.type = f.value === 'date_of_birth' ? 'date' : 'text';
+  }
+  sel.addEventListener('change', function () { inp.value = sel.value; });
+  f.addEventListener('change', function () { inp.value = ''; sel.value = ''; show(); }); show();
+})();
+</script>
+{% endblock %}

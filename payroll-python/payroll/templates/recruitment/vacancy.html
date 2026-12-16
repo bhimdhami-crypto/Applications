@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "recruitment/_m.html" import vbadge, sbadge, salary, vacancy_fields %}
+{% block title %}{{ v.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow"><a href="{{ url_for('recruitment.index') if admin else url_for('recruitment.ask') }}">Recruitment</a></div><h1>{{ v.title }} {{ vbadge(v.status) }}</h1>
+  <p class="sub">{% for x in [v.dept, v.location, v.category, (v.openings ~ ' post' ~ ('s' if v.openings > 1 else '')), ('Reports to ' ~ v.manager_name|title) if v.manager_name, ('Closes ' ~ v.closing_date) if v.closing_date] if x %}{{ x }}{{ ' · ' if not loop.last }}{% endfor %}</p></div>
+  {% if admin %}<div class="head-actions"><form class="inline" method="post">{{ csrf() }}
+    {% if v.status in ('OPEN',) %}<button class="secondary" name="action" value="ON_HOLD">Put on hold</button>{% endif %}
+    {% if v.status in ('ON_HOLD', 'CLOSED', 'FILLED', 'PENDING') %}<button class="secondary" name="action" value="OPEN">Open</button>{% endif %}
+    {% if v.status in ('OPEN', 'ON_HOLD') %}<button class="secondary" name="action" value="FILLED">Mark filled</button><button class="secondary" name="action" value="CLOSED">Close</button>{% endif %}
+  </form><a class="btn" href="#add">{{ icon('user-plus', 'sm') }} Add candidate</a></div>{% endif %}</div>
+{% if not admin %}<div class="note">You see the candidates HR has shortlisted. Open one to read the CV and give your interview feedback.</div>{% endif %}
+<div class="pipeline">
+  {% for stage, cs in columns %}<div class="pipe-col"><div class="pipe-head">{{ stage|stage }} <span class="muted">{{ cs|length }}</span></div>
+    {% for c in cs %}<a class="pipe-card" href="{{ url_for('recruitment.candidate', cid=c.id) }}"><strong>{{ c.first_name }} {{ c.surname }}</strong>
+      <span class="muted">{{ c.source }}{% if c.current_employer %} · {{ c.current_employer }}{% endif %}</span>
+      {% if c.score %}<span class="muted">Interview score {{ c.score }}</span>{% endif %}{% if c.next_at %}<span class="muted">Interview {{ c.next_at }}</span>{% endif %}
+      {% if c.stage == 'OFFER' and c.offer_salary %}<span class="muted">Offered {{ c.offer_salary|money }}</span>{% endif %}</a>
+    {% else %}<div class="pipe-empty muted">None</div>{% endfor %}</div>{% endfor %}
+</div>
+{% if out %}<div class="card"><div class="card-head"><h2>Not taken or withdrew</h2></div><div class="table-wrap" style="margin:0"><table>
+  {% for c in out %}<tr><td><a href="{{ url_for('recruitment.candidate', cid=c.id) }}">{{ c.first_name }} {{ c.surname }}</a></td><td>{{ sbadge(c.stage) }}</td><td class="muted">{{ c.reject_reason or '' }}</td></tr>{% endfor %}</table></div></div>{% endif %}
+<div class="grid-2">
+  <div class="card"><div class="card-head"><h2>The job</h2></div>
+    <dl class="kv">{% if v.salary_min or v.salary_max %}<dt>Salary</dt><dd>{{ salary(v) }}</dd>{% endif %}
+      <dt>Reason</dt><dd>{{ v.reason }}{% if v.replaces %} for {{ v.replaces }}{% endif %}</dd>
+      <dt>The job</dt><dd class="pre">{{ v.description or '' }}</dd><dt>We look for</dt><dd class="pre">{{ v.requirements or '' }}</dd>
+      <dt>Why</dt><dd class="pre">{{ v.justification or '' }}</dd><dt>Asked by</dt><dd>{{ v.requested_by or '' }}, {{ v.created_at[:10] }}</dd>
+      {% if v.hr_by %}<dt>Approved</dt><dd>{{ v.hr_by }}, {{ v.hr_at }}{% if v.hr_note %}: {{ v.hr_note }}{% endif %}</dd>{% endif %}
+      <dt>Jobs board</dt><dd>{{ 'Shown to staff' if v.internal else 'Not shown' }}</dd></dl></div>
+  {% if admin %}<form class="card" method="post" enctype="multipart/form-data" id="add">{{ csrf() }}<input type="hidden" name="action" value="add">
+    <div class="card-head"><h2>Add candidate</h2></div>
+    <div class="form-grid">
+      <div><label class="req">First name</label><input type="text" name="first_name" required></div><div><label class="req">Surname</label><input type="text" name="surname" required></div>
+      <div><label>Phone</label><input type="tel" name="phone"></div><div><label>Email</label><input type="email" name="email"></div>
+      <div><label>Source</label><select name="source">{% for s in sources %}<option>{{ s }}</option>{% endfor %}</select></div><div><label>Current employer</label><input type="text" name="current_employer"></div>
+      <div><label>Expected salary</label><input type="number" step="0.01" name="expected_salary"></div><div><label>Notice period</label><input type="text" name="notice" placeholder="e.g. 1 month"></div>
+      <div><label>CV</label><input type="file" name="cv" accept=".pdf,.doc,.docx,.jpg,.png"></div>
+    </div><div class="actions"><button>Add</button></div></form>{% endif %}
+</div>
+{% if admin %}<details class="card"><summary><strong>Edit the vacancy</strong></summary>
+  <form method="post" style="margin-top:1rem">{{ csrf() }}<input type="hidden" name="action" value="edit">{{ vacancy_fields(v, o, admin=True) }}
+    <div class="actions"><button>Save</button></div></form>
+  {% if not total %}<form method="post" onsubmit="return confirm('Delete this vacancy?')">{{ csrf() }}<input type="hidden" name="action" value="delete"><button class="small danger">Delete the vacancy</button></form>{% endif %}
+</details>{% endif %}
+{% endblock %}

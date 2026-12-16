@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "leave/_macros.html" import status_badge, dates %}
+{% block title %}Leave requests{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Leave</div><h1>Leave requests</h1><p class="sub">Everyone's leave in {{ year }}. Record leave for staff who have no login here.</p></div>
+  <div class="head-actions"><a class="btn secondary" href="{{ url_for('leave.approvals') }}">Waiting for approval</a></div></div>
+<div class="grid-2-1">
+    <form class="card" method="post" enctype="multipart/form-data">{{ csrf() }}<input type="hidden" name="action" value="record">
+      <div class="card-head"><h2>Record leave</h2></div>
+      <p class="muted" style="margin-top:0">Saved as approved by HR.</p>
+      <div class="form-grid">
+        <div><label class="req">Staff member</label><select name="emp_no" required><option value=""></option>{% for s in staff %}<option value="{{ s.emp_no }}">{{ s.name|title }} ({{ s.emp_no }})</option>{% endfor %}</select></div>
+        <div><label class="req">Leave type</label><select name="kind" required>{% for k in kinds if k.active %}<option value="{{ k.code }}">{{ k.name }}</option>{% endfor %}</select></div>
+        <div><label class="req">First day</label><input type="date" name="start_date" required></div>
+        <div><label class="req">Last day</label><input type="date" name="end_date" required></div>
+        <label class="check"><input type="checkbox" name="half_day" value="1"> Half day</label>
+        <div class="count-out muted" aria-live="polite"></div>
+        <div><label>Reason</label><input type="text" name="reason"></div>
+        <div><label>Document</label><input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png"></div>
+        <label class="check"><input type="checkbox" name="override" value="1"> Allow more than the balance or the limit</label>
+      </div>
+      <div class="actions"><button>Record</button></div>
+    </form>
+    <div>
+    <div class="card">
+      <div class="card-head"><h2>Away today</h2></div>
+      {% for r in away %}<div class="row-line"><span>{{ r.name|title }}</span><span class="muted">{{ r.kind_name }} to {{ r.end_date }}</span></div>
+      {% else %}<p class="muted" style="margin:0">No one is on leave today.</p>{% endfor %}
+    </div>
+    </div>
+</div>
+    <form class="toolbar" method="get">
+      <div><label>Search</label><input type="search" name="q" value="{{ q }}" placeholder="Name or staff no"></div>
+      <div><label>Status</label><select name="status"><option value="">Any</option><option value="PENDING" {% if status == 'PENDING' %}selected{% endif %}>Waiting</option>{% for k, v in statuses.items() %}<option value="{{ k }}" {% if k == status %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></div>
+      <div><label>Leave type</label><select name="kind"><option value="">Any</option>{% for k in kinds %}<option value="{{ k.code }}" {% if k.code == kind %}selected{% endif %}>{{ k.name }}</option>{% endfor %}</select></div>
+      <div style="min-width:90px"><label>Year</label><input type="number" name="year" value="{{ year }}"></div>
+      <button class="secondary">Show</button>
+    </form>
+    <div class="table-wrap"><table>
+      <tr><th>Staff</th><th>Leave</th><th>Dates</th><th class="n">Days</th><th>Status</th><th></th></tr>
+      {% for r in rows %}<tr>
+        <td><a href="{{ url_for('leave.staff', emp_no=r.emp_no) }}">{{ r.name|title }}</a> <span class="muted">{{ r.emp_no }}</span></td>
+        <td>{{ r.kind_name }}{% if r.document %} · <a href="{{ url_for('leave.document', req_id=r.id) }}">doc</a>{% endif %}</td><td>{{ dates(r) }}</td><td class="n">{{ r.days|days }}</td><td>{{ status_badge(r.status) }}</td>
+        <td>{% if r.status in ('PENDING_MANAGER','PENDING_HR','APPROVED') %}<form class="inline" method="post" onsubmit="return confirm('Cancel this leave?')">{{ csrf() }}<input type="hidden" name="action" value="cancel"><input type="hidden" name="id" value="{{ r.id }}"><button class="small danger">Cancel</button></form>{% endif %}</td>
+      </tr>{% else %}<tr><td colspan="6" class="muted">No leave matches.</td></tr>{% endfor %}
+    </table></div>
+{% include "leave/_count.html" %}
+{% endblock %}

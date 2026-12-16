@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Offer letter: {{ c.first_name }} {{ c.surname }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>body{background:#fff}.letter{max-width:720px;margin:2rem auto;padding:0 1.5rem;line-height:1.6;color:#1a1a1a}.letter h1{font-size:1.25rem}.letter .head{border-bottom:2px solid #c2410c;padding-bottom:.75rem;margin-bottom:1.5rem}.sign{margin-top:3rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem}.sign div{border-top:1px solid #999;padding-top:.4rem;font-size:.85rem}@media print{.no-print{display:none}}</style></head>
+<body><div class="letter">
+  <p class="no-print"><button onclick="window.print()">Print</button></p>
+  <div class="head"><strong>{{ company.name }}</strong>{% if company.address %}<br>{{ company.address }}{% endif %}{% if company.town %}, {{ company.town }}{% endif %}</div>
+  <p>{{ today.strftime('%d %B %Y') }}</p>
+  <p>{{ c.first_name }} {{ c.surname }}{% if c.email %}<br>{{ c.email }}{% endif %}{% if c.phone %}<br>{{ c.phone }}{% endif %}</p>
+  <h1>Offer of employment: {{ v.title }}</h1>
+  <p>Dear {{ c.first_name }},</p>
+  <p>Following your interview, we are pleased to offer you the position of <strong>{{ v.title }}</strong>{% if v.dept %} in the {{ v.dept }} department{% endif %}{% if v.location %}, based in {{ v.location }}{% endif %}, on {{ v.category|lower }} terms.</p>
+  <p>Your gross salary will be <strong>KES {{ c.offer_salary|money }}</strong> a month, less the statutory deductions (P.A.Y.E., N.S.S.F., S.H.I.F. and the housing levy). Your start date will be <strong>{{ c.offer_start }}</strong>{% if v.manager_name %}, and you will report to {{ v.manager_name|title }}{% endif %}.</p>
+  <p>The offer is subject to satisfactory references and to the documents listed below. The full terms will be set out in your contract of employment.</p>
+  <ul><li>National ID or passport</li><li>KRA PIN certificate, N.S.S.F. and S.H.A. numbers</li><li>Academic and professional certificates</li><li>Bank account details</li></ul>
+  <p>Please sign and return a copy of this letter to accept the offer.</p>
+  <p>Yours sincerely,</p>
+  <div class="sign"><div>For {{ company.name }}<br>Human Resources</div><div>Accepted by {{ c.first_name }} {{ c.surname }}<br>Date</div></div>
+</div></body></html>

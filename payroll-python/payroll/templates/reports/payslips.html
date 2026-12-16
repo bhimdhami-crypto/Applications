@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Payslips {{ period }}{% endblock %}
+{% block content %}
+{% from "reports/_picker.html" import picker with context %}
+{% from "reports/_slip.html" import slip with context %}
+{% set extra %}
+  <div><label>From staff no</label><select name="emp_from"><option value="">First</option>{% for e in employees %}<option {% if e.emp_no == request.args.emp_from %}selected{% endif %}>{{ e.emp_no }}</option>{% endfor %}</select></div>
+  <div><label>To staff no</label><select name="emp_to"><option value="">Last</option>{% for e in employees %}<option {% if e.emp_no == request.args.emp_to %}selected{% endif %}>{{ e.emp_no }}</option>{% endfor %}</select></div>
+  <div><label>Department</label><select name="dept"><option value="">All</option>{% for d in departments %}<option value="{{ d.code }}" {% if d.code == request.args.dept %}selected{% endif %}>{{ d.description }}</option>{% endfor %}</select></div>
+  <div><label>Per page</label><select name="per_page">{% for n in (1, 2, 3) %}<option {% if n == per_page %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+{% endset %}
+{{ picker('period', periods, period, years, year, false, extra) }}
+{% if not slips %}<div class="card muted">No payslips for {{ period|month_name }}. Run the payroll first.</div>{% endif %}
+<div class="slips pp{{ per_page }}">
+{% for s in slips %}{{ slip(s, period) }}
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Import staff details{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">People</div><h1>Import staff details</h1>
+    <p class="sub">Upload the HR system's staff details export (.xlsx). Each row goes to the company in its Company column, for all {{ companies|length }} companies at once.</p></div>
+</div>
+<div class="grid-2-1">
+  <form class="card" method="post" enctype="multipart/form-data">{{ csrf() }}
+    <h2>Staff details file</h2>
+    <p><label for="f">Excel workbook (.xlsx)</label><input type="file" id="f" name="file" accept=".xlsx,.xlsm" required></p>
+    <div class="actions"><button>{{ icon('upload', 'sm') }} Import</button></div>
+  </form>
+  <div class="card">
+    <h2>What the import does</h2>
+    <ul class="small" style="padding-left:1.1rem;margin:0">
+      <li>Staff already on a payroll keep their pay details. Only their HR details are filled in: designation, division, location, contract dates, emails and similar.</li>
+      <li>Staff new to this system are added as HR records, not on the payroll. Inactive staff are added as inactive.</li>
+      <li>You can run it again with a newer export at any time. Records are matched by staff number.</li>
+    </ul>
+  </div>
+</div>
+{% if summary %}
+<div class="card">
+  <h2>Result</h2>
+  <p>{{ summary.rows }} rows read.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Company</th><th class="n">Added</th><th class="n">Updated</th></tr>
+    {% for c in companies %}{% set s = summary.by_company[c.code] %}<tr><td>{{ c.name }}</td><td class="n">{{ s.added }}</td><td class="n">{{ s.updated }}</td></tr>{% endfor %}
+  </table></div>
+  {% if summary.paid_elsewhere %}<div class="notice info"><div><strong>{{ summary.paid_elsewhere|length }} staff are paid by a different company from the one in the HR file.</strong> They stay on the payroll that pays them.
+    <div class="small">{{ summary.paid_elsewhere|join('; ') }}</div></div></div>{% endif %}
+  {% if summary.status_differs %}<div class="notice warn"><div><strong>{{ summary.status_differs|length }} staff have a different status in HR and in the payroll.</strong> Nothing was changed; check them.
+    <div class="small">{{ summary.status_differs|join('; ') }}</div></div></div>{% endif %}
+  {% if summary.unknown_company %}<div class="notice error"><div><strong>{{ summary.unknown_company|length }} rows have a company that is not one of the group's.</strong> They were skipped.
+    <div class="small">{{ summary.unknown_company|join('; ') }}</div></div></div>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

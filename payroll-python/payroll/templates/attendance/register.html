@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Attendance register{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Attendance</div><h1>Attendance register</h1>
+  <p class="sub">{{ day.strftime('%A %d %B %Y') }}{% if holiday %} · {{ holiday }}{% endif %}. Correct a time or enter it for staff who cannot clock in; clear both times to remove a record.</p></div>
+  <div class="head-actions"><a class="btn secondary" href="{{ url_for('attendance.summary', month=day.strftime('%Y-%m')) }}">Monthly summary</a></div></div>
+<form class="toolbar" method="get">
+  <div><label>Day</label><input type="date" name="day" value="{{ day.isoformat() }}"></div>
+  <div><label>Department</label><select name="dept"><option value="">All</option>{% for d in depts %}<option value="{{ d.code }}" {{ 'selected' if dept == d.code }}>{{ d.description }}</option>{% endfor %}</select></div>
+  <button class="secondary">Show</button>
+  <a class="btn secondary" href="{{ url_for('attendance.register', day=prev, dept=dept) }}">Previous day</a><a class="btn secondary" href="{{ url_for('attendance.register', day=next, dept=dept) }}">Next day</a>
+  <span class="muted" style="margin-left:auto">{% for k, v in counts|dictsort %}{{ k }} {{ v }}{{ ' · ' if not loop.last }}{% endfor %}</span>
+</form>
+<form method="post">{{ csrf() }}<input type="hidden" name="action" value="save"><input type="hidden" name="day" value="{{ day.isoformat() }}">
+<div class="table-wrap"><table class="att">
+  <tr><th>Staff</th><th>Department</th><th>In</th><th>Out</th><th>Note</th><th>Status</th></tr>
+  {% for r in rows %}<tr><td>{{ r.e.name|title }} <span class="muted">{{ r.e.emp_no }}</span><input type="hidden" name="emp_no" value="{{ r.e.emp_no }}"></td><td>{{ r.e.dept or '' }}</td>
+    <td><input type="time" name="in_{{ r.e.emp_no }}" value="{{ r.rec.time_in if r.rec and r.rec.time_in else '' }}"></td>
+    <td><input type="time" name="out_{{ r.e.emp_no }}" value="{{ r.rec.time_out if r.rec and r.rec.time_out else '' }}"></td>
+    <td><input type="text" name="note_{{ r.e.emp_no }}" value="{{ r.rec.note if r.rec and r.rec.note else '' }}"></td>
+    <td>{% if r.status %}<span class="badge {{ classes.get(r.status, '') }}">{{ r.status }}</span>{% endif %}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}{% if r.rec and r.rec.source == 'HR' %} <span class="muted">HR</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No staff.</td></tr>{% endfor %}
+</table></div>
+<div class="sticky-actions"><button>Save changes</button></div></form>
+<form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="settings"><input type="hidden" name="day" value="{{ day.isoformat() }}">
+  <div class="card-head"><h2>Working hours</h2></div>
+  <div class="form-grid">
+    <div><label>Day starts</label><input type="time" name="start_time" value="{{ s.start_time }}"></div>
+    <div><label>Day ends</label><input type="time" name="end_time" value="{{ s.end_time }}"></div>
+    <div><label>Minutes allowed before late</label><input type="number" name="grace_minutes" min="0" value="{{ s.grace_minutes }}"></div>
+    <label class="check"><input type="checkbox" name="saturday" value="1" {{ 'checked' if s.saturday }}> Saturday is a working day</label>
+  </div><div class="actions"><button class="secondary">Save working hours</button></div></form>
+{% endblock %}

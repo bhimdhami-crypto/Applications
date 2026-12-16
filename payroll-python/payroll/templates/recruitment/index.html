@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "recruitment/_m.html" import vbadge, salary, vacancy_fields %}
+{% block title %}Recruitment{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Recruitment</div><h1>Vacancies</h1>
+  <p class="sub">Managers ask for a post; you open it, add candidates, interview, make the offer and hire. The person hired becomes a staff record with an onboarding checklist.</p></div>
+  <div class="head-actions"><a class="btn secondary" href="{{ url_for('recruitment.onboarding') }}">{{ icon('check', 'sm') }} Onboarding</a><a class="btn" href="#new">{{ icon('briefcase', 'sm') }} Open a vacancy</a></div></div>
+<div class="grid">
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon">{{ icon('briefcase') }}</span>Open vacancies</div><div class="kpi-value">{{ stats.open }}</div><div class="kpi-note">{{ pending|length }} waiting for approval</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon blue">{{ icon('users') }}</span>Candidates in progress</div><div class="kpi-value">{{ stats.active }}</div><div class="kpi-note">On open and held vacancies</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon violet">{{ icon('calendar') }}</span>Interviews coming up</div><div class="kpi-value">{{ stats.upcoming }}</div><div class="kpi-note">From today</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon teal">{{ icon('user-plus') }}</span>Hired</div><div class="kpi-value">{{ stats.hired }}</div><div class="kpi-note">In the last 90 days</div></div>
+</div>
+{% for v in pending %}<div class="card approval">
+  <div class="card-head"><h2>{{ v.title }} <span class="muted">{{ v.dept or '' }}</span></h2>{{ vbadge(v.status) }}</div>
+  <dl class="kv"><dt>Asked by</dt><dd>{{ v.requested_by }}, {{ v.created_at[:10] }}{% if v.manager_name %} · reports to {{ v.manager_name|title }}{% endif %}</dd>
+    <dt>Posts</dt><dd>{{ v.openings }} · {{ v.category }} · {{ v.reason }}{% if v.replaces %} for {{ v.replaces }}{% endif %}</dd>
+    {% if v.salary_min or v.salary_max %}<dt>Salary</dt><dd>{{ salary(v) }}</dd>{% endif %}
+    <dt>Why</dt><dd>{{ v.justification or '' }}</dd></dl>
+  <form method="post" class="decide">{{ csrf() }}<input type="hidden" name="id" value="{{ v.id }}"><input type="text" name="note" placeholder="Note (needed to decline)">
+    <a class="btn secondary" href="{{ url_for('recruitment.vacancy', vid=v.id) }}">Open</a><button name="action" value="approve">Approve and open</button><button name="action" value="decline" class="secondary danger">Decline</button></form>
+</div>{% endfor %}
+<div class="toolbar">{% for k, label in [('active', 'Open and on hold'), ('', 'All'), ('FILLED', 'Filled'), ('CLOSED', 'Closed'), ('DECLINED', 'Declined')] %}<a class="btn small {{ '' if status == k else 'secondary' }}" href="{{ url_for('recruitment.index', status=k) }}">{{ label }}</a>{% endfor %}</div>
+<div class="table-wrap"><table>
+  <tr><th>Vacancy</th><th>Reports to</th><th class="n">Posts</th><th class="n">Candidates</th><th class="n">Hired</th><th>Closes</th><th>Status</th></tr>
+  {% for v in rows %}<tr><td><a href="{{ url_for('recruitment.vacancy', vid=v.id) }}"><strong>{{ v.title }}</strong></a><div class="muted">{{ [v.dept, v.location]|select|join(' · ') }}</div></td>
+    <td>{{ (v.manager_name or '')|title }}</td><td class="n">{{ v.openings }}</td><td class="n">{{ v.active }}<span class="muted"> / {{ v.total }}</span></td><td class="n">{{ v.hired }}</td><td>{{ v.closing_date or '' }}</td><td>{{ vbadge(v.status) }}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">No vacancies here.</td></tr>{% endfor %}
+</table></div>
+<form class="card" method="post" id="new">{{ csrf() }}<input type="hidden" name="action" value="new">
+  <div class="card-head"><h2>Open a vacancy</h2><span class="muted">Opened straight away, without a manager's request</span></div>
+  {{ vacancy_fields({'internal': 1, 'openings': 1, 'category': 'Permanent'}, o, admin=True) }}
+  <div class="actions"><button>Open the vacancy</button></div>
+</form>
+{% endblock %}

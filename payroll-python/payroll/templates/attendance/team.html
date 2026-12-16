@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Team attendance{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">My team</div><h1>Team attendance</h1>
+  <p class="sub">{{ day.strftime('%A %d %B %Y') }}{% if holiday %} · {{ holiday }}{% endif %}. After {{ late_after }} counts as late.</p></div>
+  <form class="head-actions" method="get"><input type="date" name="day" value="{{ day.isoformat() }}" onchange="this.form.submit()"></form></div>
+<div class="table-wrap"><table>
+  <tr><th>Staff</th><th>In</th><th>Out</th><th>Status</th></tr>
+  {% for r in rows %}<tr><td>{{ r.e.name|title }} <span class="muted">{{ r.e.emp_no }}</span></td><td>{{ r.rec.time_in if r.rec and r.rec.time_in else '' }}</td><td>{{ r.rec.time_out if r.rec and r.rec.time_out else '' }}</td>
+    <td>{% if r.status %}<span class="badge {{ classes.get(r.status, '') }}">{{ r.status }}</span>{% endif %}{% if r.note %} <span class="muted">{{ r.note }}</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">No one reports to you.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

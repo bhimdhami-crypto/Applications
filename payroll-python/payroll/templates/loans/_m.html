@@ -1,0 +1,3 @@
+{% macro badge(s) -%}
+<span class="badge {{ {'RUNNING':'ok','APPROVED':'ok','CLOSED':'','PENDING_MANAGER':'warn','PENDING_HR':'info','SETTLING':'info','DECLINED':'error'}.get(s, '') }}">{{ s|loan_status }}</span>
+{%- endmacro %}

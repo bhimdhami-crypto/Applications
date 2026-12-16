@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Chat{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">My space</div><h1>Chat</h1><p class="sub">Messages between you and a colleague. Only the two of you can read them.</p></div></div>
+<div class="chat">
+  <div class="card chat-list">
+    <form method="get" onsubmit="if(this.to.value){location.href='{{ url_for('community.chat') }}/'+encodeURIComponent(this.to.value)};return false"><select name="to" onchange="this.form.onsubmit()"><option value="">New message to…</option>{% for p in people %}<option value="{{ p.emp_no }}">{{ p.name|title }}</option>{% endfor %}</select></form>
+    {% for c in convs %}<a class="conv{{ ' active' if other and other.emp_no == c.e.emp_no }}" href="{{ url_for('community.chat', emp_no=c.e.emp_no) }}"><span class="avatar">{{ c.e.name|initials }}</span>
+      <span class="conv-main"><strong>{{ c.e.name|title }}</strong><span class="muted">{{ c.last.body|truncate(40) }}</span></span>{% if c.unread %}<span class="nav-count">{{ c.unread }}</span>{% endif %}</a>
+    {% else %}<p class="muted">No conversations yet.</p>{% endfor %}
+  </div>
+  <div class="card chat-pane">
+    {% if other %}<div class="card-head"><h2>{{ other.name|title }} <span class="muted">{{ other.designation or '' }}</span></h2></div>
+      <div class="msgs" id="msgs">{% for m in thread %}<div class="msg {{ 'mine' if m.sender == me.emp_no }}"><div class="pre">{{ m.body }}</div><span class="muted">{{ m.sent_at[11:16] }}{% if m.sender == me.emp_no and m.read_at %} · read{% endif %}</span></div>{% else %}<p class="muted" id="empty">Say hello.</p>{% endfor %}<span id="end"></span></div>
+      {% if not other.terminated %}<form method="post" class="chat-send">{{ csrf() }}<textarea name="body" rows="2" required placeholder="Write a message" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.form.submit()}"></textarea><button>Send</button></form>
+      {% else %}<p class="muted">{{ other.name|title }} has left the company.</p>{% endif %}
+    {% else %}<p class="muted" style="margin:auto">Choose a conversation, or start a new one.</p>{% endif %}
+  </div>
+</div>
+{% if other %}<script>
+(function () {
+  var box = document.getElementById('msgs'), last = {{ last_id }};
+  box.scrollTop = box.scrollHeight;
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+  setInterval(function () {
+    fetch('{{ url_for('community.chat', emp_no=other.emp_no) }}/since/' + last).then(function (r) { return r.json(); }).then(function (rows) {
+      rows.forEach(function (m) {
+        last = m.id; var e = document.getElementById('empty'); if (e) e.remove();
+        var div = document.createElement('div'); div.className = 'msg' + (m.mine ? ' mine' : '');
+        div.innerHTML = '<div class="pre">' + esc(m.body) + '</div><span class="muted">' + m.at + '</span>';
+        box.insertBefore(div, document.getElementById('end'));
+      });
+      if (rows.length) box.scrollTop = box.scrollHeight;
+    }).catch(function () {});
+  }, 5000);
+})();
+</script>{% endif %}
+{% endblock %}

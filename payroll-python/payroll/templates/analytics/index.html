@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% macro hbars(rows, unit='') -%}
+<div class="hbars" role="img">{% for r in rows %}<div class="hbar" data-tip="{{ r.label }}: {{ '{:,g}'.format(r.value) }}{{ unit }} ({{ '%.0f'|format(r.share) }}%)">
+  <span class="hbar-label">{{ r.label }}</span><span class="hbar-track"><span class="hbar-fill" style="width:{{ '%.2f'|format(r.pct) }}%"></span></span><span class="hbar-value">{{ '{:,g}'.format(r.value) }}</span></div>{% endfor %}</div>
+{%- endmacro %}
+{% macro table(rows, head, unit='') -%}
+<details class="chart-table"><summary>Table</summary><table><tr><th>{{ head }}</th><th class="n">Value</th><th class="n">Share</th></tr>
+  {% for r in rows %}<tr><td>{{ r.label }}</td><td class="n">{{ '{:,g}'.format(r.value) }}{{ unit }}</td><td class="n">{{ '%.1f'|format(r.share) }}%</td></tr>{% endfor %}</table></details>
+{%- endmacro %}
+{% macro cols(rows, cls='') -%}
+<div class="cols {{ cls }}" role="img">{% for r in rows %}<div class="col" data-tip="{{ r.label|month_name if r.label|length == 7 else r.label }}: {{ '{:,g}'.format(r.value) }}">
+  <span class="col-value">{{ '{:,g}'.format(r.value) if r.value else '' }}</span><span class="col-bar" style="height:{{ '%.2f'|format(r.pct) }}%"></span><span class="col-label">{{ (r.label|month_name)[:3] ~ ' ' ~ r.label[2:4] if r.label|length == 7 else r.label }}</span></div>{% endfor %}</div>
+{%- endmacro %}
+{% block title %}HR analytics{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Analytics</div><h1>HR analytics</h1>
+  <p class="sub">{{ company.name }} as at {{ today.strftime('%d %B %Y') }}. Joiners, leavers and turnover cover the last 12 months.</p></div></div>
+<div class="grid">
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon">{{ icon('users') }}</span>Headcount</div><div class="kpi-value">{{ stats.headcount }}</div><div class="kpi-note">Active staff</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon teal">{{ icon('user-plus') }}</span>Joined</div><div class="kpi-value">{{ stats.joiners }}</div><div class="kpi-note">{{ stats.leavers }} left</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon amber">{{ icon('swap') }}</span>Turnover</div><div class="kpi-value">{{ '%.1f'|format(stats.turnover) ~ '%' if stats.turnover is not none else 'n/a' }}</div><div class="kpi-note">Leavers over average headcount</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon violet">{{ icon('clock') }}</span>Average service</div><div class="kpi-value">{{ '%.1f'|format(stats.tenure) if stats.tenure is not none else 'n/a' }}<small>years</small></div><div class="kpi-note">Average age {{ '%.0f'|format(stats.age) if stats.age is not none else 'not recorded' }}</div></div>
+</div>
+<div class="grid-2">
+  <div class="card chart"><div class="card-head"><h2>Staff by department</h2></div>{{ hbars(dept) }}{{ table(dept, 'Department') }}</div>
+  <div class="card chart"><div class="card-head"><h2>Women and men</h2></div>
+    {% set known = gender.Women + gender.Men %}
+    {% if known %}<div class="stack" role="img" aria-label="Women {{ gender.Women }}, men {{ gender.Men }}">
+      {% if gender.Women %}<span class="seg s1" style="flex:{{ gender.Women }}" data-tip="Women: {{ gender.Women }} ({{ '%.0f'|format(100 * gender.Women / known) }}%)"></span>{% endif %}
+      {% if gender.Men %}<span class="seg s2" style="flex:{{ gender.Men }}" data-tip="Men: {{ gender.Men }} ({{ '%.0f'|format(100 * gender.Men / known) }}%)"></span>{% endif %}</div>
+    <div class="legend"><span><i class="sw s1"></i>Women <strong>{{ gender.Women }}</strong> · {{ '%.0f'|format(100 * gender.Women / known) }}%</span><span><i class="sw s2"></i>Men <strong>{{ gender.Men }}</strong> · {{ '%.0f'|format(100 * gender.Men / known) }}%</span></div>{% endif %}
+    {% if gender['Not recorded'] %}<p class="muted">{{ gender['Not recorded'] }} staff have no sex recorded{% if not known %}, so this cannot be shown yet{% endif %}. Add it on the staff record.</p>{% endif %}
+    <div class="card-head" style="margin-top:1.25rem"><h2>Age</h2></div>{{ cols(ages, 'short') }}{{ table(ages, 'Age') }}
+  </div>
+  <div class="card chart"><div class="card-head"><h2>Joined, by month</h2></div>{{ cols(joiners) }}{{ table(joiners, 'Month') }}</div>
+  <div class="card chart"><div class="card-head"><h2>Left, by month</h2></div>{{ cols(leavers, 'alt') }}{{ table(leavers, 'Month') }}</div>
+  <div class="card chart"><div class="card-head"><h2>Length of service</h2></div>{{ hbars(tenure) }}{{ table(tenure, 'Service') }}</div>
+  <div class="card chart"><div class="card-head"><h2>Leave taken in {{ today.year }}</h2><span class="muted">Approved days</span></div>
+    {% if leave %}{{ hbars(leave, ' days') }}{{ table(leave, 'Leave type', ' days') }}{% else %}<p class="muted">No approved leave this year yet.</p>{% endif %}</div>
+  {% if pay %}<div class="card chart wide"><div class="card-head"><h2>Gross pay by payroll month</h2><span class="muted">KES</span></div>{{ cols(pay) }}
+    <details class="chart-table"><summary>Table</summary><table><tr><th>Month</th><th class="n">Staff paid</th><th class="n">Gross</th><th class="n">Net</th></tr>
+      {% for r in pay_rows %}<tr><td>{{ r.period|month_name }}</td><td class="n">{{ r.n }}</td><td class="n">{{ r.gross|money }}</td><td class="n">{{ r.net|money }}</td></tr>{% endfor %}</table></details></div>{% endif %}
+</div>
+{% endblock %}

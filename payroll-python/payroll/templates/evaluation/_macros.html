@@ -1,0 +1,8 @@
+{% macro status_badge(r) -%}
+{% if r.status == 'COMPLETED' %}<span class="badge ok">Completed</span>{% elif r.status == 'MANAGER_REVIEW' %}<span class="badge info">Manager review</span>{% else %}<span class="badge warn">Self review</span>{% endif %}
+{%- endmacro %}
+{% macro score(v) -%}{% if v is not none %}{{ '%.2f'|format(v) }}{% else %}<span class="muted">–</span>{% endif %}{%- endmacro %}
+{% macro pick(name, value, scale, disabled=false) -%}
+<select name="{{ name }}" class="score-pick" {% if disabled %}disabled{% endif %}><option value=""></option>{% for n, label in scale %}<option value="{{ n }}" {% if value == n %}selected{% endif %}>{{ n }} · {{ label }}</option>{% endfor %}</select>
+{%- endmacro %}
+{% macro shown(v, scale) -%}{% if v %}<strong>{{ v }}</strong> <span class="muted">{{ (scale|selectattr(0, 'equalto', v)|first)[1] }}</span>{% else %}<span class="muted">–</span>{% endif %}{%- endmacro %}

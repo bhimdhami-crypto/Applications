@@ -1,0 +1,21 @@
+{% macro slip(s, period) %}{% set r = s.r %}
+  <div class="slip">
+    <h3>{{ company.name }}</h3>
+    <div style="text-align:center">PAYSLIP · {{ period|month_name }}</div>
+    <div class="meta">
+      <div>Staff no: <strong>{{ r.emp_no }}</strong></div><div>Name: <strong>{{ r.name }}</strong></div>
+      <div>Department: {{ r.dept or '' }}</div><div>Position: {{ r.pos or '' }}</div>
+      <div>PIN: {{ r.pin_no or '' }}</div><div>NSSF / SHA: {{ r.nssf_no or '' }} / {{ r.nhif_no or '' }}</div>
+    </div>
+    <table>
+    {% for sec, lines in s.lines.items() %}{% if lines %}
+      <tr class="sec"><td colspan="2">{{ sec }}</td><td class="n">{% if sec == 'Deductions' %}Balance{% endif %}</td></tr>
+      {% for ln in lines %}
+        {% if ln.description == 'Net pay' %}<tr class="net"><td>NET PAY</td><td class="n">{{ ln.amount|money }}</td><td></td></tr>
+        {% else %}<tr><td>{{ ln.description }}</td><td class="n">{{ ln.amount|money }}</td><td class="n">{{ ln.balance|money if ln.balance is not none }}</td></tr>{% endif %}
+      {% endfor %}
+    {% endif %}{% endfor %}
+    </table>
+    <div class="muted" style="margin-top:6px">Paid by {{ r.payment_type }}{% if r.payment_type == 'Bank' and r.bank %}: {{ r.bank }} {{ r.branch or '' }}, a/c {{ r.bank_account or '' }}{% endif %}</div>
+  </div>
+{% endmacro %}

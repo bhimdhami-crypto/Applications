@@ -588,15 +588,18 @@ describe('Mindspace ERP API', () => {
 
     // Weekday mornings, one reminder per person of what has waited a day or more
     const waiting = (await api('post', '/companies/MS-AI/vouchers').send(journal('75', { description: 'Stationery' })).expect(201)).body;
+    const submittedAt = Date.now();
     await api('post', `/companies/MS-AI/vouchers/${waiting.voucherNo}/submit`).send({}).expect(200);
     const morning = new Date(Date.now() + 2 * 86_400_000);
     while ([0, 6].includes(new Date(morning.getTime() + 3 * 3_600_000).getUTCDay())) morning.setTime(morning.getTime() + 86_400_000);
     morning.setUTCHours(6, 0, 0, 0); // 09:00 in Nairobi
+    // How long the voucher will have waited depends on the time of day the test runs and on weekends.
+    const waited = Math.floor((morning.getTime() - submittedAt) / 86_400_000);
     expect(await mailer.queueDigests(new Date(morning.getTime() - 4 * 3_600_000))).toBe(0); // 05:00, too early
     expect(await mailer.queueDigests(morning)).toBeGreaterThanOrEqual(1);
     expect(await mailer.queueDigests(morning)).toBe(0);
     const reminder = await prisma.emailMessage.findFirstOrThrow({ where: { kind: 'DIGEST', toEmail: 'manager@mfi-erp.test' } });
-    expect(reminder.text).toContain(`${waiting.voucherNo} · KES 75.00 · Stationery · Finance manager review · 2 days`);
+    expect(reminder.text).toContain(`${waiting.voucherNo} · KES 75.00 · Stationery · Finance manager review · ${waited} day${waited === 1 ? '' : 's'}`);
   });
 
   it('imports a bank statement, matches it to the ledger and signs off the reconciliation', async () => {

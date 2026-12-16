@@ -1,0 +1,33 @@
+{% macro vbadge(s) -%}
+<span class="badge {{ {'OPEN':'ok','PENDING':'warn','ON_HOLD':'info','FILLED':'ok','DECLINED':'error'}.get(s, '') }}">{{ s|vacancy_status }}</span>
+{%- endmacro %}
+{% macro sbadge(s) -%}
+<span class="badge {{ {'HIRED':'ok','OFFER':'ok','INTERVIEW':'info','SHORTLISTED':'info','SCREENING':'warn','APPLIED':'warn','REJECTED':'error'}.get(s, '') }}">{{ s|stage }}</span>
+{%- endmacro %}
+{% macro salary(v) -%}
+{% if v.salary_min and v.salary_max %}{{ v.salary_min|money }} to {{ v.salary_max|money }}{% elif v.salary_min or v.salary_max %}{{ (v.salary_min or v.salary_max)|money }}{% endif %}
+{%- endmacro %}
+{% macro vacancy_fields(v, o, admin=False) %}
+<div class="form-grid">
+  <div><label class="req">Job title</label><input type="text" name="title" value="{{ v.title or '' }}" required></div>
+  <div><label>Department</label><select name="department"><option value=""></option>{% for x in o.departments %}<option value="{{ x.code }}" {{ 'selected' if v.department == x.code }}>{{ x.description }}</option>{% endfor %}</select></div>
+  <div><label>Section</label><select name="section"><option value=""></option>{% for x in o.sections %}<option value="{{ x.code }}" {{ 'selected' if v.section == x.code }}>{{ x.description }}</option>{% endfor %}</select></div>
+  <div><label>Position</label><select name="position"><option value=""></option>{% for x in o.positions %}<option value="{{ x.code }}" {{ 'selected' if v.position == x.code }}>{{ x.description }}</option>{% endfor %}</select></div>
+  <div><label>Grade</label><select name="grade"><option value=""></option>{% for x in o.grades %}<option value="{{ x.code }}" {{ 'selected' if v.grade == x.code }}>{{ x.code }}{% if x.description and x.description != x.code %} {{ x.description }}{% endif %}</option>{% endfor %}</select></div>
+  <div><label>Terms</label><select name="category">{% for x in o.categories %}<option {{ 'selected' if v.category == x }}>{{ x }}</option>{% endfor %}</select></div>
+  <div><label>Number of posts</label><input type="number" name="openings" min="1" value="{{ v.openings or 1 }}"></div>
+  <div><label>Location</label><input type="text" name="location" value="{{ v.location or '' }}"></div>
+  <div><label>Reason</label><select name="reason">{% for x in ['New post', 'Replacement'] %}<option {{ 'selected' if v.reason == x }}>{{ x }}</option>{% endfor %}</select></div>
+  <div><label>Replaces (if a replacement)</label><select name="replaces"><option value=""></option>{% for x in o.leavers %}<option value="{{ x.emp_no }}" {{ 'selected' if v.replaces == x.emp_no }}>{{ x.name|title }} ({{ x.emp_no }})</option>{% endfor %}</select></div>
+  <div><label>Salary from</label><input type="number" step="0.01" name="salary_min" value="{{ v.salary_min or '' }}"></div>
+  <div><label>Salary to</label><input type="number" step="0.01" name="salary_max" value="{{ v.salary_max or '' }}"></div>
+  <div><label>Reports to</label><select name="hiring_manager"><option value=""></option>{% for x in o.managers %}<option value="{{ x.emp_no }}" {{ 'selected' if v.hiring_manager == x.emp_no }}>{{ x.name|title }} ({{ x.emp_no }})</option>{% endfor %}</select></div>
+  <div><label>Applications close</label><input type="date" name="closing_date" value="{{ v.closing_date or '' }}"></div>
+  <label class="check"><input type="checkbox" name="internal" value="1" {{ 'checked' if v.internal and v.internal not in ('0', 0) }}> Show to staff on the jobs board</label>
+</div>
+<div class="form-grid" style="margin-top:.75rem">
+  <div class="wide"><label>What the job is</label><textarea name="description" rows="3">{{ v.description or '' }}</textarea></div>
+  <div class="wide"><label>What we look for</label><textarea name="requirements" rows="3">{{ v.requirements or '' }}</textarea></div>
+  <div class="wide"><label {{ 'class=req' if not admin }}>Why the post is needed</label><textarea name="justification" rows="2">{{ v.justification or '' }}</textarea></div>
+</div>
+{% endmacro %}

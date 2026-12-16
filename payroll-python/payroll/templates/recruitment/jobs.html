@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "recruitment/_m.html" import sbadge, salary %}
+{% block title %}Jobs board{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">My space</div><h1>Jobs board</h1>
+  <p class="sub">Open jobs in the company. Apply for a move, or refer someone you know.</p></div></div>
+{% for v in rows %}<div class="card job">
+  <div class="card-head"><h2>{{ v.title }} <span class="muted">{{ [v.dept, v.location]|select|join(' · ') }}</span></h2>{% if v.closing_date %}<span class="badge warn">Closes {{ v.closing_date }}</span>{% endif %}</div>
+  <dl class="kv"><dt>Terms</dt><dd>{{ v.category }}{% if v.openings > 1 %} · {{ v.openings }} posts{% endif %}</dd>
+    {% if v.salary_min or v.salary_max %}<dt>Salary</dt><dd>{{ salary(v) }}</dd>{% endif %}
+    {% if v.description %}<dt>The job</dt><dd class="pre">{{ v.description }}</dd>{% endif %}
+    {% if v.requirements %}<dt>We look for</dt><dd class="pre">{{ v.requirements }}</dd>{% endif %}</dl>
+  {% if me %}<div class="job-actions">
+    <details><summary class="btn small">Apply</summary>
+      <form method="post" enctype="multipart/form-data" class="form-stack" style="margin-top:.6rem">{{ csrf() }}<input type="hidden" name="action" value="apply"><input type="hidden" name="vacancy_id" value="{{ v.id }}">
+        <div><label>Why you are a good fit</label><textarea name="note" rows="3"></textarea></div><div><label>Your CV (optional)</label><input type="file" name="cv" accept=".pdf,.doc,.docx"></div><button class="small">Send application</button></form></details>
+    <details><summary class="btn small secondary">Refer someone</summary>
+      <form method="post" enctype="multipart/form-data" class="form-stack" style="margin-top:.6rem">{{ csrf() }}<input type="hidden" name="action" value="refer"><input type="hidden" name="vacancy_id" value="{{ v.id }}">
+        <div class="form-grid"><div><label class="req">First name</label><input type="text" name="first_name" required></div><div><label class="req">Surname</label><input type="text" name="surname" required></div>
+        <div><label>Phone</label><input type="tel" name="phone"></div><div><label>Email</label><input type="email" name="email"></div></div>
+        <div><label>How you know them</label><input type="text" name="note"></div><div><label>Their CV</label><input type="file" name="cv" accept=".pdf,.doc,.docx"></div><button class="small">Send referral</button></form></details>
+  </div>{% endif %}
+</div>{% else %}<div class="card"><p class="muted" style="margin:0">No open jobs right now.</p></div>{% endfor %}
+{% if mine %}<div class="card"><div class="card-head"><h2>My applications and referrals</h2></div>
+  <div class="table-wrap" style="margin:0"><table><tr><th>Job</th><th>Who</th><th>Sent</th><th>Stage</th></tr>
+  {% for c in mine %}<tr><td>{{ c.title }}</td><td>{% if c.source == 'Referral' %}{{ c.first_name }} {{ c.surname }} (referred){% else %}Me{% endif %}</td><td>{{ c.created_at[:10] }}</td>
+    <td>{% if c.stage in ('REJECTED', 'WITHDRAWN') %}<span class="badge">Closed</span>{% else %}{{ sbadge(c.stage) }}{% endif %}</td></tr>{% endfor %}
+  </table></div></div>{% endif %}
+{% endblock %}

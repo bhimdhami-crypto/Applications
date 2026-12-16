@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Policies{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Company</div><h1>Policies</h1>
+  <p class="sub">The company's policies. Read each one marked for acknowledgement and confirm you have read it.</p></div></div>
+<div class="table-wrap"><table>
+  <tr><th>Policy</th><th>Category</th><th>Published</th><th>{{ 'Read by' if admin else 'Status' }}</th>{% if admin %}<th></th>{% endif %}</tr>
+  {% for p in rows %}<tr class="{{ 'muted-row' if not p.active }}"><td><a href="{{ url_for('policies.show', pid=p.id) }}"><strong>{{ p.title }}</strong></a>{% if p.version %} <span class="muted">v{{ p.version }}</span>{% endif %}{% if p.summary %}<div class="muted">{{ p.summary|truncate(110) }}</div>{% endif %}</td>
+    <td>{{ p.category }}</td><td>{{ p.published_at[:10] }}</td>
+    <td>{% if admin %}{% if p.needs_ack %}{{ p.acks }} of {{ staff }}{% else %}<span class="muted">No acknowledgement</span>{% endif %}{% if not p.active %} <span class="badge">Withdrawn</span>{% endif %}
+      {% elif p.id in acked %}<span class="badge ok">Read {{ acked[p.id][:10] }}</span>{% elif p.needs_ack %}<span class="badge warn">To read</span>{% endif %}</td>
+    {% if admin %}<td><form class="inline" method="post">{{ csrf() }}<input type="hidden" name="id" value="{{ p.id }}">{% if p.active %}<button class="small secondary" name="action" value="withdraw">Withdraw</button>{% else %}<button class="small secondary" name="action" value="restore">Restore</button>{% endif %}</form></td>{% endif %}</tr>
+  {% else %}<tr><td colspan="5" class="muted">No policies published yet.</td></tr>{% endfor %}
+</table></div>
+{% if admin %}<form class="card" method="post" enctype="multipart/form-data">{{ csrf() }}<input type="hidden" name="action" value="publish">
+  <div class="card-head"><h2>Publish a policy</h2></div>
+  <div class="form-grid">
+    <div><label class="req">Title</label><input type="text" name="title" required></div>
+    <div><label>Category</label><select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div><label>Version</label><input type="text" name="version" placeholder="e.g. 2027.1"></div>
+    <div><label>Replaces</label><select name="replaces"><option value="">Nothing (a new policy)</option>{% for p in rows if p.active %}<option value="{{ p.id }}">{{ p.title }}{% if p.version %} v{{ p.version }}{% endif %}</option>{% endfor %}</select></div>
+    <div><label>Document (PDF or Word)</label><input type="file" name="file" accept=".pdf,.doc,.docx"></div>
+    <label class="check"><input type="checkbox" name="needs_ack" value="1" checked> Staff must acknowledge it</label>
+    <div class="wide"><label>Summary, or the policy itself</label><textarea name="summary" rows="4"></textarea></div>
+  </div><div class="actions"><button>Publish</button></div></form>{% endif %}
+{% endblock %}

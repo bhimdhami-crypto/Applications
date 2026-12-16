@@ -1,0 +1,9 @@
+{% macro doc_badge(d, today) -%}
+{% if d.expires_on and d.expires_on < today %}<span class="badge error">Expired {{ d.expires_on }}</span>
+{%- elif d.status == 'VERIFIED' %}<span class="badge ok">Checked</span>
+{%- elif d.status == 'REJECTED' %}<span class="badge error">Rejected</span>
+{%- else %}<span class="badge warn">Waiting for HR</span>{% endif %}
+{%- endmacro %}
+{% macro change_badge(s) -%}
+<span class="badge {{ {'APPROVED':'ok','PENDING':'warn','DECLINED':'error'}.get(s, '') }}">{{ {'APPROVED':'Approved','PENDING':'Waiting for HR','DECLINED':'Declined','CANCELLED':'Cancelled'}.get(s, s) }}</span>
+{%- endmacro %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Add employee' if is_new else emp.emp_no ~ ' ' ~ emp.first_name ~ ' ' ~ emp.surname }}{% endblock %}
+{% block content %}
+<h1>{% if is_new %}Add employee{% else %}{{ emp.emp_no }} · {{ emp.first_name }} {{ emp.middle_name or '' }} {{ emp.surname }}{% endif %}</h1>
+<p class="sub">Fields marked * are needed for the payroll. To end someone's employment, tick Terminated in the month after their last payroll; do not delete them, or their P9A is lost.</p>
+<form method="post" class="card">{{ csrf() }}
+  <div class="tabs">{% for tab, perm, fields in tabs %}{% if perm in perms %}<button type="button" data-tab="t{{ loop.index }}" class="{{ 'on' if loop.first }}">{{ tab }}</button>{% endif %}{% endfor %}</div>
+  {% for tab, perm, fields in tabs %}{% if perm in perms %}
+  <div class="tab {{ 'on' if loop.first }}" id="t{{ loop.index }}"><div class="form-grid">
+    {% for col, label, typ, opt, req in fields %}
+      {% set v = emp.get(col) if emp.get(col) is not none else '' %}
+      {% if typ == 'bool' %}
+        <label class="check"><input type="checkbox" name="{{ col }}" value="1" {% if v and v != '0' %}checked{% endif %}> {{ label }}</label>
+      {% else %}
+      <div><label class="{{ 'req' if req }}">{{ label }}</label>
+        {% if typ == 'select' %}
+          <select name="{{ col }}"><option value=""></option>{% for k, l in options[opt] %}<option value="{{ k }}" {% if k|string == v|string %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        {% elif typ == 'date' %}<input type="date" name="{{ col }}" value="{{ v }}">
+        {% elif typ == 'number' %}<input type="number" step="any" name="{{ col }}" value="{{ v }}">
+        {% else %}<input type="text" name="{{ col }}" value="{{ v }}" {% if col == 'emp_no' and not is_new %}readonly{% endif %}>{% endif %}
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div></div>
+  {% endif %}{% endfor %}
+  <div class="actions"><button>Save</button><a class="btn secondary" href="{{ url_for('personnel.index') }}">Back to the list</a>
+    {% if not is_new and 'documents_admin' in perms %}<a class="btn secondary" href="{{ url_for('hr.staff_file', emp_no=emp.emp_no) }}">Staff file</a>{% endif %}
+    {% if not is_new and 'constant_entries' in perms %}<a class="btn secondary" href="{{ url_for('entries.entries', kind='constant', emp_no=emp.emp_no) }}">Pay entries</a>{% endif %}</div>
+</form>
+{% if not is_new %}
+<h2>Payroll history</h2>
+<div class="table-wrap"><table>
+  <tr><th>Month</th><th class="n">Gross</th><th class="n">P.A.Y.E.</th><th class="n">N.S.S.F.</th><th class="n">S.H.I.F.</th><th class="n">Deductions</th><th class="n">Net</th><th></th></tr>
+  {% for h in history %}<tr><td>{{ h.period|month_name }}</td><td class="n">{{ h.gross|money }}</td><td class="n">{{ h.paye|money }}</td><td class="n">{{ h.nssf|money }}</td><td class="n">{{ h.nhif|money }}</td><td class="n">{{ h.total_deductions|money }}</td><td class="n">{{ h.net_pay|money }}</td>
+    <td>{% if 'reports' in perms %}<a href="{{ url_for('reports.show', key='payslips', period=h.period, emp_from=emp.emp_no, emp_to=emp.emp_no) }}">Payslip</a>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="8" class="muted">No payroll processed for this employee yet.</td></tr>{% endfor %}
+</table></div>
+{% if 'employees' in perms %}
+<div class="two" style="margin-top:20px">
+  <form class="card" method="post" action="{{ url_for('personnel.rename', emp_no=emp.emp_no) }}">{{ csrf() }}
+    <h2 style="margin-top:0">Change staff number</h2>
+    <p class="muted">Every record of this employee moves to the new number.</p>
+    <div class="toolbar"><div><input type="text" name="new_emp_no" placeholder="New staff number"></div><button class="secondary">Change</button></div>
+  </form>
+  <form class="card" method="post" action="{{ url_for('personnel.delete', emp_no=emp.emp_no) }}">{{ csrf() }}
+    <h2 style="margin-top:0">Delete employee</h2>
+    <p class="muted">Only for test or dummy records: this removes every record of the employee, including payroll history. Type the staff number to confirm.</p>
+    <div class="toolbar"><div><input type="text" name="confirm" placeholder="{{ emp.emp_no }}"></div><button class="danger">Delete</button></div>
+  </form>
+</div>
+{% endif %}
+{% endif %}
+<script>
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.id === b.dataset.tab));
+}));
+</script>
+{% endblock %}

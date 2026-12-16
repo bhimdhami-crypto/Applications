@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Sign in{% endblock %}
+{% block bare %}
+<div class="auth">
+  <section class="auth-brand">
+    <div class="auth-logo">
+      <span class="tile"><img src="{{ url_for('static', filename='logo-mark.svg') }}" alt=""></span>
+      <span><strong>MFI Staff Management</strong><span>MFI Group · Kenya</span></span>
+    </div>
+    <div class="auth-pitch">
+      <h1>Staff records and payroll for every MFI company.</h1>
+      <p>Keep staff details, pay entries, payslips and statutory returns for each company of the group in one place, with current Kenyan P.A.Y.E., N.S.S.F., S.H.I.F. and housing levy rates.</p>
+      {% if companies|length > 1 %}
+      <div class="entity-grid">
+        {% for c in companies %}<div class="entity-chip"><b>{{ c.code }}</b><span>{{ c.name }}</span></div>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="auth-foot">Runs on this computer. Your data stays in the company databases on this machine.</div>
+  </section>
+  <section class="auth-panel">
+    <div class="auth-card">
+      {% if config.TEST_DATA %}<div class="notice warn">This is the TEST copy, with made-up pay for 2025 and 2026. Your real payroll is on port 5000.</div>{% endif %}
+      <h2>Sign in</h2>
+      <p class="lede">Enter your user name and password. You choose the company next.</p>
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+      {% endwith %}
+      <form method="post">
+        {{ csrf() }}
+        <p><label for="u">User name</label><input type="text" id="u" name="username" autocomplete="username" autofocus required></p>
+        <p><label for="p">Password</label><input type="password" id="p" name="password" autocomplete="current-password" required></p>
+        <button type="submit">Sign in</button>
+      </form>
+      <div class="auth-secure">{{ icon('shield', 'sm') }}<span>One login works in all the group's companies. Passwords are stored only as secure hashes.</span></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

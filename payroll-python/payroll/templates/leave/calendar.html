@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Team calendar{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Leave</div><h1>Team calendar</h1>
+  <p class="sub">Who is away in {{ title }}. Striped days are waiting for approval.</p></div>
+  <div class="head-actions"><a class="btn secondary" href="{{ url_for('leave.team_calendar', month=prev_m, division=division) }}">‹ Previous</a>
+    <a class="btn secondary" href="{{ url_for('leave.team_calendar', month=next_m, division=division) }}">Next ›</a></div></div>
+{% if divisions %}<form class="toolbar" method="get"><input type="hidden" name="month" value="{{ month }}">
+  <div><label>Division</label><select name="division" onchange="this.form.submit()"><option value="">Everyone</option>{% for d in divisions %}<option {% if d == division %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div></form>{% endif %}
+<div class="table-wrap"><table class="lcal">
+  <tr><th class="who">Staff</th>{% for d in days %}<th class="{{ 'we' if d.weekend }}{{ ' hol' if d.holiday }}" title="{{ d.holiday or '' }}">{{ d.dow }}<br>{{ d.d }}</th>{% endfor %}</tr>
+  {% for p in people %}<tr><td class="who">{{ p.name|title }}</td>
+    {% for d in days %}{% set c = cells[p.emp_no].get(d.d) %}<td class="{{ 'we' if d.weekend }}{{ ' hol' if d.holiday }}">{% if c %}<span class="lday{{ ' pend' if c.pending }}" title="{{ c.label }}{{ ' (waiting)' if c.pending }}">{{ c.code }}</span>{% endif %}</td>{% endfor %}</tr>
+  {% else %}<tr><td colspan="{{ days|length + 1 }}" class="muted">No one to show.</td></tr>{% endfor %}
+</table></div>
+<p class="muted">{% for l, n in legend %}<span class="lday" style="width:18px;height:18px;line-height:18px;font-size:0.7rem">{{ l }}</span> {{ n }}{{ ' · ' if not loop.last }}{% endfor %} · <span class="lday pend" style="width:18px;height:18px"></span> waiting for approval · • on leave</p>
+{% if holidays %}<p class="muted">Public holidays: {% for d, n in holidays|dictsort %}{{ d }} {{ n }}{{ '; ' if not loop.last }}{% endfor %}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Group companies{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">MFI Group</div><h1>Group companies</h1>
+    <p class="sub">Staff and payroll for each company of the group. Each company keeps its own staff records, pay entries and payroll month.</p></div>
+</div>
+<div class="grid">
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon">{{ icon('users') }}</span>Active staff, group</div><div class="kpi-value">{{ totals.active }}</div><div class="kpi-note">{{ totals.inactive }} inactive or left</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon teal">{{ icon('briefcase') }}</span>Permanent / contract</div><div class="kpi-value">{{ totals.permanent }} <small>/ {{ totals.contract }}</small></div><div class="kpi-note">Active staff by employment type</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon blue">{{ icon('wallet') }}</span>On a payroll</div><div class="kpi-value">{{ totals.on_payroll }}</div><div class="kpi-note">{{ totals.processed }} payslips this month</div></div>
+  <div class="kpi"><div class="kpi-top"><span class="kpi-icon violet">{{ icon('coins') }}</span>Gross pay this month</div><div class="kpi-value">{{ totals.gross|money }}</div><div class="kpi-note">Net {{ totals.net|money }}</div></div>
+</div>
+<div class="grid-2">
+  {% for r in rows %}
+  <div class="card company-card">
+    <div class="top"><span class="company-badge">{{ r.code }}</span><div><strong>{{ r.name }}</strong><span>Payroll month {{ r.period|month_name }}{% if r.code == current_company.code %} · you are working here{% endif %}</span></div></div>
+    <div class="mini-stats">
+      <div><b>{{ r.active }}</b><span>Active staff</span></div>
+      <div><b>{{ r.on_payroll }}</b><span>On the payroll</span></div>
+      <div><b>{{ r.inactive }}</b><span>Inactive or left</span></div>
+    </div>
+    {% set top = (r.divisions|map(attribute='n')|max) if r.divisions else 1 %}
+    <div class="bars">{% for d in r.divisions %}<div class="bar-row"><span class="name">{{ d.name }}</span><span class="bar-track"><span class="bar-fill" style="display:block;width:{{ (d.n / top * 100)|round(1) }}%"></span></span><span class="n">{{ d.n }}</span></div>
+    {% else %}<p class="muted small">No staff records yet. Import the staff details to fill this in.</p>{% endfor %}</div>
+    <div class="small muted">{% if r.processed %}This month: {{ r.processed }} payslips, gross {{ r.gross|money }}, P.A.Y.E. {{ r.paye|money }}, net {{ r.net|money }}{% else %}Payroll not processed this month.{% endif %}</div>
+    <div class="foot">
+      <form method="post" action="{{ url_for('auth.switch_company') }}">{{ csrf() }}<input type="hidden" name="company" value="{{ r.code }}">
+        <button class="{{ 'secondary' if r.code == current_company.code }} small">{{ icon('swap', 'sm') }} {{ 'Open dashboard' if r.code == current_company.code else 'Work in ' ~ r.code }}</button></form>
+      {% if can('employees', 'employee_payroll') %}
+      <form method="post" action="{{ url_for('auth.switch_company') }}">{{ csrf() }}<input type="hidden" name="company" value="{{ r.code }}"><input type="hidden" name="next" value="{{ url_for('personnel.index') }}">
+        <button class="secondary small">{{ icon('users', 'sm') }} Staff list</button></form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+<div class="table-wrap"><table>
+  <tr><th>Company</th><th class="n">Active</th><th class="n">Permanent</th><th class="n">Contract</th><th class="n">On payroll</th><th class="n">Inactive</th><th class="n">Payslips</th><th class="n">Gross</th><th class="n">P.A.Y.E.</th><th class="n">Net</th></tr>
+  {% for r in rows %}<tr><td><strong>{{ r.code }}</strong> · {{ r.name }}</td><td class="n">{{ r.active }}</td><td class="n">{{ r.permanent }}</td><td class="n">{{ r.contract }}</td><td class="n">{{ r.on_payroll }}</td><td class="n">{{ r.inactive }}</td><td class="n">{{ r.processed }}</td><td class="n">{{ r.gross|money }}</td><td class="n">{{ r.paye|money }}</td><td class="n">{{ r.net|money }}</td></tr>{% endfor %}
+  <tr class="total"><td>Group</td><td class="n">{{ totals.active }}</td><td class="n">{{ totals.permanent }}</td><td class="n">{{ totals.contract }}</td><td class="n">{{ totals.on_payroll }}</td><td class="n">{{ totals.inactive }}</td><td class="n">{{ totals.processed }}</td><td class="n">{{ totals.gross|money }}</td><td class="n">{{ totals.paye|money }}</td><td class="n">{{ totals.net|money }}</td></tr>
+</table></div>
+{% endblock %}

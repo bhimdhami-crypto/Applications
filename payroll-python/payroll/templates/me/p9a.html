@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "reports/_p9a_card.html" import p9a_style, p9a_card with context %}
+{% block title %}My P9A {{ year }}{% endblock %}
+{% block content %}
+<form class="toolbar no-print" method="get">
+  <div><label>Year</label><select name="year" onchange="this.form.submit()">{% for y in years %}<option {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></div>
+  <button type="button" class="secondary" onclick="window.print()">Print</button>
+</form>
+{{ p9a_style() }}
+{% for c in cards %}{{ p9a_card(c, year, p9_keys) }}{% else %}<div class="card muted">No closed payroll months yet.</div>{% endfor %}
+{% endblock %}

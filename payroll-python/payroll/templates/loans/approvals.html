@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "loans/_m.html" import badge %}
+{% block title %}Money requests{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Approvals</div><h1>Advances, loans and IOUs to approve</h1>
+  <p class="sub">{% if admin %}As HR you approve last; approved advances and loans go straight into the payroll when their type has a payroll ED.{% else %}Requests from the staff who report to you. HR approves after you.{% endif %}</p></div></div>
+{% for x in rows %}{% set r = x.r %}<div class="card approval">
+  <div class="card-head"><h2>{{ r.name|title }} <span class="muted">{{ r.emp_no }}{% if r.designation %} · {{ r.designation }}{% endif %}</span></h2>{{ badge(r.status) }}</div>
+  <dl class="kv"><dt>Asks for</dt><dd>{{ r.product_name }}: <strong>{{ r.amount|money }}</strong>{% if r.kind == 'LOAN' %}, {{ r.instalment|money }} a month for {{ r.months }} months{% elif r.kind == 'IOU' %}, needed {{ r.needed_on }}, settle by {{ r.settle_by }}{% endif %}</dd>
+    <dt>For</dt><dd>{{ r.purpose or '' }}</dd>{% if r.guarantor %}<dt>Guarantor</dt><dd>{{ r.guarantor }}</dd>{% endif %}
+    {% if x.pay.gross %}<dt>Pay</dt><dd>Gross {{ x.pay.gross|money }}, net {{ x.pay.net|money }}{% if x.pay.committed %}, already repaying {{ x.pay.committed|money }} a month{% endif %}</dd>{% endif %}
+    {% if r.manager_by %}<dt>Manager</dt><dd>Approved by {{ r.manager_by }}, {{ r.manager_at }}{% if r.manager_note %}: {{ r.manager_note }}{% endif %}</dd>{% endif %}</dl>
+  <form method="post" class="decide">{{ csrf() }}<input type="hidden" name="id" value="{{ r.id }}"><input type="text" name="note" placeholder="Note (needed to decline)">
+    <button name="action" value="approve">Approve</button><button name="action" value="decline" class="secondary danger">Decline</button></form>
+</div>{% else %}<div class="card"><p class="muted" style="margin:0">Nothing is waiting for you.</p></div>{% endfor %}
+{% endblock %}

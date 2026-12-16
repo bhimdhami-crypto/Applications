@@ -1,0 +1,71 @@
+{% macro p9a_style() %}<style>
+  .p9 { font-size: 0.72rem; }
+  .p9 .p9-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.6rem; }
+  .p9 .p9-head h1 { font-size: 1rem; margin: 0; }
+  .p9 .p9-head .tag { text-align: right; font-weight: 600; }
+  .p9 .p9-ids { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.2rem 1.5rem; margin-bottom: 0.7rem; }
+  .p9 .p9-ids span { color: var(--text-muted); }
+  .p9 table { width: 100%; border-collapse: collapse; font-size: 0.7rem; table-layout: auto; }
+  .p9 th, .p9 td { border: 1px solid var(--border); padding: 0.22rem 0.28rem; white-space: nowrap; font-size: inherit; }
+  .p9 th { font-weight: 600; text-align: center; vertical-align: bottom; white-space: normal; line-height: 1.2; min-width: 3.2rem; }
+  .p9 th.l { font-size: 0.68rem; color: var(--text-muted); }
+  .p9 .p9-notes { margin-top: 0.7rem; color: var(--text-muted); font-size: 0.68rem; columns: 2; column-gap: 2rem; }
+  .p9 .p9-notes p { margin: 0 0 0.25rem; break-inside: avoid; }
+  .p9 .p9-sum { display: flex; gap: 2rem; margin-top: 0.6rem; font-weight: 600; }
+  @media print {
+    @page { size: A4 landscape; margin: 7mm; }
+    .p9 { font-size: 7pt; padding: 0; }
+    .p9 .table-wrap { overflow: visible; }
+    .p9 table { font-size: 5.6pt; }
+    .p9 th, .p9 td { border-color: #888; padding: 1.5pt 2pt; }
+    .p9 th { min-width: 0; }
+    .p9 th.l { font-size: inherit; }
+  }
+</style>
+{% endmacro %}
+{% macro p9a_card(c, year, p9_keys) %}
+<div class="card p9" style="page-break-after: always">
+  <div class="p9-head">
+    <div>
+      <h1>KENYA REVENUE AUTHORITY</h1>
+      <div>Domestic Taxes Department</div>
+      <div><strong>TAX DEDUCTION CARD YEAR {{ year }}</strong></div>
+    </div>
+    <div class="tag">APPENDIX 2A<br>P9A</div>
+  </div>
+  <div class="p9-ids">
+    <div><span>Employer's name:</span> <strong>{{ company.name }}</strong></div>
+    <div><span>Employer's PIN:</span> <strong>{{ company.pin or '' }}</strong></div>
+    <div><span>Employee's main name:</span> <strong>{{ c.emp.surname }}</strong></div>
+    <div><span>Employee's other names:</span> <strong>{{ c.emp.first_name }} {{ c.emp.middle_name or '' }}</strong></div>
+    <div><span>Employee's PIN:</span> <strong>{{ c.emp.pin_no or '' }}</strong></div>
+    <div><span>Staff no:</span> <strong>{{ c.emp.emp_no }}</strong></div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead>
+      <tr>
+        <th rowspan="2">Month</th>
+        <th rowspan="2">Basic salary</th><th rowspan="2">Benefits non-cash</th><th rowspan="2">Value of quarters</th><th rowspan="2">Total gross pay</th>
+        <th colspan="3">Defined contribution retirement scheme</th>
+        <th rowspan="2">Allowed retirement contribution (lowest of E1, E2, E3)</th>
+        <th rowspan="2">Affordable Housing Levy (AHL)</th><th rowspan="2">Social Health Insurance Fund (SHIF)</th><th rowspan="2">Post Retirement Medical Fund (PRMF)</th><th rowspan="2">Owner-occupied interest</th>
+        <th rowspan="2">Total deductions (E+F+G+H+I)</th><th rowspan="2">Chargeable pay (D−J)</th><th rowspan="2">Tax charged</th><th rowspan="2">Personal relief</th><th rowspan="2">Insurance relief</th><th rowspan="2">PAYE tax (L−M−N)</th>
+      </tr>
+      <tr><th>E1<br>30% of A</th><th>E2<br>Actual</th><th>E3<br>Fixed</th></tr>
+      <tr><th class="l"></th><th class="l">A</th><th class="l">B</th><th class="l">C</th><th class="l">D</th><th class="l">E1</th><th class="l">E2</th><th class="l">E3</th><th class="l">E</th><th class="l">F</th><th class="l">G</th><th class="l">H</th><th class="l">I</th><th class="l">J</th><th class="l">K</th><th class="l">L</th><th class="l">M</th><th class="l">N</th><th class="l">O</th></tr>
+    </thead>
+    <tbody>
+    {% for m in c.months %}<tr><td>{{ (m.period|month_name).split(' ')[0] }}</td>{% for k in p9_keys %}<td class="n">{{ m[k]|money }}</td>{% endfor %}</tr>{% endfor %}
+    <tr class="total"><td>Total</td>{% for k in p9_keys %}<td class="n">{{ c.totals[k]|money }}</td>{% endfor %}</tr>
+    </tbody>
+  </table></div>
+  <div class="p9-sum"><div>Total chargeable pay (K): KES {{ c.totals.k|money }}</div><div>Total tax (O): KES {{ c.totals.o|money }}</div></div>
+  <div class="p9-notes">
+    <p>1. Pension contributions: allowable up to KES 20,000 a month until November 2024 and KES 30,000 a month from December 2024 (E3).</p>
+    <p>2. Owner-occupied interest: up to KES 25,000 a month until November 2024 and KES 30,000 a month from December 2024. Attach the lender's interest certificate and the employee's signed declaration.</p>
+    <p>3. Affordable Housing Levy and SHIF contributions are deducted before PAYE from December 2024. Post Retirement Medical Fund contributions: up to KES 15,000 a month from December 2024.</p>
+    <p>4. Personal relief: KES 2,400 a month (KES 28,800 a year). Insurance relief: 15% of premiums, up to KES 5,000 a month (KES 60,000 a year).</p>
+    <p>5. Amounts are in Kenya shillings; pay made in other currencies is converted at the month's rate.</p>
+  </div>
+</div>
+{% endmacro %}

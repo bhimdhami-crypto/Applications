@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Staff logins{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Administration</div><h1>Staff logins</h1>
+  <p class="sub">Give staff of {{ company.name }} their own login to see their payslips, P9A and profile, and (as the HR modules are added) to apply for leave and take part in reviews. The user name is the staff number. Staff must change the temporary password the first time they sign in.</p></div></div>
+
+<form class="toolbar" method="get">
+  <div style="flex:1;min-width:220px"><label>Search</label><input type="search" name="q" value="{{ q }}" placeholder="Name, staff no or designation"></div>
+  <div><label>Show</label><select name="show" onchange="this.form.submit()">
+    <option value="all" {% if show == 'all' %}selected{% endif %}>All active staff</option>
+    <option value="without" {% if show == 'without' %}selected{% endif %}>Without a login</option>
+    <option value="with" {% if show == 'with' %}selected{% endif %}>With a login</option></select></div>
+  <button class="secondary">Show</button>
+</form>
+
+<form method="post" id="create">{{ csrf() }}<input type="hidden" name="action" value="create">
+<div class="card">
+  <div class="card-head"><h2>Create logins for the staff ticked below</h2></div>
+  <div class="form-grid">
+    <div><label class="req">Temporary password</label><input type="password" name="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></div>
+    <div><label>Category</label><select name="category">{% for c in cats %}<option value="{{ c.code }}" {% if c.code == staff_cat %}selected{% endif %}>{{ c.description }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="actions"><button>Create logins</button> <label style="margin-left:1rem"><input type="checkbox" id="all"> Tick everyone without a login on this list</label></div>
+</div>
+<div class="table-wrap"><table>
+  <tr><th></th><th>Staff no</th><th>Name</th><th>Designation</th><th>Reports to</th><th>Login</th><th></th></tr>
+  {% for r in rows %}<tr>
+    <td>{% if not r.login %}<input type="checkbox" name="emp_no" value="{{ r.emp_no }}" class="pick">{% endif %}</td>
+    <td>{{ r.emp_no }}</td><td>{{ r.name|title }}</td><td>{{ r.designation or '' }}</td><td>{{ (r.manager or '')|title }}</td>
+    <td>{% if not r.login %}<span class="muted">None</span>
+        {% elif not r.active %}<span class="badge error">Switched off</span>
+        {% elif r.must_change %}<span class="badge warn">Not signed in yet</span>
+        {% else %}<span class="badge ok">Active</span>{% endif %}</td>
+    <td>{% if r.login %}
+      <button class="small secondary" form="reset-{{ loop.index }}">Set temporary password</button>
+      <button class="small {{ 'secondary' if r.active else 'danger' }}" form="tog-{{ loop.index }}">{{ 'Switch off' if r.active else 'Switch on' }}</button>
+    {% endif %}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">No staff match.</td></tr>{% endfor %}
+</table></div>
+</form>
+{% for r in rows %}{% if r.login %}
+<form id="reset-{{ loop.index }}" method="post" onsubmit="var p=prompt('Temporary password for {{ r.emp_no }} (at least 8 characters)');if(!p)return false;this.password.value=p;">{{ csrf() }}
+  <input type="hidden" name="action" value="reset"><input type="hidden" name="code" value="{{ r.login }}"><input type="hidden" name="password"></form>
+<form id="tog-{{ loop.index }}" method="post">{{ csrf() }}<input type="hidden" name="action" value="{{ 'off' if r.active else 'on' }}"><input type="hidden" name="code" value="{{ r.login }}"></form>
+{% endif %}{% endfor %}
+
+<form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="link">
+  <div class="card-head"><h2>Link an existing login to a staff record</h2></div>
+  <p class="muted">For HR, payroll and managers who already have a login: linking it to their own staff record in {{ company.name }} gives them My space as well, and lets them approve their team's requests. Leave the staff number empty to unlink.</p>
+  <div class="form-grid">
+    <div><label>Login</label><select name="code">{% for u in others %}<option value="{{ u.code }}">{{ u.name }}{% if u.emp_no %} (linked to {{ u.emp_no }} in {{ u.company }}){% endif %}</option>{% endfor %}</select></div>
+    <div><label>Staff number</label><input type="text" name="link_emp_no"></div>
+  </div>
+  <div class="actions"><button class="secondary">Link</button></div>
+</form>
+<script>
+document.getElementById('all').onchange = function () { var on = this.checked; document.querySelectorAll('.pick').forEach(function (c) { c.checked = on; }); };
+</script>
+{% endblock %}

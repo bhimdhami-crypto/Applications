@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ report.title }}{% endblock %}
+{% block content %}
+{% set csv = report.columns is defined %}
+{% from "reports/_picker.html" import picker with context %}
+{% set extra %}{% if key == 'ed_report' %}<div><label>Earning or deduction</label><select name="ed_no">{% for e in eds %}<option value="{{ e.ed_no }}" {% if e.ed_no == ed_no %}selected{% endif %}>{{ e.ed_no }} - {{ e.description }}</option>{% endfor %}</select></div>{% endif %}{% endset %}
+{{ picker(needs, periods, period, years, year, csv, extra) }}
+<div class="card">
+  <h1>{{ company.name }}</h1>
+  <p class="sub">{{ report.title }}{% if needs == 'period' %} · {{ period|month_name }}{% endif %}</p>
+  {% if report.subtitle %}<p class="muted">{{ report.subtitle }}</p>{% endif %}
+  {% if report.needs_ed %}<p>Choose an earning or deduction above.</p>
+  {% elif report.labels is defined %}
+    <div class="labels">{% for l in report.labels %}<div><strong>{{ l.name }}</strong><br>{{ l.emp_no }} · {{ l.dept or '' }}<br>Net pay: <strong>{{ l.net_pay|money }}</strong></div>{% endfor %}</div>
+  {% else %}
+  <div class="table-wrap"><table>
+    <tr>{% for c in report.columns %}<th class="{{ 'n' if c[2] != 'text' }}">{{ c[1] }}</th>{% endfor %}</tr>
+    {% for r in report.rows %}<tr>{% for c in report.columns %}
+      <td class="{{ 'n' if c[2] != 'text' }}">{% if c[2] == 'money' %}{{ r[c[0]]|money }}{% elif c[2] == 'int' %}{{ r[c[0]] or 0 }}{% elif c[0] == 'period' %}{{ r[c[0]]|month_name }}{% else %}{{ r[c[0]] if r[c[0]] is not none else '' }}{% endif %}</td>
+    {% endfor %}</tr>
+    {% else %}<tr><td colspan="{{ report.columns|length }}" class="muted">Nothing to show. Run the payroll for this month first.</td></tr>{% endfor %}
+    {% if report.totals and report.rows %}<tr class="total">{% for c in report.columns %}<td class="{{ 'n' if c[2] != 'text' }}">{% if loop.first %}Total{% elif c[0] in report.totals %}{{ report.totals[c[0]]|money if c[2] == 'money' else report.totals[c[0]]|int }}{% endif %}</td>{% endfor %}</tr>{% endif %}
+  </table></div>
+  {% endif %}
+</div>
+{% endblock %}

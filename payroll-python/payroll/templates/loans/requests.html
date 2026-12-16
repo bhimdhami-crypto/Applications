@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "loans/_m.html" import badge %}
+{% block title %}Advances and loans{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">Payroll</div><h1>Advances, loans and IOUs</h1>
+  <p class="sub">Approved advances and loans go into the payroll month {{ period|month_name }}: loans as constant entries that run until the balance is paid, advances as one-off deductions.</p></div>
+  <div class="head-actions"><a class="btn secondary" href="{{ url_for('loans.approvals') }}">To approve</a><a class="btn secondary" href="{{ url_for('setup.table', key='loan_products') }}">Loan types</a></div></div>
+{% if missing_ed %}<div class="note">Choose the payroll ED for {{ missing_ed|join(', ') }} under <a href="{{ url_for('setup.table', key='loan_products') }}">Loan types</a>, or approved requests wait here for you to post them.</div>{% endif %}
+<div class="toolbar">{% for k, label in [('open', 'Open'), ('', 'All'), ('RUNNING', 'In the payroll'), ('SETTLING', 'IOUs to settle'), ('CLOSED', 'Closed')] %}<a class="btn small {{ '' if status == k else 'secondary' }}" href="{{ url_for('loans.requests', status=k) }}">{{ label }}</a>{% endfor %}</div>
+<div class="table-wrap"><table>
+  <tr><th>Staff</th><th>Type</th><th class="n">Amount</th><th>Repayment</th><th>Status</th><th>Action</th></tr>
+  {% for r in rows %}<tr><td>{{ r.name|title }} <span class="muted">{{ r.emp_no }}</span><div class="muted">{{ r.purpose or '' }}</div></td><td>{{ r.product_name }}</td><td class="n">{{ r.amount|money }}</td>
+    <td>{% if r.kind == 'LOAN' %}{{ r.instalment|money }} × {{ r.months }}{% if r.status == 'RUNNING' and (r.emp_no, r.posted_ed) in balances %}<div class="muted">Balance {{ balances[(r.emp_no, r.posted_ed)]|money }}</div>{% endif %}
+      {% elif r.kind == 'IOU' %}Settle by {{ r.settle_by or '' }}{% if r.spent is not none %}<div class="muted">Spent {{ r.spent|money }}, returned {{ (r.returned or 0)|money }}</div>{% endif %}{% if r.recovered %}<div class="muted">{{ r.recovered|money }} off pay</div>{% endif %}
+      {% else %}One-off{% endif %}{% if r.posted_period %}<div class="muted">From {{ r.posted_period }} on ED {{ r.posted_ed }}</div>{% endif %}</td>
+    <td>{{ badge(r.status) }}</td>
+    <td>{% if r.status == 'APPROVED' and r.kind != 'IOU' %}<form class="inline" method="post">{{ csrf() }}<input type="hidden" name="action" value="post"><input type="hidden" name="id" value="{{ r.id }}"><button class="small">Post to payroll</button></form>{% endif %}
+      {% if r.kind == 'IOU' and r.status in ('APPROVED', 'SETTLING') %}<form class="decide" method="post" style="margin:0">{{ csrf() }}<input type="hidden" name="action" value="settle_iou"><input type="hidden" name="id" value="{{ r.id }}">
+        <input type="number" step="0.01" name="spent" value="{{ r.spent if r.spent is not none else '' }}" placeholder="Spent" style="min-width:90px;width:100px"><input type="number" step="0.01" name="returned" value="{{ r.returned if r.returned is not none else '' }}" placeholder="Returned" style="min-width:90px;width:100px"><button class="small">Settle</button></form>{% endif %}
+      {% if r.status in ('PENDING_MANAGER','PENDING_HR','APPROVED') %}<form class="inline" method="post" onsubmit="return confirm('Cancel this request?')">{{ csrf() }}<input type="hidden" name="action" value="cancel"><input type="hidden" name="id" value="{{ r.id }}"><button class="small danger">Cancel</button></form>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">Nothing here.</td></tr>{% endfor %}
+</table></div>
+<form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="record">
+  <div class="card-head"><h2>Record an advance or loan</h2><span class="muted">For staff without a login; saved as approved by HR</span></div>
+  <div class="form-grid">
+    <div><label class="req">Staff member</label><select name="emp_no" required><option value=""></option>{% for s in staff %}<option value="{{ s.emp_no }}">{{ s.name|title }} ({{ s.emp_no }})</option>{% endfor %}</select></div>
+    <div><label class="req">Type</label><select name="product">{% for p in products if p.active %}<option value="{{ p.code }}">{{ p.name }}</option>{% endfor %}</select></div>
+    <div><label class="req">Amount</label><input type="number" step="0.01" name="amount" required></div>
+    <div><label>Months (loans)</label><input type="number" name="months" value="1" min="1"></div>
+    <div><label>What it is for</label><input type="text" name="purpose"></div>
+    <label class="check"><input type="checkbox" name="override" value="1"> Allow beyond the limits</label>
+  </div>
+  <div class="actions"><button>Record</button></div>
+</form>
+{% endblock %}

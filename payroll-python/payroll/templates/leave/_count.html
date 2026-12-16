@@ -1,0 +1,21 @@
+<script>
+(function () {
+  document.querySelectorAll('form[enctype]').forEach(function (f) {
+    var out = f.querySelector('.count-out'); if (!out) return;
+    var s = f.querySelector('[name=start_date]'), e = f.querySelector('[name=end_date]'), k = f.querySelector('[name=kind]'),
+        h = f.querySelector('[name=half_day]'), emp = f.querySelector('[name=emp_no]');
+    function run() {
+      if (s.value && !e.value) e.value = s.value;
+      if (!s.value || !e.value || !k.value) { out.textContent = ''; return; }
+      var q = new URLSearchParams({kind: k.value, start: s.value, end: e.value});
+      if (h && h.checked) q.set('half', '1');
+      if (emp && emp.value) q.set('emp_no', emp.value);
+      fetch('{{ url_for("leave.count") }}?' + q).then(function (r) { return r.json(); }).then(function (d) {
+        if (d.days === null) { out.textContent = ''; return; }
+        out.textContent = d.days + (d.days === 1 ? ' day' : ' days') + ' of leave · ' + d.available + ' left for ' + s.value.slice(0, 4);
+      });
+    }
+    [s, e, k, h, emp].forEach(function (x) { if (x) x.addEventListener('change', run); });
+  });
+})();
+</script>
