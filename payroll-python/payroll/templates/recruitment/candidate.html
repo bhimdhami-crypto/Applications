@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "recruitment/_m.html" import sbadge %}
+{% block title %}{{ c.first_name }} {{ c.surname }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow"><a href="{{ url_for('recruitment.vacancy', vid=v.id) }}">{{ v.title }}</a></div><h1>{{ c.first_name }} {{ c.surname }} {{ sbadge(c.stage) }}</h1>
+  <p class="sub">{% for x in [c.source, ('referred by ' ~ referrer.name|title) if referrer, c.current_employer, c.phone, c.email] if x %}{{ x }}{{ ' · ' if not loop.last }}{% endfor %}</p></div>
+  <div class="head-actions">{% if c.cv_stored %}<a class="btn secondary" href="{{ url_for('recruitment.cv', cid=c.id) }}">Open CV</a>{% endif %}
+    {% if admin and c.offer_salary %}<a class="btn secondary" href="{{ url_for('recruitment.offer_letter', cid=c.id) }}" target="_blank">Offer letter</a>{% endif %}
+    {% if c.stage == 'HIRED' and c.emp_no %}<a class="btn" href="{{ url_for('personnel.edit', emp_no=c.emp_no) }}">Staff record</a>{% endif %}</div></div>
+{% if admin and c.stage not in ('HIRED',) %}<form method="post" class="stage-bar">{{ csrf() }}<input type="hidden" name="action" value="move">
+  <span class="muted">Move to</span>{% for s in ['APPLIED', 'SCREENING', 'SHORTLISTED', 'INTERVIEW'] %}<button class="small {{ '' if c.stage == s else 'secondary' }}" name="stage" value="{{ s }}">{{ s|stage }}</button>{% endfor %}
+  <input type="text" name="note" placeholder="Reason, if not taken" style="max-width:240px"><button class="small secondary danger" name="stage" value="REJECTED">Not taken</button><button class="small secondary" name="stage" value="WITHDRAWN">Withdrew</button></form>{% endif %}
+<div class="grid-2-1">
+  <div>
+    <div class="card"><div class="card-head"><h2>Interviews</h2></div>
+      {% for i in interviews %}<div class="interview {{ i.status|lower }}">
+        <div class="interview-head"><strong>{{ i.at }}</strong><span>{{ i.mode }}{% if i.place %} · {{ i.place }}{% endif %}</span><span class="badge {{ {'DONE':'ok','SCHEDULED':'info'}.get(i.status, '') }}">{{ {'DONE':'Done','SCHEDULED':'Scheduled','CANCELLED':'Cancelled'}[i.status] }}</span></div>
+        {% if i.panel %}<div class="muted">Panel: {{ i.panel }}</div>{% endif %}
+        {% if i.status == 'DONE' %}<p><strong>{{ i.score|round(1) }} / 5</strong> · {{ i.recommendation }}{% if i.feedback %}: {{ i.feedback }}{% endif %} <span class="muted">({{ i.feedback_by }}, {{ i.feedback_at }})</span></p>{% endif %}
+        {% if i.status != 'CANCELLED' %}<details {{ 'open' if i.status == 'SCHEDULED' and i.at <= now.replace('T', ' ') }}><summary class="btn small secondary">{{ 'Change feedback' if i.status == 'DONE' else 'Give feedback' }}</summary>
+          <form method="post" class="form-grid" style="margin-top:.6rem">{{ csrf() }}<input type="hidden" name="action" value="feedback"><input type="hidden" name="iid" value="{{ i.id }}">
+            <div><label class="req">Score (1 to 5)</label><input type="number" name="score" min="1" max="5" step="0.5" value="{{ i.score or '' }}" required></div>
+            <div><label class="req">Recommendation</label><select name="recommendation">{% for r in recommend %}<option {{ 'selected' if i.recommendation == r }}>{{ r }}</option>{% endfor %}</select></div>
+            <div class="wide"><label>Feedback</label><textarea name="feedback" rows="2">{{ i.feedback or '' }}</textarea></div>
+            <div class="btn-cell"><button class="small">Save feedback</button></div></form></details>
+          {% if admin and i.status == 'SCHEDULED' %}<form class="inline" method="post">{{ csrf() }}<input type="hidden" name="action" value="cancel_interview"><input type="hidden" name="iid" value="{{ i.id }}"><button class="small danger">Cancel interview</button></form>{% endif %}{% endif %}
+      </div>{% else %}<p class="muted">No interviews yet.</p>{% endfor %}
+      {% if admin and c.stage not in ('HIRED', 'REJECTED', 'WITHDRAWN') %}<form method="post" class="form-grid" style="margin-top:1rem">{{ csrf() }}<input type="hidden" name="action" value="schedule">
+        <div><label class="req">Date and time</label><input type="datetime-local" name="at" required></div>
+        <div><label>How</label><select name="mode">{% for m in modes %}<option>{{ m }}</option>{% endfor %}</select></div>
+        <div><label>Where or link</label><input type="text" name="place"></div>
+        <div><label>Panel</label><input type="text" name="panel" placeholder="Names of the interviewers"></div>
+        <div class="btn-cell"><button class="small">Schedule interview</button></div></form>{% endif %}
+    </div>
+    {% if admin and c.stage in ('SHORTLISTED', 'INTERVIEW', 'OFFER') %}<div class="card"><div class="card-head"><h2>Offer and hire</h2>{% if c.offer_status %}<span class="badge {{ 'ok' if c.offer_status == 'ACCEPTED' else ('error' if c.offer_status == 'DECLINED' else 'info') }}">Offer {{ c.offer_status|lower }}</span>{% endif %}</div>
+      <form method="post" class="form-grid">{{ csrf() }}<input type="hidden" name="action" value="offer">
+        <div><label class="req">Monthly salary offered</label><input type="number" step="0.01" name="offer_salary" value="{{ '%.2f'|format(c.offer_salary or v.salary_min) if (c.offer_salary or v.salary_min) else '' }}" required></div>
+        <div><label class="req">Start date</label><input type="date" name="offer_start" value="{{ c.offer_start or '' }}" required></div>
+        <div class="btn-cell"><button class="small {{ 'secondary' if c.stage == 'OFFER' }}">{{ 'Change the offer' if c.stage == 'OFFER' else 'Make the offer' }}</button></div></form>
+      {% if c.stage == 'OFFER' %}<hr>
+        <form method="post" class="form-grid">{{ csrf() }}<input type="hidden" name="action" value="hire">
+          {% if c.emp_no %}<p class="wide">{{ c.first_name }} is already on the staff ({{ c.emp_no }}). Accepting moves them into this job and reporting line.</p>
+          {% else %}<div><label class="req">New staff number</label><input type="text" name="emp_no" value="{{ next_no }}" required></div>{% endif %}
+          <div class="btn-cell"><button class="small">Offer accepted: hire</button></div></form>
+        <form method="post" class="inline" onsubmit="return confirm('Record that the offer was declined?')">{{ csrf() }}<input type="hidden" name="action" value="offer_declined"><button class="small secondary danger">Offer declined</button></form>{% endif %}
+    </div>{% endif %}
+  </div>
+  <div class="card"><div class="card-head"><h2>Details</h2></div>
+    {% if admin %}<form method="post" enctype="multipart/form-data" class="form-stack">{{ csrf() }}<input type="hidden" name="action" value="notes">
+      <div><label>Phone</label><input type="tel" name="phone" value="{{ c.phone or '' }}"></div><div><label>Email</label><input type="email" name="email" value="{{ c.email or '' }}"></div>
+      <div><label>ID number</label><input type="text" name="id_no" value="{{ c.id_no or '' }}"></div>
+      <div><label>Sex</label><select name="sex"><option value=""></option>{% for s, l in [('M', 'Male'), ('F', 'Female')] %}<option value="{{ s }}" {{ 'selected' if c.sex == s }}>{{ l }}</option>{% endfor %}</select></div>
+      <div><label>Current employer</label><input type="text" name="current_employer" value="{{ c.current_employer or '' }}"></div>
+      <div><label>Expected salary</label><input type="number" step="0.01" name="expected_salary" value="{{ c.expected_salary or '' }}"></div>
+      <div><label>Notice period</label><input type="text" name="notice" value="{{ c.notice or '' }}"></div>
+      <div><label>Notes</label><textarea name="notes" rows="4">{{ c.notes or '' }}</textarea></div>
+      <div><label>{{ 'Replace CV' if c.cv_stored else 'CV' }}</label><input type="file" name="cv"></div>
+      <button class="small">Save</button></form>
+    {% else %}<dl class="kv"><dt>Current employer</dt><dd>{{ c.current_employer or '' }}</dd><dt>Notice</dt><dd>{{ c.notice or '' }}</dd><dt>Notes</dt><dd class="pre">{{ c.notes or '' }}</dd></dl>{% endif %}
+  </div>
+</div>
+{% endblock %}

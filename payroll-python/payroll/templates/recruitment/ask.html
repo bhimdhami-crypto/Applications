@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "recruitment/_m.html" import vbadge, vacancy_fields %}
+{% block title %}Ask for a new post{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">My team</div><h1>Ask for a new post</h1>
+  <p class="sub">Ask HR to recruit for your team, for a new post or to replace someone who left. Once HR approves, you see the shortlisted candidates and give your interview feedback here.</p></div></div>
+{% if mine %}<div class="card"><div class="card-head"><h2>My requests and vacancies</h2></div>
+  <div class="table-wrap" style="margin:0"><table><tr><th>Post</th><th>Asked</th><th class="n">Candidates</th><th>Status</th></tr>
+  {% for v in mine %}<tr><td>{% if v.status not in ('PENDING', 'DECLINED') %}<a href="{{ url_for('recruitment.vacancy', vid=v.id) }}"><strong>{{ v.title }}</strong></a>{% else %}<strong>{{ v.title }}</strong>{% endif %}{% if v.hr_note %}<div class="muted">HR: {{ v.hr_note }}</div>{% endif %}</td>
+    <td>{{ v.created_at[:10] }}</td><td class="n">{{ v.active }}</td><td>{{ vbadge(v.status) }}</td></tr>{% endfor %}
+  </table></div></div>{% endif %}
+<form class="card" method="post">{{ csrf() }}
+  <div class="card-head"><h2>New request</h2></div>
+  {{ vacancy_fields(v, o) }}
+  <div class="actions"><button>Send to HR</button></div>
+</form>
+{% endblock %}

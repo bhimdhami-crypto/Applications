@@ -343,3 +343,46 @@ CREATE TABLE IF NOT EXISTS loan_requests (
     created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 CREATE INDEX IF NOT EXISTS ix_loans_emp ON loan_requests(emp_no);
+
+-- Recruitment: a manager asks for a post, HR approves it as a vacancy, candidates go through stages, the one hired
+-- becomes a staff record with an onboarding checklist.
+CREATE TABLE IF NOT EXISTS vacancies (
+    id INTEGER PRIMARY KEY, title TEXT NOT NULL,
+    department TEXT, section TEXT, position TEXT, grade TEXT,
+    category TEXT NOT NULL DEFAULT 'Permanent', openings INTEGER NOT NULL DEFAULT 1,
+    reason TEXT NOT NULL DEFAULT 'New post',          -- New post | Replacement
+    replaces TEXT,                                    -- the staff number of whoever left
+    salary_min REAL, salary_max REAL, location TEXT,
+    description TEXT, requirements TEXT, justification TEXT,
+    closing_date TEXT, internal INTEGER NOT NULL DEFAULT 1,  -- shown to staff on the internal jobs board
+    status TEXT NOT NULL,              -- PENDING | OPEN | ON_HOLD | FILLED | CLOSED | DECLINED
+    hiring_manager TEXT,               -- the staff number of the manager the post reports to
+    requested_by TEXT, hr_by TEXT, hr_at TEXT, hr_note TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE TABLE IF NOT EXISTS candidates (
+    id INTEGER PRIMARY KEY, vacancy_id INTEGER NOT NULL REFERENCES vacancies(id) ON DELETE CASCADE,
+    first_name TEXT NOT NULL, surname TEXT NOT NULL, email TEXT, phone TEXT, id_no TEXT, sex TEXT,
+    source TEXT NOT NULL DEFAULT 'Advert',            -- Advert | Referral | Internal | Agency | Walk-in | Other
+    referred_by TEXT, emp_no TEXT,                    -- internal applicant's own staff number, or the hire's new one
+    current_employer TEXT, expected_salary REAL, notice TEXT,
+    cv_name TEXT, cv_stored TEXT,
+    stage TEXT NOT NULL DEFAULT 'APPLIED',  -- APPLIED | SCREENING | SHORTLISTED | INTERVIEW | OFFER | HIRED | REJECTED | WITHDRAWN
+    notes TEXT, reject_reason TEXT,
+    offer_salary REAL, offer_start TEXT, offer_status TEXT, offer_at TEXT,  -- offer_status: MADE | ACCEPTED | DECLINED
+    created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+    moved_at TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_cand_vac ON candidates(vacancy_id);
+CREATE TABLE IF NOT EXISTS interviews (
+    id INTEGER PRIMARY KEY, candidate_id INTEGER NOT NULL REFERENCES candidates(id) ON DELETE CASCADE,
+    at TEXT NOT NULL, mode TEXT NOT NULL DEFAULT 'In person', place TEXT, panel TEXT,
+    status TEXT NOT NULL DEFAULT 'SCHEDULED',         -- SCHEDULED | DONE | CANCELLED
+    score REAL, recommendation TEXT, feedback TEXT,   -- recommendation: Hire | Maybe | Do not hire
+    feedback_by TEXT, feedback_at TEXT, created_by TEXT
+);
+CREATE TABLE IF NOT EXISTS onboarding_tasks (
+    id INTEGER PRIMARY KEY, emp_no TEXT NOT NULL, task TEXT NOT NULL, owner TEXT NOT NULL DEFAULT 'HR',
+    due_on TEXT, done_at TEXT, done_by TEXT, sort INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS ix_onb_emp ON onboarding_tasks(emp_no);

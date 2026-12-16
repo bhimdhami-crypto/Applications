@@ -15,7 +15,7 @@ def nav_groups(perms: set[str]) -> list[dict]:
     groups = [
         {"id": "me", "label": "My space", "links": [
             link("My home", "me.home", "home", bool(me)),
-            link("Approvals inbox", "hr.inbox", "inbox", bool(me) or has("leave_admin", "evaluation_admin", "documents_admin")),
+            link("Approvals inbox", "hr.inbox", "inbox", bool(me) or has("leave_admin", "evaluation_admin", "documents_admin", "loans_admin", "recruitment_admin")),
             link("My profile", "me.profile", "user", bool(me)),
             link("My documents", "hr.my_documents", "file", bool(me)),
             link("Advances and loans", "loans.mine", "hand-coins", bool(me)),
@@ -27,6 +27,12 @@ def nav_groups(perms: set[str]) -> list[dict]:
             link("Team calendar", "leave.team_calendar", "calendar", bool(me) or has("leave_admin")),
             link("My evaluation", "evaluation.mine", "star", bool(me)),
             link("Team reviews", "evaluation.team", "target", has_team),
+            link("Jobs board", "recruitment.jobs", "briefcase", bool(me)),
+            link("Ask for a new post", "recruitment.ask", "user-plus", has_team and not has("recruitment_admin")),
+        ]},
+        {"id": "recruitment", "label": "Recruitment", "links": [
+            link("Vacancies", "recruitment.index", "briefcase", has("recruitment_admin")),
+            link("Onboarding", "recruitment.onboarding", "check", has("recruitment_admin")),
         ]},
         {"id": "evaluation", "label": "Evaluation", "links": [
             link("Review cycles", "evaluation.cycles", "star", has("evaluation_admin")),

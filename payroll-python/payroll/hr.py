@@ -329,6 +329,23 @@ def inbox_items() -> list[dict]:
                       f"WHERE d.status = 'PENDING'"):
             items.append({"kind": "Document", "icon": "file", "who": d["name"], "at": d["created_at"],
                           "what": f"{d['doc_type']} to check", "stage": "HR", "href": url_for("hr.documents")})
+    if "recruitment_admin" in perms:
+        for v in all_("SELECT * FROM vacancies WHERE status = 'PENDING'"):
+            items.append({"kind": "New post", "icon": "briefcase", "who": v["requested_by"] or "", "at": v["created_at"],
+                          "what": f"{v['title']}, {v['openings']} post" + ("s" if v["openings"] > 1 else ""),
+                          "stage": "HR", "href": url_for("recruitment.index")})
+    if me or "recruitment_admin" in perms:   # interviews held, waiting for the hiring manager's (or HR's) feedback
+        sql = ("SELECT i.id, i.at, c.id cid, c.first_name, c.surname, v.title FROM interviews i "
+               "JOIN candidates c ON c.id = i.candidate_id JOIN vacancies v ON v.id = c.vacancy_id "
+               "WHERE i.status = 'SCHEDULED' AND i.at <= ? AND c.stage NOT IN ('REJECTED','WITHDRAWN','HIRED') ")
+        now = datetime.now().strftime("%Y-%m-%d %H:%M")
+        rows = (all_(sql, (now,)) if "recruitment_admin" in perms
+                else all_(sql + "AND v.hiring_manager = ?", (now, me["emp_no"])))
+        for r in rows:
+            items.append({"kind": "Interview feedback", "icon": "star", "who": f"{r['first_name']} {r['surname']}",
+                          "at": r["at"], "what": f"{r['title']}: interviewed {r['at']}",
+                          "stage": "HR" if "recruitment_admin" in perms else "Manager",
+                          "href": url_for("recruitment.candidate", cid=r["cid"])})
     items.sort(key=lambda x: x["at"] or "")
     return items
 
