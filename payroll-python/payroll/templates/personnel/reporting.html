@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Reporting lines{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">People</div><h1>Reporting lines</h1>
+  <p class="sub">Who each person reports to. Their manager sees them under My team, approves their leave and does their review.</p></div></div>
+<form class="toolbar" method="get">
+  <div style="flex:1;min-width:200px"><label>Search</label><input type="search" name="q" value="{{ q }}" placeholder="Name, staff no or designation"></div>
+  <div><label>Division</label><select name="division"><option value="">All divisions</option>{% for d in divisions %}<option {% if d == division %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+  <div><label>Reports to</label><select name="manager"><option value="">Anyone</option><option value="none" {% if mgr == 'none' %}selected{% endif %}>Nobody yet</option>
+    {% for m in managers %}<option value="{{ m.emp_no }}" {% if m.emp_no == mgr %}selected{% endif %}>{{ m.first_name|title }} {{ m.surname|title }}</option>{% endfor %}</select></div>
+  <button class="secondary">Show</button>
+</form>
+<form method="post">{{ csrf() }}
+<div class="card">
+  <div class="card-head"><h2>Set the manager of the staff ticked below</h2></div>
+  <div class="form-grid">
+    <div><label>Reports to</label><select name="manager_no"><option value="">Nobody</option>{% for s in staff %}<option value="{{ s.emp_no }}">{{ s.first_name|title }} {{ s.surname|title }} ({{ s.emp_no }}{% if s.designation %}, {{ s.designation }}{% endif %})</option>{% endfor %}</select></div>
+  </div>
+  <div class="actions"><button>Save</button> <label style="margin-left:1rem"><input type="checkbox" id="all"> Tick everyone on this list</label></div>
+</div>
+<div class="table-wrap"><table>
+  <tr><th></th><th>Staff no</th><th>Name</th><th>Designation</th><th>Division</th><th>Location</th><th>Reports to</th></tr>
+  {% for r in rows %}<tr><td><input type="checkbox" name="emp_no" value="{{ r.emp_no }}" class="pick"></td><td><a href="{{ url_for('personnel.edit', emp_no=r.emp_no) }}">{{ r.emp_no }}</a></td>
+    <td>{{ r.first_name|title }} {{ r.surname|title }}</td><td>{{ r.designation or '' }}</td><td>{{ r.division or '' }}</td><td>{{ r.location or '' }}</td>
+    <td>{{ (r.manager or '')|title }}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">No staff match.</td></tr>{% endfor %}
+</table></div>
+</form>
+<script>document.getElementById('all').onchange = function () { var on = this.checked; document.querySelectorAll('.pick').forEach(function (c) { c.checked = on; }); };</script>
+{% endblock %}

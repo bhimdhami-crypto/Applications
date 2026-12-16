@@ -35,6 +35,7 @@ TABS = [
         ("terminated", "Terminated", "bool", None, False), ("termination_date", "Termination date", "date", None, False)]),
     ("HR details", "employees", [
         ("title", "Title", "text", None, False), ("designation", "Designation", "text", None, False),
+        ("manager_no", "Reports to", "select", "managers", False),
         ("division", "Division", "text", None, False), ("location", "Location", "text", None, False),
         ("cost_centre", "Cost centre", "text", None, False), ("employment_type", "Employment type", "select", "emp_types", False),
         ("contract_start", "Contract start", "date", None, False), ("contract_end", "Contract end", "date", None, False),
@@ -90,6 +91,8 @@ def _options():
         "grades": _code_opts("grades"), "leave_types": _code_opts("leave_types"),
         "districts": _code_opts("districts"), "ethnic_groups": _code_opts("ethnic_groups"),
         "pensions": _code_opts("pension_schemes"),
+        "managers": [(r[0], f"{r[0]} - {r[1]} {r[2]}") for r in
+                     all_("SELECT emp_no, first_name, surname FROM employees WHERE terminated = 0 ORDER BY first_name, surname")],
         "banks": [(r[0], f"{r[0]} - {r[1]}, {r[2] or ''}") for r in
                   all_("SELECT bank_ref, name, branch FROM bank_codes ORDER BY name, branch")],
     }
@@ -183,6 +186,8 @@ def _save(emp_no=None):
                 vals[col] = request.form.get(col, "").strip() or None
             if req and vals[col] in (None, ""):
                 raise ValueError(f"{label} is required")
+    if vals.get("manager_no") and vals["manager_no"] == (emp_no or vals.get("emp_no")):
+        raise ValueError("Someone cannot report to themself")
     if emp_no:
         vals.pop("emp_no", None)
         db.execute(f"UPDATE employees SET {', '.join(f'{c} = ?' for c in vals)} WHERE emp_no = ?",
@@ -268,3 +273,44 @@ def delete(emp_no):
     db.commit()
     flash(f"Employee {emp_no} and all their records were deleted.", "ok")
     return redirect(url_for("personnel.index"))
+
+
+@bp.route("/reporting", methods=["GET", "POST"])
+@requires("employees")
+def reporting():
+    """Reporting lines: who approves whose leave and reviews whom."""
+    db = get_db()
+    if request.method == "POST":
+        mgr = request.form.get("manager_no") or None
+        picked = [e for e in request.form.getlist("emp_no") if e != mgr]
+        if mgr and not one("SELECT 1 FROM employees WHERE emp_no = ?", (mgr,)):
+            flash("Pick a manager from the list.", "error")
+        elif picked:
+            db.executemany("UPDATE employees SET manager_no = ? WHERE emp_no = ?", [(mgr, e) for e in picked])
+            audit("Set reporting line", f"{len(picked)} staff -> {mgr or 'nobody'}")
+            db.commit()
+            flash(f"{len(picked)} staff now report to {mgr or 'nobody'}.", "ok")
+        return redirect(url_for("personnel.reporting", **request.args))
+    q, division, mgr = (request.args.get(k, "").strip() for k in ("q", "division", "manager"))
+    sql = ("SELECT e.emp_no, e.first_name, e.surname, e.designation, e.division, e.location, e.manager_no, "
+           "m.first_name || ' ' || m.surname manager FROM employees e LEFT JOIN employees m ON m.emp_no = e.manager_no "
+           "WHERE e.terminated = 0")
+    args: list = []
+    if q:
+        sql += " AND (e.emp_no LIKE ? OR e.first_name LIKE ? OR e.surname LIKE ? OR e.designation LIKE ?)"
+        args += [f"%{q}%"] * 4
+    if division:
+        sql += " AND e.division = ?"
+        args.append(division)
+    if mgr == "none":
+        sql += " AND e.manager_no IS NULL"
+    elif mgr:
+        sql += " AND e.manager_no = ?"
+        args.append(mgr)
+    rows = all_(sql + " ORDER BY e.division, e.first_name LIMIT 1000", args)
+    staff = all_("SELECT emp_no, first_name, surname, designation FROM employees WHERE terminated = 0 ORDER BY first_name, surname")
+    managers = all_("SELECT DISTINCT m.emp_no, m.first_name, m.surname FROM employees e JOIN employees m ON m.emp_no = e.manager_no "
+                    "WHERE e.terminated = 0 ORDER BY m.first_name")
+    divisions = [r["division"] for r in all_("SELECT DISTINCT division FROM employees WHERE division IS NOT NULL ORDER BY 1")]
+    return render_template("personnel/reporting.html", rows=rows, staff=staff, managers=managers, divisions=divisions,
+                           q=q, division=division, mgr=mgr)

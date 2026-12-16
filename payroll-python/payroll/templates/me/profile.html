@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">My space</div><h1>My profile</h1>
+  <p class="sub">You can correct your contact details and next of kin here. For anything else, such as your name, bank or job details, ask HR.</p></div></div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2>Personal and job details</h2></div>
+    <dl class="kv">
+      <dt>Name</dt><dd>{{ emp.name }}</dd>
+      <dt>Staff number</dt><dd>{{ emp.emp_no }}</dd>
+      <dt>ID number</dt><dd>{{ emp.id_no or '' }}</dd>
+      <dt>KRA PIN</dt><dd>{{ emp.pin_no or '' }}</dd>
+      <dt>NSSF / SHA</dt><dd>{{ emp.nssf_no or '' }} / {{ emp.nhif_no or '' }}</dd>
+      <dt>Date of birth</dt><dd>{{ emp.date_of_birth or '' }}</dd>
+      <dt>Designation</dt><dd>{{ emp.designation or emp.pos or '' }}</dd>
+      <dt>Division</dt><dd>{{ emp.division or emp.dept or '' }}</dd>
+      <dt>Location</dt><dd>{{ emp.location or '' }}</dd>
+      <dt>Reports to</dt><dd>{{ emp.manager_name|title if emp.manager_name else 'Not set' }}</dd>
+      <dt>Work email</dt><dd>{{ emp.official_email or '' }}</dd>
+      <dt>Date employed</dt><dd>{{ emp.employment_date or '' }}</dd>
+    </dl>
+  </div>
+  <form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="contact">
+    <div class="card-head"><h2>Contact details</h2></div>
+    <div class="form-grid">
+      {% for k, label in fields %}<div><label>{{ label }}</label><input type="text" name="{{ k }}" value="{{ emp[k] or '' }}"></div>{% endfor %}
+    </div>
+    <div class="actions"><button>Save</button></div>
+  </form>
+</div>
+<div class="card" id="kin">
+  <div class="card-head"><h2>Next of kin and beneficiaries</h2></div>
+  <div class="table-wrap"><table>
+    <tr><th>Name</th><th>Relationship</th><th>Phone</th><th>Email</th><th>Emergency contact</th><th>Beneficiary</th><th></th></tr>
+    {% for k in kin %}<tr><td>{{ k.name }}</td><td>{{ k.relationship }}</td><td>{{ k.phone or '' }}</td><td>{{ k.email or '' }}</td>
+      <td>{{ 'Yes' if k.is_emergency else '' }}</td><td>{{ 'Yes' if k.is_beneficiary else '' }}</td>
+      <td><form class="inline" method="post">{{ csrf() }}<input type="hidden" name="action" value="delete_kin"><input type="hidden" name="id" value="{{ k.id }}"><button class="small danger">Remove</button></form></td></tr>
+    {% else %}<tr><td colspan="7" class="muted">No one on file yet.</td></tr>{% endfor %}
+  </table></div>
+  <form method="post">{{ csrf() }}<input type="hidden" name="action" value="add_kin">
+    <div class="form-grid">
+      <div><label class="req">Name</label><input type="text" name="name" required></div>
+      <div><label class="req">Relationship</label><input type="text" name="relationship" placeholder="Spouse, parent, sibling" required></div>
+      <div><label>Phone</label><input type="text" name="phone"></div>
+      <div><label>Email</label><input type="email" name="email"></div>
+      <div><label><input type="checkbox" name="is_emergency" checked> Emergency contact</label></div>
+      <div><label><input type="checkbox" name="is_beneficiary"> Beneficiary</label></div>
+    </div>
+    <div class="actions"><button class="secondary">Add</button></div>
+  </form>
+</div>
+{% endblock %}

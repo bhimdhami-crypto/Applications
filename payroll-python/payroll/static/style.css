@@ -343,3 +343,13 @@ td.wrap { white-space: normal; }
 .pick-btn .mini-stats > span { display: block; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r); padding: 0.5rem 0.6rem; }
 .pick-btn .mini-stats b { display: block; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .pick-btn .mini-stats span span { font-size: 0.74rem; color: var(--text-3); }
+
+/* Details lists (My profile, staff summaries) */
+.kv { display: grid; grid-template-columns: minmax(140px, 38%) 1fr; gap: 0.45rem 1rem; margin: 0; }
+.kv dt { color: var(--text-2); font-size: 0.8125rem; }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.person { display: flex; align-items: center; gap: 0.75rem; }
+.person .avatar-lg { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--accent); font-weight: 600; flex-shrink: 0; }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+.quick a { display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1rem; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); color: var(--text); text-decoration: none; font-weight: 500; box-shadow: var(--shadow-1); }
+.quick a:hover { border-color: var(--accent); color: var(--accent); }

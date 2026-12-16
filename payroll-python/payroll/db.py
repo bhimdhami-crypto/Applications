@@ -89,7 +89,15 @@ MIGRATIONS = [
     ("employees", "country", "TEXT"),
     ("employees", "emp_category", "TEXT"),
     ("employees", "hr_company", "TEXT"),
+    # HR modules: reporting lines and staff self-service logins
+    ("employees", "manager_no", "TEXT"),
+    ("users", "emp_no", "TEXT"),
+    ("users", "company", "TEXT"),
+    ("users", "must_change", "INTEGER NOT NULL DEFAULT 0"),
+    ("users", "active", "INTEGER NOT NULL DEFAULT 1"),
 ]
+
+STAFF_CATEGORY = ("ST", "Staff (self-service only)")
 
 
 def create_schema(conn: sqlite3.Connection):
@@ -98,7 +106,20 @@ def create_schema(conn: sqlite3.Connection):
         cols = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
         if col not in cols:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {definition}")
+    _ensure_security(conn)
     conn.commit()
+
+
+def _ensure_security(conn: sqlite3.Connection):
+    """The administrators' category gets permissions added in later releases; staff logins get their own category."""
+    from .auth import ALL_PERMISSIONS
+    first = conn.execute("SELECT code FROM security_categories WHERE code <> ? ORDER BY code LIMIT 1",
+                         (STAFF_CATEGORY[0],)).fetchone()
+    if not first:
+        return
+    for p in ALL_PERMISSIONS:
+        conn.execute("INSERT OR IGNORE INTO permissions VALUES (?,?,1)", (first[0], p))
+    conn.execute("INSERT OR IGNORE INTO security_categories (code, description) VALUES (?, ?)", STAFF_CATEGORY)
 
 
 def load_seed(conn: sqlite3.Connection, data: dict[str, list[dict]]):
@@ -120,6 +141,7 @@ def load_seed(conn: sqlite3.Connection, data: dict[str, list[dict]]):
     if first:
         for p in ALL_PERMISSIONS:
             conn.execute("INSERT OR REPLACE INTO permissions VALUES (?,?,1)", (first["code"], p))
+    _ensure_security(conn)
     conn.execute("PRAGMA foreign_keys = ON")
     conn.commit()
 

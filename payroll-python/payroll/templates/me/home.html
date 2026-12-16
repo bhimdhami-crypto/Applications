@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}My home{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="person"><span class="avatar-lg">{{ emp.name|initials }}</span>
+    <div><div class="eyebrow">{{ company.name }}</div><h1>Hello, {{ emp.first_name|title }}</h1>
+      <p class="sub">{% for x in [emp.designation or emp.pos, emp.location, 'Staff no ' ~ emp.emp_no] if x %}{{ x }}{{ ' · ' if not loop.last }}{% endfor %}</p></div></div>
+</div>
+<div class="quick">
+  <a href="{{ url_for('me.payslips') }}">{{ icon('receipt') }} My payslips</a>
+  <a href="{{ url_for('me.p9a') }}">{{ icon('report') }} My tax card (P9A)</a>
+  <a href="{{ url_for('me.profile') }}">{{ icon('user') }} My profile</a>
+  {% if team %}<a href="{{ url_for('me.team') }}">{{ icon('users') }} My team</a>{% endif %}
+</div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2>Latest payslip</h2>{% if last %}<a href="{{ url_for('me.payslip', period=last.period) }}">Open</a>{% endif %}</div>
+    {% if last %}
+    <dl class="kv">
+      <dt>Month</dt><dd>{{ last.period|month_name }}</dd>
+      <dt>Gross pay</dt><dd>{{ last.gross|money }}</dd>
+      <dt>Deductions</dt><dd>{{ last.total_deductions|money }}</dd>
+      <dt>Net pay</dt><dd><strong>{{ last.net_pay|money }}</strong>{% if last.currency == 'USD' %} (USD {{ last.net_pay_fx|money }}){% endif %}</dd>
+    </dl>
+    {% else %}<p class="muted">No closed payroll month yet.</p>{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>My job</h2></div>
+    <dl class="kv">
+      <dt>Reports to</dt><dd>{{ emp.manager_name|title if emp.manager_name else 'Not set' }}{% if emp.manager_job %} · {{ emp.manager_job }}{% endif %}</dd>
+      <dt>Department</dt><dd>{{ emp.dept or emp.division or '' }}</dd>
+      <dt>Employment type</dt><dd>{{ emp.employment_type or emp.category or '' }}</dd>
+      <dt>Date employed</dt><dd>{{ emp.employment_date or '' }}</dd>
+      {% if emp.contract_end %}<dt>Contract ends</dt><dd>{{ emp.contract_end }}</dd>{% endif %}
+      <dt>Next of kin</dt><dd>{% if kin %}{{ kin }} on file{% else %}<a href="{{ url_for('me.profile') }}#kin">Add next of kin</a>{% endif %}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "reports/_slip.html" import slip with context %}
+{% block title %}Payslip {{ period }}{% endblock %}
+{% block content %}
+<div class="toolbar no-print"><a class="btn secondary" href="{{ url_for('me.payslips') }}">All my payslips</a><button type="button" class="secondary" onclick="window.print()">Print</button></div>
+<div class="slips pp1">{% for s in slips %}{{ slip(s, period) }}{% endfor %}</div>
+{% endblock %}

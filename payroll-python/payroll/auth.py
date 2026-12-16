@@ -34,6 +34,13 @@ PERMISSIONS = {
 ALL_PERMISSIONS = list(PERMISSIONS)
 
 
+def is_staff_only(user) -> bool:
+    """A login linked to a staff record whose category has no permissions: self-service only."""
+    if not user or not user["emp_no"] or not user["company"]:
+        return False
+    return not one("SELECT 1 FROM permissions WHERE category = ? AND allowed = 1", (user["category"],))
+
+
 def load_user():
     g.user = None
     g.perms = set()
@@ -74,7 +81,11 @@ def login():
         # Logins are the same in every company, so they are checked in the first; the company is chosen after.
         session.pop("company", None)
         name = request.form.get("username", "").strip()
-        user = one("SELECT * FROM users WHERE name = ? COLLATE NOCASE OR code = ?", (name, name))
+        user = one("SELECT * FROM users WHERE name = ? COLLATE NOCASE OR code = ? OR emp_no = ? COLLATE NOCASE",
+                   (name, name, name))
+        if user and not user["active"]:
+            flash("This login is switched off. Ask HR to switch it on.", "error")
+            return render_template("login.html")
         if user and check_password_hash(user["password_hash"], request.form.get("password", "")):
             session.clear()
             session["user_code"] = user["code"]
@@ -83,6 +94,15 @@ def login():
             cur = db.execute("INSERT INTO logins (user) VALUES (?)", (user["name"],))
             session["login_id"] = cur.lastrowid
             db.commit()
+            if user["must_change"]:
+                if is_staff_only(user):
+                    session["company"] = user["company"]
+                flash("Choose a new password to finish signing in.", "ok")
+                return redirect(url_for("auth.change_password"))
+            if is_staff_only(user):
+                # Staff with a self-service login work only in their own company
+                session["company"] = user["company"]
+                return redirect(url_for("me.home"))
             if len(companies) > 1:
                 return redirect(url_for("main.choose_company"))
             nxt = request.args.get("next", "")
@@ -143,11 +163,13 @@ def change_password():
             flash("The two new passwords differ.", "error")
         else:
             db = get_db()
-            db.execute("UPDATE users SET password_hash = ? WHERE code = ?",
+            db.execute("UPDATE users SET password_hash = ?, must_change = 0 WHERE code = ?",
                        (generate_password_hash(new), g.user["code"]))
             audit("Change password", g.user["name"])
             db.commit()
             share_logins()
             flash("Password changed.", "ok")
-            return redirect(url_for("main.dashboard"))
+            if is_staff_only(g.user):
+                return redirect(url_for("me.home"))
+            return redirect(url_for("main.dashboard") if session.get("company") else url_for("main.choose_company"))
     return render_template("security/change_password.html")

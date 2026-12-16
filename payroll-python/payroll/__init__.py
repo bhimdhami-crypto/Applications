@@ -45,8 +45,31 @@ def create_app(config: dict | None = None) -> Flask:
         app.config["COMPANIES"] = companies.load_registry(instance, app.config.get("COMPANY_DIR"))
     app.teardown_appcontext(dbmod.close_db)
 
-    from . import auth, entries, main, personnel, reports, routines, security, setup
+    from . import auth, entries, main, me, personnel, reports, routines, security, setup
     app.before_request(auth.load_user)
+
+    @app.before_request
+    def self_service():
+        """Staff-only logins stay in their own company; a temporary password must be changed first."""
+        u = getattr(g, "user", None)
+        g.me = None
+        g.staff_only = False
+        if not u:
+            return None
+        if request.endpoint in ("auth.logout", "static"):
+            return None
+        g.staff_only = auth.is_staff_only(u)
+        if g.staff_only and session.get("company") != u["company"]:
+            session["company"] = u["company"]
+            dbmod.close_db()
+        if u["emp_no"] and (u["company"] == dbmod.current_company()["code"]):
+            g.me = dbmod.one("SELECT * FROM employees WHERE emp_no = ?", (u["emp_no"],))
+            if g.me:
+                g.my_team_count = dbmod.one("SELECT COUNT(*) n FROM employees WHERE manager_no = ? AND terminated = 0",
+                                            (u["emp_no"],))["n"]
+        if u["must_change"] and request.endpoint != "auth.change_password":
+            return redirect(url_for("auth.change_password"))
+        return None
 
     @app.before_request
     def require_company():
@@ -70,7 +93,7 @@ def create_app(config: dict | None = None) -> Flask:
 
     app.jinja_env.globals["csrf_token"] = csrf_token
     app.jinja_env.globals["csrf"] = lambda: Markup(f'<input type="hidden" name="_csrf" value="{csrf_token()}">')
-    for mod in (auth, main, setup, personnel, entries, routines, security, reports):
+    for mod in (auth, main, me, setup, personnel, entries, routines, security, reports):
         app.register_blueprint(mod.bp)
 
     @app.context_processor

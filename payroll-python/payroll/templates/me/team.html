@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}My team{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">My space</div><h1>My team</h1><p class="sub">Staff who report to you.</p></div></div>
+<div class="table-wrap"><table>
+  <tr><th>Staff no</th><th>Name</th><th>Designation</th><th>Location</th><th>Work email</th><th>Mobile</th><th>Employed</th><th>Contract ends</th></tr>
+  {% for r in rows %}<tr><td>{{ r.emp_no }}</td><td>{{ r.name|title }}</td><td>{{ r.designation or '' }}</td><td>{{ r.location or '' }}</td>
+    <td>{{ r.official_email or '' }}</td><td>{{ r.mobile or '' }}</td><td>{{ r.employment_date or '' }}</td><td>{{ r.contract_end or '' }}</td></tr>
+  {% else %}<tr><td colspan="8" class="muted">No one reports to you.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

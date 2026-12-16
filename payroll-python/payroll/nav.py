@@ -1,7 +1,7 @@
 """The side menu, grouped the way the Mindspace HR Portal groups its menu."""
 from __future__ import annotations
 
-from flask import request, url_for
+from flask import g as flask_g, request, url_for
 
 
 def nav_groups(perms: set[str]) -> list[dict]:
@@ -9,15 +9,26 @@ def nav_groups(perms: set[str]) -> list[dict]:
         return {"label": label, "href": url_for(endpoint, **kw), "icon": icon, "show": show}
 
     has = lambda *keys: bool(perms & set(keys))  # noqa: E731
+    me = flask_g.get("me")
+    staff_only = flask_g.get("staff_only")
+    has_team = bool(me) and bool(flask_g.get("my_team_count"))
     groups = [
+        {"id": "me", "label": "My space", "links": [
+            link("My home", "me.home", "home", bool(me)),
+            link("My profile", "me.profile", "user", bool(me)),
+            link("My payslips", "me.payslips", "receipt", bool(me)),
+            link("My tax card (P9A)", "me.p9a", "report", bool(me)),
+            link("My team", "me.team", "users", has_team),
+        ]},
         {"id": "overview", "label": "Overview", "links": [
-            link("Dashboard", "main.dashboard", "dashboard"),
-            link("Switch company", "main.choose_company", "swap"),
-            link("Group companies", "main.group", "building"),
+            link("Dashboard", "main.dashboard", "dashboard", not staff_only),
+            link("Switch company", "main.choose_company", "swap", not staff_only),
+            link("Group companies", "main.group", "building", has("reports")),
         ]},
         {"id": "people", "label": "People", "links": [
             link("Staff directory", "personnel.index", "users", has("employees", "employee_payroll")),
             link("Add staff member", "personnel.new", "user-plus", has("employees")),
+            link("Reporting lines", "personnel.reporting", "network", has("employees")),
             link("Import staff details", "personnel.import_staff", "upload", has("employees")),
         ]},
         {"id": "entries", "label": "Pay entries", "links": [
@@ -58,6 +69,7 @@ def nav_groups(perms: set[str]) -> list[dict]:
         ]},
         {"id": "admin", "label": "Administration", "links": [
             link("Users", "security.users", "users", has("security")),
+            link("Staff logins", "security.staff_logins", "user-plus", has("security")),
             link("Security categories", "security.categories", "shield", has("security")),
             link("Permissions", "security.permissions", "key", has("security")),
             link("Audit trail", "security.audit_trail", "history", has("security")),

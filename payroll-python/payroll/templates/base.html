@@ -21,13 +21,14 @@
 {% set _nav = nav_groups() %}
 {% set _ag = (_nav|selectattr('active')|list|first) %}
 {% set _al = (_ag.links|selectattr('active')|list|first) if _ag else none %}
+{% set who = ((g.me.first_name ~ ' ' ~ g.me.surname)|title) if g.me else user.name %}
 <div class="shell" id="shell">
   <nav class="sidebar no-print" aria-label="Main menu">
     <a href="{{ url_for('main.dashboard') }}" class="side-brand">
       <span class="tile"><img src="{{ url_for('static', filename='logo-mark.svg') }}" alt=""></span>
       <span class="words"><strong>MFI Staff Management</strong><span>Staff records and payroll</span></span>
     </a>
-    {% if companies|length > 1 %}
+    {% if companies|length > 1 and not g.staff_only %}
     <form class="side-company" method="post" action="{{ url_for('auth.switch_company') }}">{{ csrf() }}
       <div class="lbl">Company</div>
       <input type="hidden" name="next" value="{{ request.path if request.method == 'GET' else '' }}">
@@ -75,13 +76,13 @@
       <span class="period-pill" title="Current payroll month"><i></i> Pay period {{ period|month_name }}</span>
       <div class="pop-wrap">
         <button type="button" class="user-btn" data-pop="user-menu" aria-label="Account menu">
-          <span class="avatar">{{ user.name|initials }}</span>
-          <span class="who-text"><strong>{{ user.name }}</strong><span>{{ company.name if company else '' }}</span></span>
+          <span class="avatar">{{ who|initials }}</span>
+          <span class="who-text"><strong>{{ who }}</strong><span>{{ company.name if company else '' }}</span></span>
           {{ icon('chevron-down', 'sm') }}
         </button>
         <div class="popover" id="user-menu">
-          <div class="pop-head"><strong>{{ user.name }}</strong><span>Signed in to {{ current_company.name or company.name }}</span></div>
-          {% if companies|length > 1 %}
+          <div class="pop-head"><strong>{{ who }}</strong><span>Signed in to {{ current_company.name or company.name }}</span></div>
+          {% if companies|length > 1 and not g.staff_only %}
           {% for c in companies %}
           <form method="post" action="{{ url_for('auth.switch_company') }}">{{ csrf() }}<input type="hidden" name="company" value="{{ c.code }}">
             <button class="pop-item{{ ' on' if c.code == current_company.code }}">{{ icon('building') }} {{ c.name }}</button></form>

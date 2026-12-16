@@ -216,3 +216,11 @@ CREATE TABLE IF NOT EXISTS logins (
     id INTEGER PRIMARY KEY, user TEXT NOT NULL,
     login_at TEXT NOT NULL DEFAULT (datetime('now','localtime')), logout_at TEXT
 );
+
+-- Staff self-service (added with the HR modules)
+CREATE TABLE IF NOT EXISTS next_of_kin (
+    id INTEGER PRIMARY KEY, emp_no TEXT NOT NULL, name TEXT NOT NULL, relationship TEXT NOT NULL,
+    phone TEXT, email TEXT, is_emergency INTEGER NOT NULL DEFAULT 1, is_beneficiary INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE INDEX IF NOT EXISTS ix_nok ON next_of_kin(emp_no);
