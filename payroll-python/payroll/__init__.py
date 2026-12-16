@@ -6,7 +6,7 @@ import os
 import secrets
 from pathlib import Path
 
-from flask import Flask, abort, g, render_template, request, session
+from flask import Flask, abort, g, redirect, render_template, request, session, url_for
 from markupsafe import Markup
 
 from . import db as dbmod
@@ -47,6 +47,15 @@ def create_app(config: dict | None = None) -> Flask:
 
     from . import auth, entries, main, personnel, reports, routines, security, setup
     app.before_request(auth.load_user)
+
+    @app.before_request
+    def require_company():
+        """In a group, every page works in a company the user picked after signing in."""
+        if (getattr(g, "user", None) and len(app.config["COMPANIES"]) > 1 and "company" not in session
+                and request.method == "GET" and request.endpoint
+                and request.endpoint not in ("main.choose_company", "main.group", "static")
+                and not request.endpoint.startswith("auth.")):
+            return redirect(url_for("main.choose_company", next=request.full_path.rstrip("?")))
 
     def csrf_token():
         if "_csrf" not in session:

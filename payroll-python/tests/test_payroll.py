@@ -228,7 +228,15 @@ def test_four_companies_shared_login_and_staff_import(tmp_path):
     # sign in first, then choose the company
     r = c.post("/login", data={"username": "admins", "password": "admins"})
     assert r.status_code == 302 and r.headers["Location"].endswith("/companies")
-    assert c.get("/").headers["Location"].endswith("/companies")
+    assert "/companies" in c.get("/").headers["Location"]
+    # any page asks for the company first, then comes back to where you were going
+    r = c.get("/reports/p9a?year=2025")
+    assert r.status_code == 302 and "/companies?next=" in r.headers["Location"]
+    assert b'name="next" value="/reports/p9a?year=2025"' in c.get(r.headers["Location"]).data
+    r = c.post("/switch-company", data={"company": "TS", "next": "/reports/p9a?year=2025"})
+    assert r.headers["Location"].endswith("/reports/p9a?year=2025")
+    with c.session_transaction() as s:
+        s.pop("company")
     page = c.get("/companies").data
     assert all(n in page for n in (b"MFI Document Solutions Ltd.", b"Coreinfinity Solutions Ltd."))
     c.post("/switch-company", data={"company": "MDS"})

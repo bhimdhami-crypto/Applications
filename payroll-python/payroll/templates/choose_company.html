@@ -9,7 +9,7 @@
 </div>
 <div class="grid-2">
   {% for r in rows %}
-  <form method="post" action="{{ url_for('auth.switch_company') }}" class="card company-card pick">{{ csrf() }}
+  <form method="post" action="{{ url_for('auth.switch_company') }}" class="card company-card pick">{{ csrf() }}{% if request.args.next %}<input type="hidden" name="next" value="{{ request.args.next }}">{% endif %}
     <input type="hidden" name="company" value="{{ r.code }}">
     <button class="pick-btn" aria-label="Open {{ r.name }}">
       <span class="top"><span class="company-badge">{{ r.code }}</span><span><strong>{{ r.name }}</strong><span>Payroll month {{ r.period|month_name }}</span></span>
