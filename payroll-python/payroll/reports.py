@@ -246,6 +246,29 @@ def build(key: str, period: str, year: str, ed_no: int | None):
     abort(404)
 
 
+P9A_KEYS = ["a", "b", "c", "d", "e1", "e2", "e3", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o"]
+
+
+def p9a_row(r: dict) -> dict:
+    """One month of the KRA P9A tax deduction card (2025 layout), rebuilt from a payroll_results row."""
+    v = lambda k: r.get(k) or 0.0
+    b = v("benefits") + v("loan_benefit")                  # B benefits, non-cash (incl. low-interest loans)
+    c = v("housing")                                       # C value of quarters
+    d = v("taxable_earnings") + b + c                      # D total gross pay
+    a = d - b - c                                          # A basic salary: all taxable cash pay
+    e = v("pension_relief")                                # E allowed: lowest of E1, E2, E3
+    f = v("housing_levy")                                  # F Affordable Housing Levy
+    i = v("housing_relief")                                # I owner-occupied interest
+    k = v("taxable")                                       # K chargeable pay
+    # G SHIF: deductible from December 2024. Older months (NHIF) gave a relief instead, so count it only
+    # when the gap between gross and chargeable pay shows it was deducted.
+    g = v("nhif") if v("nhif") and d - k - e - f - i >= v("nhif") - 1 else 0.0
+    h = 0.0                                                # H Post Retirement Medical Fund: not used here
+    return dict(period=r["period"], a=a, b=b, c=c, d=d, e1=round(a * 0.3, 2), e2=v("nssf") + v("pension"),
+                e3=30_000.0 if r["period"] >= "2024-12" else 20_000.0, e=e, f=f, g=g, h=h, i=i,
+                j=e + f + g + h + i, k=k, l=v("tax_charged"), m=v("mpr"), n=v("insurance_relief"), o=v("paye"))
+
+
 def p9a(year: str, emp_no: str | None):
     emps = all_(f"SELECT e.*, {NAME} name FROM employees e "
                 f"WHERE emp_no IN (SELECT emp_no FROM payroll_results WHERE period LIKE ?) "
@@ -253,13 +276,29 @@ def p9a(year: str, emp_no: str | None):
                 (f"{year}-%", emp_no) if emp_no else (f"{year}-%",))
     cards = []
     for e in emps:
-        months = [dict(r) for r in all_("SELECT * FROM payroll_results WHERE emp_no = ? AND period LIKE ? "
-                                        "ORDER BY period", (e["emp_no"], f"{year}-%"))]
-        keys = ["basic", "benefits", "housing", "gross", "pension_relief", "taxable", "tax_charged", "mpr",
-                "insurance_relief", "paye"]
-        tot = {k: sum((m.get(k) or 0) for m in months) for k in keys}
+        months = [p9a_row(dict(r)) for r in all_("SELECT * FROM payroll_results WHERE emp_no = ? AND period LIKE ? "
+                                                  "ORDER BY period", (e["emp_no"], f"{year}-%"))]
+        tot = {k: round(sum(m[k] for m in months), 2) for k in P9A_KEYS if k != "e3"}
+        tot["e3"] = sum(m["e3"] for m in months)
         cards.append(dict(emp=e, months=months, totals=tot))
     return cards
+
+
+def _p9a_csv(year: str, cards: list) -> Response:
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    head = ["Employee PIN", "Staff no", "Name", "Month", "A Basic salary", "B Benefits non-cash", "C Value of quarters",
+            "D Total gross pay", "E1 30% of A", "E2 Actual", "E3 Fixed", "E Allowed retirement contribution",
+            "F Affordable Housing Levy", "G SHIF", "H Post Retirement Medical Fund", "I Owner-occupied interest",
+            "J Total deductions", "K Chargeable pay", "L Tax charged", "M Personal relief", "N Insurance relief",
+            "O PAYE"]
+    w.writerow(head)
+    for c in cards:
+        for m in [*c["months"], dict(c["totals"], period="Total")]:
+            w.writerow([c["emp"]["pin_no"] or "", c["emp"]["emp_no"], c["emp"]["name"], m["period"],
+                        *[f"{m[k]:.2f}" for k in P9A_KEYS]])
+    return Response(buf.getvalue(), mimetype="text/csv",
+                    headers={"Content-Disposition": f"attachment; filename=P9A_{year}.csv"})
 
 
 def _payslips(period, emp_from, emp_to, dept):
@@ -309,7 +348,10 @@ def show(key):
                                employees=all_("SELECT emp_no, first_name, surname FROM employees ORDER BY emp_no"),
                                departments=all_("SELECT * FROM departments ORDER BY code"), **ctx)
     if key == "p9a":
-        return render_template("reports/p9a.html", cards=p9a(year, request.args.get("emp_no") or None),
+        cards = p9a(year, request.args.get("emp_no") or None)
+        if request.args.get("format") == "csv":
+            return _p9a_csv(year, cards)
+        return render_template("reports/p9a.html", cards=cards, p9_keys=P9A_KEYS,
                                employees=all_("SELECT emp_no, first_name, surname FROM employees ORDER BY emp_no"),
                                **ctx)
     ed_no = request.args.get("ed_no", type=int)

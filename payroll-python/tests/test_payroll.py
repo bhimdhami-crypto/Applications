@@ -75,6 +75,17 @@ def test_current_rates_150k_matches_published_example():
     assert any(ln.description == "S.H.I.F." for ln in r.lines)
 
 
+def test_p9a_card_follows_the_2025_kra_layout():
+    from payroll.reports import p9a_row
+    t = calc.compute(EMP_NOW, [tx(1, 150000)], EDS, [], CURRENT, CURRENT_BANDS, []).totals
+    m = p9a_row(dict(t, period="2026-03"))
+    assert (m["a"], m["d"], m["e1"], m["e2"], m["e3"], m["e"]) == (150000, 150000, 45000, 6480, 30000, 6480)
+    assert (m["f"], m["g"], m["h"], m["i"]) == (2250, 4125, 0, 0)
+    assert m["j"] == 12855 and m["k"] == 137145 and m["d"] - m["j"] == m["k"]
+    assert m["l"] - m["m"] - m["n"] == pytest.approx(m["o"]) == pytest.approx(33526.85)
+    assert p9a_row(dict(t, period="2024-06"))["e3"] == 20000
+
+
 def test_current_rates_low_pay_tiers_and_shif_minimum():
     r = calc.compute(EMP_NOW, [tx(1, 10000)], EDS, [], CURRENT, CURRENT_BANDS, [])
     t = r.totals
@@ -141,6 +152,10 @@ def test_full_month(client):
         assert client.get(f"/reports/{key}?ed_no=1").status_code == 200, key
     csv = client.get("/reports/paye?format=csv").get_data(as_text=True)
     assert "11849.75" in csv
+    p9 = client.get("/reports/p9a?year=2026").get_data(as_text=True)
+    assert "TAX DEDUCTION CARD YEAR 2026" in p9 and "Social Health Insurance Fund (SHIF)" in p9
+    p9csv = client.get("/reports/p9a?year=2026&format=csv").get_data(as_text=True)
+    assert p9csv.startswith("Employee PIN,") and "O PAYE" in p9csv and ",Total," in p9csv
 
     # Close December: loans fall by the instalment, the company loan clears, savings grow, May opens.
     t = token(client, "/routines/close")
